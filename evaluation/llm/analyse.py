@@ -4,7 +4,7 @@ import json
 import math
 import random
 import statistics
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 import yaml
@@ -124,27 +124,49 @@ def generer_resume(raw_path: Path, notes_path: Path | None, config_path: Path):
         notes_humaines = charger_notes_humaines(notes_path, mapping_path)
 
     stats_modeles = []
+    compteur_types_erreurs = Counter()
+    erreurs_par_modele_type = defaultdict(Counter)
+
     for modele_id, items in par_modele.items():
         nom = items[0]["modele_nom"]
         nb_total = len(items)
         nb_erreurs = sum(1 for x in items if not x["succes"])
-        nb_reprises = sum(x["reprises"] for x in items)
-        nb_fausses_infos = sum(1 for x in items if x["verif_auto"]["fausse_info_detectee"])
+        nb_reprises = sum(x.get("reprises", 0) for x in items)
+
+        nb_echecs_eval = sum(
+            1 for x in items if x.get("verif_auto", {}).get("echec_compte_comme_erreur", False)
+        )
+        taux_echecs_eval_pct = round((nb_echecs_eval / nb_total) * 100, 1) if nb_total else 0.0
+
+        for x in items:
+            if not x["succes"]:
+                et = x.get("erreur_type") or "erreur_non_specifiee"
+                cause_vide = x.get("cause_reponse_vide")
+                label_err = f"{et} ({cause_vide})" if cause_vide and et == "reponse_vide" else et
+                compteur_types_erreurs[label_err] += 1
+                erreurs_par_modele_type[modele_id][label_err] += 1
+
+        nb_fausses_infos = sum(
+            1 for x in items if x.get("verif_auto", {}).get("fausse_info_detectee", False)
+        )
 
         latences = [x["latence_ms"] for x in items if x["succes"]]
         lat_med = statistics.median(latences) if latences else 0.0
         lat_p95 = percentile_95(latences)
 
-        cout_moyen_req = statistics.mean(x["cout_usd"] for x in items)
+        cout_moyen_req = statistics.mean(x.get("cout_usd", 0.0) for x in items) if items else 0.0
         cout_1000 = cout_moyen_req * 1000.0
 
-        ratio_cles = statistics.mean(x["verif_auto"]["ratio_mots_cles"] for x in items)
+        ratio_cles = (
+            statistics.mean(x.get("verif_auto", {}).get("ratio_mots_cles", 0.0) for x in items)
+            if items
+            else 0.0
+        )
 
-        # Cohérence des reformulations (passe 1)
         groupes = defaultdict(list)
         for x in items:
-            if x["passe"] == 1 and x.get("groupe"):
-                groupes[x["groupe"]].append(x["verif_auto"]["mots_cles_ok"])
+            if x.get("passe") == 1 and x.get("groupe"):
+                groupes[x["groupe"]].append(x.get("verif_auto", {}).get("mots_cles_ok", False))
         coherence_ref = (
             statistics.mean(1.0 if all(v) or not any(v) else 0.0 for v in groupes.values())
             if groupes
@@ -158,18 +180,18 @@ def generer_resume(raw_path: Path, notes_path: Path | None, config_path: Path):
             "modele_id": modele_id,
             "nom": nom,
             "nb_req": nb_total,
-            "taux_erreurs": round((nb_erreurs / nb_total) * 100, 1),
+            "taux_erreurs": round((nb_erreurs / nb_total) * 100, 1) if nb_total else 0.0,
             "reprises": nb_reprises,
             "lat_med_ms": round(lat_med, 1),
             "lat_p95_ms": round(lat_p95, 1),
             "cout_1000_usd": round(cout_1000, 4),
             "ratio_cles_pct": round(ratio_cles * 100, 1),
+            "echecs_eval_pct": taux_echecs_eval_pct,
             "fausses_infos": nb_fausses_infos,
             "coherence_ref_pct": round(coherence_ref * 100, 1),
             "note_humaine_2": round(note_humaine_moy, 2) if note_humaine_moy is not None else None,
         })
 
-    # Calcul du score global normalisé (0 à 100)
     max_lat = max((s["lat_med_ms"] for s in stats_modeles), default=1.0) or 1.0
     max_cout = max((s["cout_1000_usd"] for s in stats_modeles), default=1.0) or 1.0
 
@@ -198,16 +220,32 @@ def generer_resume(raw_path: Path, notes_path: Path | None, config_path: Path):
 
     lignes_md = [
         "# Résumé comparatif des modèles LLM (SA-33)\n",
-        "| Modèle | Note humaine (/2) | Mots-clés (%) | Fausses infos | Cohérence reform. (%) | Latence méd. (ms) | Latence p95 (ms) | Coût / 1000 req ($) | Erreurs (%) | Score global (/100) |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+        "| Modèle | Note humaine (/2) | Mots-clés (%) | Mots-clés, erreurs comptées comme échecs (%) | Fausses infos | Cohérence reform. (%) | Latence méd. (ms) | Latence p95 (ms) | Coût / 1000 req ($) | Erreurs (%) | Score global (/100) |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for s in stats_modeles:
         nh = f"{s['note_humaine_2']:.2f}" if s["note_humaine_2"] is not None else "N/A"
         lignes_md.append(
             f"| {s['nom']} (`{s['modele_id']}`) | {nh} | {s['ratio_cles_pct']}% | "
-            f"{s['fausses_infos']} | {s['coherence_ref_pct']}% | {s['lat_med_ms']} | "
-            f"{s['lat_p95_ms']} | ${s['cout_1000_usd']:.4f} | {s['taux_erreurs']}% | **{s['score_global']}** |"
+            f"{s['echecs_eval_pct']}% | {s['fausses_infos']} | {s['coherence_ref_pct']}% | "
+            f"{s['lat_med_ms']} | {s['lat_p95_ms']} | ${s['cout_1000_usd']:.4f} | "
+            f"{s['taux_erreurs']}% | **{s['score_global']}** |"
         )
+
+    lignes_md.append("\n## Types d'erreurs\n")
+    lignes_md.append("| Type d'erreur | Occurrences totales | Détail par modèle |")
+    lignes_md.append("|---|---:|---|")
+    if compteur_types_erreurs:
+        for err_type, total_occ in compteur_types_erreurs.most_common():
+            detail = ", ".join(
+                f"{m_id}: {cnt}"
+                for m_id, c_map in erreurs_par_modele_type.items()
+                for cnt in [c_map.get(err_type, 0)]
+                if cnt > 0
+            )
+            lignes_md.append(f"| `{err_type}` | {total_occ} | {detail} |")
+    else:
+        lignes_md.append("| Aucune erreur technique enregistrée | 0 | - |")
 
     resume_md.write_text("\n".join(lignes_md) + "\n", encoding="utf-8")
 

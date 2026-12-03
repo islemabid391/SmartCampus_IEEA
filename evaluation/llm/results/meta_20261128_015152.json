@@ -1,0 +1,33 @@
+{
+  "date_utc": "20261128_015152",
+  "fichier_questions": "evaluation\\llm\\data\\questions_fr.json",
+  "empreinte_questions": "3610a4de5121eb16",
+  "nb_questions": 10,
+  "passes": 3,
+  "parametres": {
+    "temperature": 0.2,
+    "max_tokens": 600,
+    "timeout_s": 180,
+    "repeats": 1,
+    "max_retries": 2
+  },
+  "modeles": [
+    {
+      "id": "qwen3-8b",
+      "api_model": "qwen3:8b",
+      "nom_affiche": "Qwen 3 8B no-think (Ollama Local)",
+      "fournisseur": "Ollama (Local)",
+      "type": "open_source_local",
+      "base_url": "http://localhost:11434/v1",
+      "api_key_env": null,
+      "warmup": true,
+      "timeout_s": 180,
+      "max_tokens": 1000,
+      "user_suffix": " /no_think",
+      "extra_body": null,
+      "price_in_per_mtok": 0.0,
+      "price_out_per_mtok": 0.0
+    }
+  ],
+  "prompt_file": null
+}
