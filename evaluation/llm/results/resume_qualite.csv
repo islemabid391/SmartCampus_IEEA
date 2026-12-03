@@ -1,0 +1,4 @@
+﻿modele_id;nom;nb_req;taux_erreurs;reprises;lat_med_ms;lat_p95_ms;cout_1000_usd;ratio_cles_pct;echecs_eval_pct;fausses_infos;coherence_ref_pct;note_humaine_2;score_global
+gemma3-4b;Gemma 3 4B (Ollama Local);34;0.0;0;5017.9;11786.1;0.0;88.2;11.8;0;100.0;1.94;96.8
+qwen2.5-7b;Qwen 2.5 7B (Ollama Local);34;0.0;0;10420.0;37960.6;0.0;85.3;14.7;0;100.0;1.95;95.2
+qwen3-8b;Qwen 3 8B no-think (Ollama Local);34;0.0;0;48268.9;78975.4;0.0;91.2;8.8;0;100.0;1.98;82.8
