@@ -1,64 +1,9 @@
-# parametres:
-#   temperature: 0.2
-#   max_tokens: 500
-#   timeout_secondes: 60
-#   passes: 3
-#   max_retries: 3
-
-# ponderation_score:
-#   qualite: 0.50
-#   latence: 0.20
-#   cout: 0.20
-#   erreurs: 0.10
-
-# prompt_systeme: |
-#   Tu es l'assistant officiel d'orientation universitaire de SmartCampus AI (groupement NAU : IIT, ISA, ISB).
-#   Réponds en français clair, précis et poli en t'appuyant uniquement sur le contexte officiel fourni.
-#   Règles strictes :
-#   1. Si le contexte est absent ou ne contient pas l'information demandée, n'invente jamais de réponse : indique honnêtement que l'information officielle n'est pas disponible.
-#   2. Si la question de l'étudiant est trop vague ou incomplète (filière, niveau ou établissement manquant), demande-lui de préciser sa demande.
-#   3. Ne cite jamais d'informations ou de tarifs périmés.
-
-# modeles:
-#   - id: "llama-3.1-8b-instant"
-#     nom_affiche: "Llama 3.1 8B (Groq - Rapide)"
-#     fournisseur: "Groq"
-#     type: "open_source"
-#     base_url: "https://api.groq.com/openai/v1"
-#     api_key_env: "GROQ_API_KEY"
-#     prix_entree_1m: 0.05
-#     prix_sortie_1m: 0.08
-#     prix_verifies_le: "2026-11-20"
-
-#   - id: "llama-3.3-70b-versatile"
-#     nom_affiche: "Llama 3.3 70B (Groq - Grand)"
-#     fournisseur: "Groq"
-#     type: "open_source"
-#     base_url: "https://api.groq.com/openai/v1"
-#     api_key_env: "GROQ_API_KEY"
-#     prix_entree_1m: 0.59
-#     prix_sortie_1m: 0.79
-#     prix_verifies_le: "2026-11-20"
-
-#   - id: "mistral"
-#     nom_affiche: "Mistral 7B (Ollama Local)"
-#     fournisseur: "Ollama (Local)"
-#     type: "open_source_local"
-#     base_url: "http://localhost:11434/v1"
-#     api_key_env: "OLLAMA_API_KEY"
-#     prix_entree_1m: 0.0
-#     prix_sortie_1m: 0.0
-#     prix_verifies_le: "2026-11-20"
-
-
-
-
 parametres:
   temperature: 0.2
-  max_tokens: 500
-  timeout_secondes: 60
-  passes: 3
-  max_retries: 3
+  max_tokens: 600
+  timeout_s: 180
+  repeats: 1
+  max_retries: 2
 
 ponderation_score:
   qualite: 0.50
@@ -74,33 +19,57 @@ prompt_systeme: |
   2. Si la question de l'étudiant est trop vague ou incomplète (filière, niveau ou établissement manquant), demande-lui de préciser sa demande.
   3. Ne cite jamais d'informations ou de tarifs périmés.
 
-modeles:
-  - id: "openai/gpt-oss-20b"
-    nom_affiche: "GPT-OSS 20B (Groq - Petit)"
-    fournisseur: "Groq"
-    type: "open_source"
-    base_url: "https://api.groq.com/openai/v1"
-    api_key_env: "GROQ_API_KEY"
-    prix_entree_1m: 0.075
-    prix_sortie_1m: 0.30
-    prix_verifies_le: "2026-11-20"
-
-  - id: "openai/gpt-oss-120b"
-    nom_affiche: "GPT-OSS 120B (Groq - Grand)"
-    fournisseur: "Groq"
-    type: "open_source"
-    base_url: "https://api.groq.com/openai/v1"
-    api_key_env: "GROQ_API_KEY"
-    prix_entree_1m: 0.15
-    prix_sortie_1m: 0.60
-    prix_verifies_le: "2026-11-20"
-
-  - id: "mistral"
-    nom_affiche: "Mistral 7B (Ollama Local)"
+models:
+  - name: qwen2.5-7b
+    nom_affiche: "Qwen 2.5 7B (Ollama Local)"
     fournisseur: "Ollama (Local)"
     type: "open_source_local"
     base_url: "http://localhost:11434/v1"
-    api_key_env: "OLLAMA_API_KEY"
-    prix_entree_1m: 0.0
-    prix_sortie_1m: 0.0
-    prix_verifies_le: "2026-11-20"
+    api_key_env: null
+    model: "qwen2.5:7b"
+    warmup: true
+    timeout_s: 180
+    max_tokens: 600
+    price_in_per_mtok: 0.0
+    price_out_per_mtok: 0.0
+
+  - name: qwen3-8b
+    nom_affiche: "Qwen 3 8B no-think (Ollama Local)"
+    fournisseur: "Ollama (Local)"
+    type: "open_source_local"
+    base_url: "http://localhost:11434/v1"
+    api_key_env: null
+    model: "qwen3:8b"
+    warmup: true
+    timeout_s: 180
+    max_tokens: 1000
+    user_suffix: " /no_think"
+    price_in_per_mtok: 0.0
+    price_out_per_mtok: 0.0
+
+  - name: gemma3-4b
+    nom_affiche: "Gemma 3 4B (Ollama Local)"
+    fournisseur: "Ollama (Local)"
+    type: "open_source_local"
+    base_url: "http://localhost:11434/v1"
+    api_key_env: null
+    model: "gemma3:4b"
+    warmup: true
+    timeout_s: 180
+    max_tokens: 600
+    price_in_per_mtok: 0.0
+    price_out_per_mtok: 0.0
+
+  # Référence cloud optionnelle (à décommenter / lancer si GROQ_API_KEY est configurée)
+  # - name: gpt-oss-120b
+  #   nom_affiche: "GPT-OSS 120B (Groq - Référence)"
+  #   fournisseur: "Groq"
+  #   type: "open_source"
+  #   base_url: "https://api.groq.com/openai/v1"
+  #   api_key_env: "GROQ_API_KEY"
+  #   model: "openai/gpt-oss-120b"
+  #   warmup: false
+  #   timeout_s: 60
+  #   max_tokens: 600
+  #   price_in_per_mtok: 0.15
+  #   price_out_per_mtok: 0.60
