@@ -9,7 +9,8 @@ from app.services import llm_service
 from app.services.memoire_service import ajouter_message, get_historique, get_memoire
 from app.services.quota_service import verifier_quota_messages
 from app.core.prompts import SYSTEM_PROMPT
-from app.core.prompts import SYSTEM_PROMPT
+from app.services.contexte_service import construire_contexte_officiel
+
 
 # champ de la mémoire -> libellé lisible par le modèle
 LIBELLES_MEMOIRE = {
@@ -119,7 +120,13 @@ def repondre(
     """
     if session is not None:
         verifier_quota_messages(db, session)  # avant l'appel (payant) au LLM
-    messages = construire_messages(question, get_historique(db, conversation), get_memoire(conversation))
+    historique = get_historique(db, conversation)
+    # derniers messages de l'étudiant : pour comprendre une question de suivi courte
+    precedents = [m.contenu for m in historique if m.role == "user"][-2:]
+    contexte = construire_contexte_officiel(db, question, precedents)
+    messages = construire_messages(
+        question, historique, get_memoire(conversation), contexte_officiel=contexte
+    )
     resultat = llm_service.appeler_llm(messages)
 
     ajouter_message(db, session, conversation, "user", question, langue=langue)

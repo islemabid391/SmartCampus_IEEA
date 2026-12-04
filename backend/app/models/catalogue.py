@@ -34,7 +34,7 @@ class Formation(TimestampMixin, Base):
 
     __table_args__ = (
         CheckConstraint(
-            "cycle IN ('licence', 'prepa', 'ingenieur', 'autre)",
+                    "cycle IN ('licence', 'prepa', 'ingenieur', 'autre')",
             name="cycle",
         ),
         CheckConstraint(STATUT, name="statut_publication"),
