@@ -27,10 +27,10 @@ class Settings(BaseSettings):
     memoire_max_caracteres_contexte: int = 6000  # taille totale de l'historique donné à l'IA
 
     # --- LLM (API compatible OpenAI : Groq, OpenRouter, Ollama...) ---
-    llm_base_url: str = "https://api.groq.com/openai/v1"
-    llm_model: str = "openai/gpt-oss-20b"        # modèle retenu en SA-33
+    llm_base_url: str = "http://localhost:11434/v1"
+    llm_model: str = "qwen2.5:7b"  # modèle retenu en SA-33 
     llm_api_key: SecretStr | None = None         # jamais affichée ni journalisée
-    llm_timeout_secondes: float = 30.0           # délai maximal d'une requête
+    llm_timeout_secondes: float = 120         # délai maximal d'une requête
     llm_max_tokens: int = 1500                   # recommandation du rapport SA-33
     llm_temperature: float = 0.2
     llm_max_retries: int = 2                     # nouvelles tentatives (timeout, 5xx, réseau)
