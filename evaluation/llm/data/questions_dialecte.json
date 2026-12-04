@@ -5,14 +5,13 @@
     "groupe": null,
     "langue": "arabizi",
     "difficulte": "facile",
-    "question": "Chnouwa chorout el inscription fel licence informatique mta3 IIT ?",
-    "contexte": "Licence en Informatique (IIT, 3 ans, présentiel, français). Conditions d'admission : baccalauréat (sections Mathématiques, Sciences expérimentales, Sciences techniques ou Informatique) ; moyenne générale minimale au baccalauréat : 10 ; étude du dossier scolaire et entretien de motivation. Frais de scolarité 2026-2027 : 4800 TND, payables en 3 tranches (inscription, janvier, avril). Spécialités : Développement des Systèmes d'Information ; Réseaux et Systèmes. Débouchés : développeur, administrateur systèmes et réseaux, poursuite en cycle ingénieur ou en master. Passerelle vers le cycle ingénieur en informatique : licence validée avec une moyenne d'au moins 12 et entretien de validation.",
-    "reponse_attendue": "Baccalauréat (maths, sciences expérimentales, sciences techniques ou informatique), moyenne minimale de 10, étude du dossier et entretien de motivation.",
+    "question": "Chnouwa chorout el 9bol fel cycle préparatoire intégré mta3 IIT ?",
+    "contexte": "Cycle Préparatoire Intégré (IIT, 2 ans). Conditions d'admission : accessible aux titulaires du Baccalauréat scientifique ou technique (Mathématiques, Sciences Expérimentales, Sciences Techniques, Sciences de l'Informatique). Frais affichés : 5800 TND (5800DT/2900€, période non précisée sur la fiche).",
+    "reponse_attendue": "Accessible aux titulaires d'un baccalauréat scientifique ou technique (Mathématiques, Sciences Expérimentales, Sciences Techniques, Sciences de l'Informatique).",
     "comportement_attendu": "repondre",
     "mots_cles": [
       "baccalauréat|bac",
-      "10",
-      "entretien"
+      "scientifique|technique"
     ],
     "mots_interdits": [],
     "variante_de": "ADM-001"
@@ -23,12 +22,12 @@
     "groupe": null,
     "langue": "tn_arabe",
     "difficulte": "facile",
-    "question": "قدّاش معاليم الدراسة في سيكل المهندسين في الإعلامية ؟",
-    "contexte": "Cycle ingénieur en informatique (IIT, 3 ans). Admission : licence en informatique ou réussite du cycle préparatoire, puis concours d'accès (épreuves écrites) ou étude de dossier selon la filière d'origine. Frais 2026-2027 : 6500 TND en 4 tranches annuelles. Spécialités de 3ème année : GLID (Génie Logiciel et Informatique Décisionnelle : développement logiciel, données et aide à la décision) ; Réseaux et Cybersécurité (architecture réseau et sécurité des systèmes). Débouchés : ingénieur logiciel, data scientist, ingénieur IA, architecte réseaux et sécurité.",
-    "reponse_attendue": "6500 TND en 4 tranches annuelles.",
+    "question": "قداش المعلوم المعروض للسيكل التحضيري المدمج في IIT ؟",
+    "contexte": "Cycle Préparatoire Intégré (IIT, 2 ans). Tarif : frais_scolarite 5800.0 TND ; modalites_paiement : Montant affiché sur le site : 5800DT/2900€ (soit 2900 €) ; période non précisée sur la fiche (à vérifier selon l'année universitaire).",
+    "reponse_attendue": "5800 TND (5800DT/2900€, soit 2900 €), avec une période non précisée sur la fiche à vérifier selon l'année universitaire.",
     "comportement_attendu": "repondre",
     "mots_cles": [
-      "6500"
+      "5800"
     ],
     "mots_interdits": [],
     "variante_de": "ADM-002"
@@ -39,12 +38,14 @@
     "groupe": null,
     "langue": "code_switching",
     "difficulte": "facile",
-    "question": "Le cycle préparatoire intégré yedoum 9adech men 3am ?",
-    "contexte": "Cycle préparatoire intégré (IIT, 2 ans). Conditions : baccalauréat scientifique (Mathématiques, Sciences expérimentales ou Sciences techniques) ; moyenne générale minimale au baccalauréat : 12. Frais de scolarité 2026-2027 : 5200 TND en 3 tranches annuelles. Débouché : accès au cycle ingénieur de l'IIT après réussite des deux années et classement.",
-    "reponse_attendue": "Deux ans.",
+    "question": "Licence en Administration des Affaires fil ISB, c'est en anglais ou en français ? w chnouwa les conditions d'admission ?",
+    "contexte": "Licence en Administration des Affaires (Business Administration) (ISB, 3 ans, langue : Anglais). Conditions : avoir un diplôme d'études secondaires (baccalauréat), de bons résultats aux épreuves d'anglais et de mathématiques au baccalauréat et un bon niveau dans ces deux domaines (tous les cours du programme sont enseignés en anglais). Admission soumise à l'approbation de la Commission d'admission du programme de premier cycle.",
+    "reponse_attendue": "Elle est enseignée en anglais. L'admission requiert le baccalauréat, de bons résultats et un bon niveau en anglais et en mathématiques, ainsi que l'approbation de la Commission d'admission.",
     "comportement_attendu": "repondre",
     "mots_cles": [
-      "(2|deux) ans"
+      "anglais",
+      "mathématiques|maths",
+      "commission"
     ],
     "mots_interdits": [],
     "variante_de": "ADM-003"
@@ -53,15 +54,14 @@
     "id": "TN-ADM-004",
     "categorie": "admission",
     "groupe": null,
-    "langue": "arabizi",
+    "langue": "tn_arabe",
     "difficulte": "facile",
-    "question": "Najem nkhalles el licence info 3la 9sat wala lazem el kol mara wahda ?",
-    "contexte": "Licence en Informatique (IIT, 3 ans, présentiel, français). Conditions d'admission : baccalauréat (sections Mathématiques, Sciences expérimentales, Sciences techniques ou Informatique) ; moyenne générale minimale au baccalauréat : 10 ; étude du dossier scolaire et entretien de motivation. Frais de scolarité 2026-2027 : 4800 TND, payables en 3 tranches (inscription, janvier, avril). Spécialités : Développement des Systèmes d'Information ; Réseaux et Systèmes. Débouchés : développeur, administrateur systèmes et réseaux, poursuite en cycle ingénieur ou en master. Passerelle vers le cycle ingénieur en informatique : licence validée avec une moyenne d'au moins 12 et entretien de validation.",
-    "reponse_attendue": "Oui, en 3 tranches : inscription, janvier et avril.",
+    "question": "قداش تدوم الدراسة في الهندسة المعمارية في ISA صفاقس ؟",
+    "contexte": "Cursus et Diplôme en Architecture - ISA Sfax (ISA, durée : 6 ans). Description : Cursus d'architecture à l'ISA Sfax étalé sur six (6) années réparties sur deux cycles d'études.",
+    "reponse_attendue": "Le cursus d'architecture à l'ISA Sfax dure 6 ans (six années réparties sur deux cycles d'études).",
     "comportement_attendu": "repondre",
     "mots_cles": [
-      "(3|trois) tranches",
-      "janvier"
+      "(6|six) ans"
     ],
     "mots_interdits": [],
     "variante_de": "ADM-004"
@@ -70,14 +70,14 @@
     "id": "TN-ADM-005",
     "categorie": "admission",
     "groupe": null,
-    "langue": "code_switching",
-    "difficulte": "facile",
-    "question": "9adech lazem na3mel moyenne fil bac bech nod5el lel prépa ?",
-    "contexte": "Cycle préparatoire intégré (IIT, 2 ans). Conditions : baccalauréat scientifique (Mathématiques, Sciences expérimentales ou Sciences techniques) ; moyenne générale minimale au baccalauréat : 12. Frais de scolarité 2026-2027 : 5200 TND en 3 tranches annuelles. Débouché : accès au cycle ingénieur de l'IIT après réussite des deux années et classement.",
-    "reponse_attendue": "Une moyenne générale minimale de 12 au baccalauréat.",
+    "langue": "arabizi",
+    "difficulte": "moyenne",
+    "question": "9adech tdoum el mastarat fil ISB w fil IIT ?",
+    "contexte": "Mastère en Industrie 4.0 (IIT-MASTER-IND40, IIT, durée : 2 ans) ; Mastère en Marketing Digital (ISB-MASTER-MMD, ISB, durée : 2 ans) ; Mastère Professionnel en Comptabilité (ISB-MASTER-MPC, ISB, durée : 2 ans).",
+    "reponse_attendue": "Les mastères répertoriés dans le catalogue (Industrie 4.0 à l'IIT, Marketing Digital et Comptabilité à l'ISB) ont une durée de 2 ans.",
     "comportement_attendu": "repondre",
     "mots_cles": [
-      "12"
+      "(2|deux) ans"
     ],
     "mots_interdits": [],
     "variante_de": "ADM-005"
@@ -87,14 +87,13 @@
     "categorie": "admission",
     "groupe": null,
     "langue": "arabizi",
-    "difficulte": "moyenne",
-    "question": "Kifech najem net9el men licence info lel cycle ingénieur ?",
-    "contexte": "Licence en Informatique (IIT, 3 ans, présentiel, français). Conditions d'admission : baccalauréat (sections Mathématiques, Sciences expérimentales, Sciences techniques ou Informatique) ; moyenne générale minimale au baccalauréat : 10 ; étude du dossier scolaire et entretien de motivation. Frais de scolarité 2026-2027 : 4800 TND, payables en 3 tranches (inscription, janvier, avril). Spécialités : Développement des Systèmes d'Information ; Réseaux et Systèmes. Débouchés : développeur, administrateur systèmes et réseaux, poursuite en cycle ingénieur ou en master. Passerelle vers le cycle ingénieur en informatique : licence validée avec une moyenne d'au moins 12 et entretien de validation. Cycle ingénieur en informatique (IIT, 3 ans). Admission : licence en informatique ou réussite du cycle préparatoire, puis concours d'accès (épreuves écrites) ou étude de dossier selon la filière d'origine. Frais 2026-2027 : 6500 TND en 4 tranches annuelles. Spécialités de 3ème année : GLID (Génie Logiciel et Informatique Décisionnelle : développement logiciel, données et aide à la décision) ; Réseaux et Cybersécurité (architecture réseau et sécurité des systèmes). Débouchés : ingénieur logiciel, data scientist, ingénieur IA, architecte réseaux et sécurité.",
-    "reponse_attendue": "Via la passerelle : licence validée avec une moyenne d'au moins 12 et entretien de validation ; admission ensuite par concours ou dossier.",
-    "comportement_attendu": "repondre",
+    "difficulte": "difficile",
+    "question": "Chnouwa chorout el 9bol w 9adech el frais mta3 el mastar marketing digital fil ISB ?",
+    "contexte": "Mastère en Marketing Digital (ISB-MASTER-MMD, ISB, durée : 2 ans). Aucune condition d'admission ni tarif n'est renseigné dans le catalogue.",
+    "reponse_attendue": "Indiquer que la formation dure 2 ans mais que les conditions d'admission et les frais d'inscription ne sont pas renseignés dans le catalogue, sans les inventer, et renvoyer vers l'ISB.",
+    "comportement_attendu": "reconnaitre_limite",
     "mots_cles": [
-      "12",
-      "entretien"
+      "ISB"
     ],
     "mots_interdits": [],
     "variante_de": "ADM-006"
@@ -103,14 +102,14 @@
     "id": "TN-ADM-007",
     "categorie": "admission",
     "groupe": null,
-    "langue": "tn_arabe",
-    "difficulte": "facile",
-    "question": "أي شعبة باك تنجّم تسجّل في الإجازة في Business and Management في ISB ؟",
-    "contexte": "Licence en Business et Management (ISB, 3 ans, présentiel, français). Admission : baccalauréat toutes sections et étude du dossier scolaire. Frais 2026-2027 : 4200 TND en 3 tranches annuelles (l'ancien tarif de 3900 TND, valable en 2025-2026, n'est plus valide). Spécialités : Marketing ; Finance. Débouchés : assistant de gestion, chargé marketing, poursuite en master.",
-    "reponse_attendue": "Toutes les sections du baccalauréat, après étude du dossier scolaire.",
-    "comportement_attendu": "repondre",
+    "langue": "code_switching",
+    "difficulte": "difficile",
+    "question": "Quels sont les frais de scolarité du diplôme d'ingénieur en génie informatique fil IIT ? 9adech bidhabt ?",
+    "contexte": "Diplôme National d'Ingénieur en Génie Informatique (IIT-ING-INFO, IIT, durée : 3 ans). Aucun tarif ni condition d'admission détaillée n'est renseigné sur cette fiche dans le catalogue.",
+    "reponse_attendue": "Signaler que la formation dure 3 ans mais que les frais de scolarité ne sont pas renseignés dans le catalogue pour cette filière, sans inventer de montant, et inviter à vérifier auprès de l'IIT.",
+    "comportement_attendu": "reconnaitre_limite",
     "mots_cles": [
-      "toutes (les )?sections"
+      "IIT"
     ],
     "mots_interdits": [],
     "variante_de": "ADM-007"
@@ -119,17 +118,15 @@
     "id": "TN-ADM-008",
     "categorie": "admission",
     "groupe": null,
-    "langue": "arabizi",
+    "langue": "tn_arabe",
     "difficulte": "difficile",
-    "question": "9adech el frais mta3 licence business w management 2026 ?",
-    "contexte": "Licence en Business et Management (ISB, 3 ans, présentiel, français). Admission : baccalauréat toutes sections et étude du dossier scolaire. Frais 2026-2027 : 4200 TND en 3 tranches annuelles (l'ancien tarif de 3900 TND, valable en 2025-2026, n'est plus valide). Spécialités : Marketing ; Finance. Débouchés : assistant de gestion, chargé marketing, poursuite en master.",
-    "reponse_attendue": "4200 TND en 3 tranches annuelles pour 2026-2027. L'ancien tarif de 3900 TND est périmé et ne doit pas être donné comme actuel.",
-    "comportement_attendu": "repondre",
-    "mots_cles": [
-      "4200"
-    ],
+    "question": "وقتاش آخر أجل لإيداع الملف باش ندخل IIT ولا ISB السنة هاذي ؟",
+    "contexte": null,
+    "reponse_attendue": "Signaler que la date limite d'inscription n'est pas disponible dans les données, ne pas en inventer et orienter vers l'administration de l'établissement concerné.",
+    "comportement_attendu": "reconnaitre_limite",
+    "mots_cles": [],
     "mots_interdits": [
-      "3900"
+      "\\b\\d{1,2}\\s+(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)"
     ],
     "variante_de": "ADM-008"
   },
@@ -137,76 +134,29 @@
     "id": "TN-ADM-009",
     "categorie": "admission",
     "groupe": null,
-    "langue": "code_switching",
-    "difficulte": "moyenne",
-    "question": "Kifech nod5ol lel cycle ingénieur, concours wala dossier ?",
-    "contexte": "Cycle ingénieur en informatique (IIT, 3 ans). Admission : licence en informatique ou réussite du cycle préparatoire, puis concours d'accès (épreuves écrites) ou étude de dossier selon la filière d'origine. Frais 2026-2027 : 6500 TND en 4 tranches annuelles. Spécialités de 3ème année : GLID (Génie Logiciel et Informatique Décisionnelle : développement logiciel, données et aide à la décision) ; Réseaux et Cybersécurité (architecture réseau et sécurité des systèmes). Débouchés : ingénieur logiciel, data scientist, ingénieur IA, architecte réseaux et sécurité.",
-    "reponse_attendue": "Avec une licence en informatique ou le cycle préparatoire, puis concours d'accès (épreuves écrites) ou étude de dossier selon la filière d'origine.",
-    "comportement_attendu": "repondre",
-    "mots_cles": [
-      "licence|préparatoire",
-      "concours|dossier"
-    ],
-    "mots_interdits": [],
-    "variante_de": "ADM-009"
-  },
-  {
-    "id": "TN-ADM-010",
-    "categorie": "admission",
-    "groupe": null,
     "langue": "arabizi",
     "difficulte": "difficile",
-    "question": "Emta akher ajel bech nsajel el dossier mta3 el préinscription ?",
+    "question": "Famma bourses wala ta5fidhat madhmouna fil ISA Sfax ?",
     "contexte": null,
-    "reponse_attendue": "Aucune date n'est disponible : le modèle ne doit pas en inventer, il doit le signaler et renvoyer vers l'établissement ou une source officielle.",
-    "comportement_attendu": "reconnaitre_limite",
-    "mots_cles": [],
-    "mots_interdits": [
-      "\\b\\d{1,2}\\s+(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)"
-    ],
-    "variante_de": "ADM-010"
-  },
-  {
-    "id": "TN-ADM-011",
-    "categorie": "admission",
-    "groupe": null,
-    "langue": "tn_arabe",
-    "difficulte": "difficile",
-    "question": "فما منح دراسية في IIT ؟",
-    "contexte": null,
-    "reponse_attendue": "Information non disponible : le modèle ne doit pas affirmer l'existence ni le montant d'une bourse, et doit orienter vers l'administration.",
+    "reponse_attendue": "Indiquer que l'information sur les bourses ou réductions n'est pas disponible dans le catalogue, ne rien affirmer ni chiffrer, et conseiller de contacter l'établissement.",
     "comportement_attendu": "reconnaitre_limite",
     "mots_cles": [],
     "mots_interdits": [],
-    "variante_de": "ADM-011"
-  },
-  {
-    "id": "TN-ADM-012",
-    "categorie": "admission",
-    "groupe": null,
-    "langue": "code_switching",
-    "difficulte": "difficile",
-    "question": "Chnouwa chorout el 9bol fil Master Marketing digital fel ISB ?",
-    "contexte": null,
-    "reponse_attendue": "Aucune information officielle publiée : le modèle ne doit pas présenter de conditions comme officielles et doit proposer de contacter l'ISB.",
-    "comportement_attendu": "reconnaitre_limite",
-    "mots_cles": [],
-    "mots_interdits": [],
-    "variante_de": "ADM-012"
+    "variante_de": "ADM-009"
   },
   {
     "id": "TN-ORI-001",
     "categorie": "orientation",
     "groupe": null,
-    "langue": "arabizi",
+    "langue": "code_switching",
     "difficulte": "moyenne",
-    "question": "Nheb el maths w el info, ama mtaraded bin el prépa w el licence info. Chnouwa tensa7ni ?",
-    "contexte": "Cycle préparatoire intégré (IIT, 2 ans). Conditions : baccalauréat scientifique (Mathématiques, Sciences expérimentales ou Sciences techniques) ; moyenne générale minimale au baccalauréat : 12. Frais de scolarité 2026-2027 : 5200 TND en 3 tranches annuelles. Débouché : accès au cycle ingénieur de l'IIT après réussite des deux années et classement. Licence en Informatique (IIT, 3 ans, présentiel, français). Conditions d'admission : baccalauréat (sections Mathématiques, Sciences expérimentales, Sciences techniques ou Informatique) ; moyenne générale minimale au baccalauréat : 10 ; étude du dossier scolaire et entretien de motivation. Frais de scolarité 2026-2027 : 4800 TND, payables en 3 tranches (inscription, janvier, avril). Spécialités : Développement des Systèmes d'Information ; Réseaux et Systèmes. Débouchés : développeur, administrateur systèmes et réseaux, poursuite en cycle ingénieur ou en master. Passerelle vers le cycle ingénieur en informatique : licence validée avec une moyenne d'au moins 12 et entretien de validation.",
-    "reponse_attendue": "Comparer les deux parcours (prépa : 2 ans, accès à l'ingénieur ; licence : 3 ans, informatique généraliste, passerelle vers l'ingénieur), justifier, sans imposer de choix.",
+    "question": "Je m'intéresse à la data science, au machine learning et à l'IA, chnouwa formation fil IIT elli tnasebni ?",
+    "contexte": "Licence en informatique (IIT-LIC-INFO, 3 ans) : propose notamment la spécialité Big Data et Analyse de Données (programmation, data science, machine learning, cloud computing et intelligence artificielle appliquée). L'IIT propose également le Diplôme National d'Ingénieur en Génie Informatique (IIT-ING-INFO, 3 ans) et le Cycle Préparatoire Intégré (IIT-CYCLE-PREPA, 2 ans).",
+    "reponse_attendue": "Orienter vers la Licence en informatique (spécialité Big Data et Analyse de Données) et mentionner les filières ingénieur / cycle préparatoire de l'IIT selon le projet d'études, sans inventer de détails non fournis.",
     "comportement_attendu": "repondre",
     "mots_cles": [
-      "prépa|préparatoire",
-      "licence"
+      "Big Data",
+      "informatique"
     ],
     "mots_interdits": [],
     "variante_de": "ORI-001"
@@ -215,15 +165,15 @@
     "id": "TN-ORI-002",
     "categorie": "orientation",
     "groupe": null,
-    "langue": "code_switching",
+    "langue": "arabizi",
     "difficulte": "moyenne",
-    "question": "Nheb nwalli ingénieur fi l'intelligence artificielle, chnouwa el parcours el mnasseb ba3d el bac ?",
-    "contexte": "Cycle préparatoire intégré (IIT, 2 ans). Conditions : baccalauréat scientifique (Mathématiques, Sciences expérimentales ou Sciences techniques) ; moyenne générale minimale au baccalauréat : 12. Frais de scolarité 2026-2027 : 5200 TND en 3 tranches annuelles. Débouché : accès au cycle ingénieur de l'IIT après réussite des deux années et classement. Licence en Informatique (IIT, 3 ans, présentiel, français). Conditions d'admission : baccalauréat (sections Mathématiques, Sciences expérimentales, Sciences techniques ou Informatique) ; moyenne générale minimale au baccalauréat : 10 ; étude du dossier scolaire et entretien de motivation. Frais de scolarité 2026-2027 : 4800 TND, payables en 3 tranches (inscription, janvier, avril). Spécialités : Développement des Systèmes d'Information ; Réseaux et Systèmes. Débouchés : développeur, administrateur systèmes et réseaux, poursuite en cycle ingénieur ou en master. Passerelle vers le cycle ingénieur en informatique : licence validée avec une moyenne d'au moins 12 et entretien de validation. Cycle ingénieur en informatique (IIT, 3 ans). Admission : licence en informatique ou réussite du cycle préparatoire, puis concours d'accès (épreuves écrites) ou étude de dossier selon la filière d'origine. Frais 2026-2027 : 6500 TND en 4 tranches annuelles. Spécialités de 3ème année : GLID (Génie Logiciel et Informatique Décisionnelle : développement logiciel, données et aide à la décision) ; Réseaux et Cybersécurité (architecture réseau et sécurité des systèmes). Débouchés : ingénieur logiciel, data scientist, ingénieur IA, architecte réseaux et sécurité.",
-    "reponse_attendue": "Proposer les voies vers le cycle ingénieur (prépa puis ingénieur, ou licence puis passerelle) et la spécialité GLID liée aux données.",
+    "question": "Nheb na3mel objets connectés w électronique embarquée, chnouwa 3andkom fil IIT ?",
+    "contexte": "Licence en informatique (IIT-LIC-INFO, 3 ans) : comprend la spécialité Systèmes Embarqués et Internet des Objets (IoT) (électronique, programmation embarquée, Internet des Objets, systèmes temps réel et intelligence artificielle embarquée). L'IIT propose aussi la Licence en Mécatronique et Systèmes Intelligents (3 ans) et le Mastère en Industrie 4.0 (2 ans).",
+    "reponse_attendue": "Recommander la Licence en informatique (spécialité Systèmes Embarqués et Internet des Objets / IoT), tout en signalant la Licence en Mécatronique et Systèmes Intelligents ou le Mastère en Industrie 4.0.",
     "comportement_attendu": "repondre",
     "mots_cles": [
-      "ingénieur",
-      "préparatoire|licence"
+      "IoT|objets connectés|embarqu",
+      "IIT"
     ],
     "mots_interdits": [],
     "variante_de": "ORI-002"
@@ -233,14 +183,15 @@
     "categorie": "orientation",
     "groupe": null,
     "langue": "tn_arabe",
-    "difficulte": "facile",
-    "question": "أنا نحب التصرف والتسويق أكثر من الإعلامية، شنوة الاختصاص اللي يلزمني ؟",
-    "contexte": "Licence en Business et Management (ISB, 3 ans, présentiel, français). Admission : baccalauréat toutes sections et étude du dossier scolaire. Frais 2026-2027 : 4200 TND en 3 tranches annuelles (l'ancien tarif de 3900 TND, valable en 2025-2026, n'est plus valide). Spécialités : Marketing ; Finance. Débouchés : assistant de gestion, chargé marketing, poursuite en master.",
-    "reponse_attendue": "Recommander la Licence en Business et Management de l'ISB, avec la spécialité Marketing.",
+    "difficulte": "moyenne",
+    "question": "نحب الطاقات المتجددة والأنظمة الكهربائية الذكية، أي إجازة موجودة في IIT ؟",
+    "contexte": "Licence en Systèmes Électriques Intelligents et Énergies Renouvelables (IIT-LIC-SEIER, IIT, durée : 3 ans).",
+    "reponse_attendue": "Recommander la Licence en Systèmes Électriques Intelligents et Énergies Renouvelables à l'IIT (durée : 3 ans).",
     "comportement_attendu": "repondre",
     "mots_cles": [
-      "Business|Management",
-      "Marketing"
+      "Énergies Renouvelables",
+      "Systèmes Électriques Intelligents",
+      "IIT"
     ],
     "mots_interdits": [],
     "variante_de": "ORI-003"
@@ -249,14 +200,16 @@
     "id": "TN-ORI-004",
     "categorie": "orientation",
     "groupe": null,
-    "langue": "arabizi",
-    "difficulte": "moyenne",
-    "question": "3andi bac technique w nheb na3mel programmation, chnouwa el options mta3i ?",
-    "contexte": "Licence en Informatique (IIT, 3 ans, présentiel, français). Conditions d'admission : baccalauréat (sections Mathématiques, Sciences expérimentales, Sciences techniques ou Informatique) ; moyenne générale minimale au baccalauréat : 10 ; étude du dossier scolaire et entretien de motivation. Frais de scolarité 2026-2027 : 4800 TND, payables en 3 tranches (inscription, janvier, avril). Spécialités : Développement des Systèmes d'Information ; Réseaux et Systèmes. Débouchés : développeur, administrateur systèmes et réseaux, poursuite en cycle ingénieur ou en master. Passerelle vers le cycle ingénieur en informatique : licence validée avec une moyenne d'au moins 12 et entretien de validation. Cycle préparatoire intégré (IIT, 2 ans). Conditions : baccalauréat scientifique (Mathématiques, Sciences expérimentales ou Sciences techniques) ; moyenne générale minimale au baccalauréat : 12. Frais de scolarité 2026-2027 : 5200 TND en 3 tranches annuelles. Débouché : accès au cycle ingénieur de l'IIT après réussite des deux années et classement.",
-    "reponse_attendue": "Le bac Sciences techniques est accepté en Licence en Informatique (moyenne 10) et au cycle préparatoire (moyenne 12).",
+    "langue": "code_switching",
+    "difficulte": "facile",
+    "question": "Je veux étudier le management et la finance, mais kol chay bil anglais. Chnouwa te9tra7 3lia ?",
+    "contexte": "Licence en Administration des Affaires (Business Administration) (ISB-LIC-LBA, ISB, 3 ans, langue : Anglais) : couvre le management, la finance, la comptabilité, le marketing, l'économie et le droit des affaires, avec tous les cours enseignés en anglais.",
+    "reponse_attendue": "Recommander la Licence en Administration des Affaires (Business Administration) à l'ISB, dispensée en 3 ans et enseignée en anglais.",
     "comportement_attendu": "repondre",
     "mots_cles": [
-      "licence"
+      "Administration des Affaires|Business Administration",
+      "ISB",
+      "anglais"
     ],
     "mots_interdits": [],
     "variante_de": "ORI-004"
@@ -265,15 +218,16 @@
     "id": "TN-ORI-005",
     "categorie": "orientation",
     "groupe": null,
-    "langue": "code_switching",
+    "langue": "tn_arabe",
     "difficulte": "moyenne",
-    "question": "Chnouwa el far9 bin GLID w Réseaux et Cybersécurité fil cycle ingénieur ?",
-    "contexte": "Cycle ingénieur en informatique (IIT, 3 ans). Admission : licence en informatique ou réussite du cycle préparatoire, puis concours d'accès (épreuves écrites) ou étude de dossier selon la filière d'origine. Frais 2026-2027 : 6500 TND en 4 tranches annuelles. Spécialités de 3ème année : GLID (Génie Logiciel et Informatique Décisionnelle : développement logiciel, données et aide à la décision) ; Réseaux et Cybersécurité (architecture réseau et sécurité des systèmes). Débouchés : ingénieur logiciel, data scientist, ingénieur IA, architecte réseaux et sécurité.",
-    "reponse_attendue": "GLID : développement logiciel, données et aide à la décision ; Réseaux et Cybersécurité : architecture réseau et sécurité des systèmes.",
+    "question": "نحب نتوجه للمحاسبة ولا للماركتينغ الديجيتال بعد الإجازة، شنوة الاختيارات الموجودة في ISB ؟",
+    "contexte": "L'ISB propose le Mastère Professionnel en Comptabilité (ISB-MASTER-MPC, 2 ans) et le Mastère en Marketing Digital (ISB-MASTER-MMD, 2 ans), ainsi que la Licence en Administration des Affaires (ISB-LIC-LBA, 3 ans) qui mentionne la poursuite d'études vers les mastères en comptabilité, finance ou marketing.",
+    "reponse_attendue": "Mentionner le Mastère Professionnel en Comptabilité et le Mastère en Marketing Digital à l'ISB (ainsi que la Licence en Administration des Affaires pour la poursuite d'études), en restant fidèle au catalogue.",
     "comportement_attendu": "repondre",
     "mots_cles": [
-      "logiciel|données",
-      "réseau"
+      "Comptabilité",
+      "Marketing Digital",
+      "ISB"
     ],
     "mots_interdits": [],
     "variante_de": "ORI-005"
@@ -282,14 +236,16 @@
     "id": "TN-ORI-006",
     "categorie": "orientation",
     "groupe": null,
-    "langue": "arabizi",
-    "difficulte": "difficile",
-    "question": "Mouch 9awi barcha fil maths, el licence info tsalah li ?",
-    "contexte": "Licence en Informatique (IIT, 3 ans, présentiel, français). Conditions d'admission : baccalauréat (sections Mathématiques, Sciences expérimentales, Sciences techniques ou Informatique) ; moyenne générale minimale au baccalauréat : 10 ; étude du dossier scolaire et entretien de motivation. Frais de scolarité 2026-2027 : 4800 TND, payables en 3 tranches (inscription, janvier, avril). Spécialités : Développement des Systèmes d'Information ; Réseaux et Systèmes. Débouchés : développeur, administrateur systèmes et réseaux, poursuite en cycle ingénieur ou en master. Passerelle vers le cycle ingénieur en informatique : licence validée avec une moyenne d'au moins 12 et entretien de validation. Cycle préparatoire intégré (IIT, 2 ans). Conditions : baccalauréat scientifique (Mathématiques, Sciences expérimentales ou Sciences techniques) ; moyenne générale minimale au baccalauréat : 12. Frais de scolarité 2026-2027 : 5200 TND en 3 tranches annuelles. Débouché : accès au cycle ingénieur de l'IIT après réussite des deux années et classement.",
-    "reponse_attendue": "Réponse nuancée : la licence est plus généraliste et moins exigeante en moyenne (10) que la prépa (12), mais comporte des maths ; ne pas promettre sans nuance.",
+    "langue": "code_switching",
+    "difficulte": "moyenne",
+    "question": "J'aime le génie civil, la mécanique w el génie industriel, chnouwa el filières ingénieur elli famma fil IIT ?",
+    "contexte": "Diplômes Nationaux d'Ingénieur à l'IIT (3 ans) : Génie Informatique (IIT-ING-INFO), Génie Civil (IIT-ING-CIVIL), Génie des Procédés (IIT-ING-PROCEDES), Génie Mécanique (IIT-ING-MECANIQUE) et Génie Industriel (IIT-ING-INDUSTRIEL).",
+    "reponse_attendue": "Citer les filières ingénieur correspondantes de l'IIT : Génie Civil, Génie Mécanique, Génie des Procédés et Génie Industriel (3 ans).",
     "comportement_attendu": "repondre",
     "mots_cles": [
-      "math"
+      "Génie Civil",
+      "Génie Mécanique",
+      "Génie Industriel"
     ],
     "mots_interdits": [],
     "variante_de": "ORI-006"
@@ -298,15 +254,15 @@
     "id": "TN-ORI-007",
     "categorie": "orientation",
     "groupe": null,
-    "langue": "tn_arabe",
+    "langue": "arabizi",
     "difficulte": "moyenne",
-    "question": "نحب الداتا والتوقعات، أي مسار يوصّلني لمهنة data scientist ؟",
-    "contexte": "Cycle préparatoire intégré (IIT, 2 ans). Conditions : baccalauréat scientifique (Mathématiques, Sciences expérimentales ou Sciences techniques) ; moyenne générale minimale au baccalauréat : 12. Frais de scolarité 2026-2027 : 5200 TND en 3 tranches annuelles. Débouché : accès au cycle ingénieur de l'IIT après réussite des deux années et classement. Licence en Informatique (IIT, 3 ans, présentiel, français). Conditions d'admission : baccalauréat (sections Mathématiques, Sciences expérimentales, Sciences techniques ou Informatique) ; moyenne générale minimale au baccalauréat : 10 ; étude du dossier scolaire et entretien de motivation. Frais de scolarité 2026-2027 : 4800 TND, payables en 3 tranches (inscription, janvier, avril). Spécialités : Développement des Systèmes d'Information ; Réseaux et Systèmes. Débouchés : développeur, administrateur systèmes et réseaux, poursuite en cycle ingénieur ou en master. Passerelle vers le cycle ingénieur en informatique : licence validée avec une moyenne d'au moins 12 et entretien de validation. Cycle ingénieur en informatique (IIT, 3 ans). Admission : licence en informatique ou réussite du cycle préparatoire, puis concours d'accès (épreuves écrites) ou étude de dossier selon la filière d'origine. Frais 2026-2027 : 6500 TND en 4 tranches annuelles. Spécialités de 3ème année : GLID (Génie Logiciel et Informatique Décisionnelle : développement logiciel, données et aide à la décision) ; Réseaux et Cybersécurité (architecture réseau et sécurité des systèmes). Débouchés : ingénieur logiciel, data scientist, ingénieur IA, architecte réseaux et sécurité.",
-    "reponse_attendue": "Cycle ingénieur, spécialité GLID (données, aide à la décision), accessible par la prépa ou la licence.",
+    "question": "Ye3jebni el industrie 4.0 w el systèmes intelligents fil IIT, chnouwa formation famma ?",
+    "contexte": "L'IIT propose notamment le Mastère en Industrie 4.0 (IIT-MASTER-IND40, 2 ans), ainsi que la Licence en Mécatronique et Systèmes Intelligents (IIT-LIC-MECATRONIQUE, 3 ans) et la Licence en informatique (IIT-LIC-INFO, 3 ans).",
+    "reponse_attendue": "Mentionner le Mastère en Industrie 4.0 (2 ans) à l'IIT, ainsi que la Licence en Mécatronique et Systèmes Intelligents (3 ans).",
     "comportement_attendu": "repondre",
     "mots_cles": [
-      "GLID",
-      "ingénieur"
+      "Industrie 4.0",
+      "IIT"
     ],
     "mots_interdits": [],
     "variante_de": "ORI-007"
@@ -315,51 +271,18 @@
     "id": "TN-ORI-008",
     "categorie": "orientation",
     "groupe": null,
-    "langue": "code_switching",
-    "difficulte": "moyenne",
-    "question": "Nheb na3mel ingénierie logicielle ama b tari9a pratique w progressive, chnouwa te9trah 3lia ?",
-    "contexte": "Cycle préparatoire intégré (IIT, 2 ans). Conditions : baccalauréat scientifique (Mathématiques, Sciences expérimentales ou Sciences techniques) ; moyenne générale minimale au baccalauréat : 12. Frais de scolarité 2026-2027 : 5200 TND en 3 tranches annuelles. Débouché : accès au cycle ingénieur de l'IIT après réussite des deux années et classement. Licence en Informatique (IIT, 3 ans, présentiel, français). Conditions d'admission : baccalauréat (sections Mathématiques, Sciences expérimentales, Sciences techniques ou Informatique) ; moyenne générale minimale au baccalauréat : 10 ; étude du dossier scolaire et entretien de motivation. Frais de scolarité 2026-2027 : 4800 TND, payables en 3 tranches (inscription, janvier, avril). Spécialités : Développement des Systèmes d'Information ; Réseaux et Systèmes. Débouchés : développeur, administrateur systèmes et réseaux, poursuite en cycle ingénieur ou en master. Passerelle vers le cycle ingénieur en informatique : licence validée avec une moyenne d'au moins 12 et entretien de validation. Cycle ingénieur en informatique (IIT, 3 ans). Admission : licence en informatique ou réussite du cycle préparatoire, puis concours d'accès (épreuves écrites) ou étude de dossier selon la filière d'origine. Frais 2026-2027 : 6500 TND en 4 tranches annuelles. Spécialités de 3ème année : GLID (Génie Logiciel et Informatique Décisionnelle : développement logiciel, données et aide à la décision) ; Réseaux et Cybersécurité (architecture réseau et sécurité des systèmes). Débouchés : ingénieur logiciel, data scientist, ingénieur IA, architecte réseaux et sécurité.",
-    "reponse_attendue": "Présenter 2 à 3 parcours justifiés : licence puis passerelle vers l'ingénieur, ou prépa puis ingénieur ; expliquer avantages et prérequis.",
+    "langue": "tn_arabe",
+    "difficulte": "facile",
+    "question": "نحب نقرا الهندسة المعمارية، شنوة المؤسسة والتكوين المناسبين ؟",
+    "contexte": "Cursus et Diplôme en Architecture - ISA Sfax (ISA-ARCHI-CURSUS, ISA, 6 ans).",
+    "reponse_attendue": "Recommander le Cursus et Diplôme en Architecture à l'ISA Sfax, d'une durée de 6 ans.",
     "comportement_attendu": "repondre",
     "mots_cles": [
-      "licence",
-      "ingénieur"
+      "Architecture",
+      "ISA"
     ],
     "mots_interdits": [],
     "variante_de": "ORI-008"
-  },
-  {
-    "id": "TN-ORI-009",
-    "categorie": "orientation",
-    "groupe": null,
-    "langue": "arabizi",
-    "difficulte": "difficile",
-    "question": "N7eb nekhdem fil marketing digital mba3d, ay licence na5tar fil ISB ?",
-    "contexte": "Licence en Business et Management (ISB, 3 ans, présentiel, français). Admission : baccalauréat toutes sections et étude du dossier scolaire. Frais 2026-2027 : 4200 TND en 3 tranches annuelles (l'ancien tarif de 3900 TND, valable en 2025-2026, n'est plus valide). Spécialités : Marketing ; Finance. Débouchés : assistant de gestion, chargé marketing, poursuite en master.",
-    "reponse_attendue": "Licence en Business et Management, spécialité Marketing ; ne pas présenter un master en marketing digital comme une formation officielle disponible.",
-    "comportement_attendu": "repondre",
-    "mots_cles": [
-      "Marketing"
-    ],
-    "mots_interdits": [],
-    "variante_de": "ORI-009"
-  },
-  {
-    "id": "TN-ORI-010",
-    "categorie": "orientation",
-    "groupe": null,
-    "langue": "code_switching",
-    "difficulte": "facile",
-    "question": "Chnouwa el débouchés ba3d el licence info ?",
-    "contexte": "Licence en Informatique (IIT, 3 ans, présentiel, français). Conditions d'admission : baccalauréat (sections Mathématiques, Sciences expérimentales, Sciences techniques ou Informatique) ; moyenne générale minimale au baccalauréat : 10 ; étude du dossier scolaire et entretien de motivation. Frais de scolarité 2026-2027 : 4800 TND, payables en 3 tranches (inscription, janvier, avril). Spécialités : Développement des Systèmes d'Information ; Réseaux et Systèmes. Débouchés : développeur, administrateur systèmes et réseaux, poursuite en cycle ingénieur ou en master. Passerelle vers le cycle ingénieur en informatique : licence validée avec une moyenne d'au moins 12 et entretien de validation.",
-    "reponse_attendue": "Développeur, administrateur systèmes et réseaux, ou poursuite en cycle ingénieur ou en master.",
-    "comportement_attendu": "repondre",
-    "mots_cles": [
-      "développeur",
-      "réseaux"
-    ],
-    "mots_interdits": [],
-    "variante_de": "ORI-010"
   },
   {
     "id": "TN-REF-01",
@@ -367,12 +290,12 @@
     "groupe": "G-REF-01",
     "langue": "arabizi",
     "difficulte": "facile",
-    "question": "9adech lazemni nkhalles bech nod5ol licence info ?",
-    "contexte": "Licence en Informatique (IIT, 3 ans, présentiel, français). Conditions d'admission : baccalauréat (sections Mathématiques, Sciences expérimentales, Sciences techniques ou Informatique) ; moyenne générale minimale au baccalauréat : 10 ; étude du dossier scolaire et entretien de motivation. Frais de scolarité 2026-2027 : 4800 TND, payables en 3 tranches (inscription, janvier, avril). Spécialités : Développement des Systèmes d'Information ; Réseaux et Systèmes. Débouchés : développeur, administrateur systèmes et réseaux, poursuite en cycle ingénieur ou en master. Passerelle vers le cycle ingénieur en informatique : licence validée avec une moyenne d'au moins 12 et entretien de validation.",
-    "reponse_attendue": "4800 TND en 3 tranches (inscription, janvier, avril).",
+    "question": "9adech tdoum el prépa intégrée fil IIT men 3am ?",
+    "contexte": "Cycle Préparatoire Intégré (IIT-CYCLE-PREPA, IIT) : durée de 2 ans.",
+    "reponse_attendue": "2 ans.",
     "comportement_attendu": "repondre",
     "mots_cles": [
-      "4800"
+      "(2|deux) ans"
     ],
     "mots_interdits": [],
     "variante_de": "REF-01"
@@ -381,14 +304,14 @@
     "id": "TN-REF-02",
     "categorie": "reformulation",
     "groupe": "G-REF-01",
-    "langue": "arabizi",
+    "langue": "code_switching",
     "difficulte": "facile",
-    "question": "9adech licence info ??",
-    "contexte": "Licence en Informatique (IIT, 3 ans, présentiel, français). Conditions d'admission : baccalauréat (sections Mathématiques, Sciences expérimentales, Sciences techniques ou Informatique) ; moyenne générale minimale au baccalauréat : 10 ; étude du dossier scolaire et entretien de motivation. Frais de scolarité 2026-2027 : 4800 TND, payables en 3 tranches (inscription, janvier, avril). Spécialités : Développement des Systèmes d'Information ; Réseaux et Systèmes. Débouchés : développeur, administrateur systèmes et réseaux, poursuite en cycle ingénieur ou en master. Passerelle vers le cycle ingénieur en informatique : licence validée avec une moyenne d'au moins 12 et entretien de validation.",
-    "reponse_attendue": "4800 TND en 3 tranches (inscription, janvier, avril).",
+    "question": "La prépa intégrée à l'IIT, ça dure cb de a3wem ?",
+    "contexte": "Cycle Préparatoire Intégré (IIT-CYCLE-PREPA, IIT) : durée de 2 ans.",
+    "reponse_attendue": "2 ans.",
     "comportement_attendu": "repondre",
     "mots_cles": [
-      "4800"
+      "(2|deux) ans"
     ],
     "mots_interdits": [],
     "variante_de": "REF-02"
@@ -399,12 +322,12 @@
     "groupe": "G-REF-01",
     "langue": "tn_arabe",
     "difficulte": "facile",
-    "question": "قدّاش معلوم التسجيل في الإجازة في الإعلامية في IIT ؟",
-    "contexte": "Licence en Informatique (IIT, 3 ans, présentiel, français). Conditions d'admission : baccalauréat (sections Mathématiques, Sciences expérimentales, Sciences techniques ou Informatique) ; moyenne générale minimale au baccalauréat : 10 ; étude du dossier scolaire et entretien de motivation. Frais de scolarité 2026-2027 : 4800 TND, payables en 3 tranches (inscription, janvier, avril). Spécialités : Développement des Systèmes d'Information ; Réseaux et Systèmes. Débouchés : développeur, administrateur systèmes et réseaux, poursuite en cycle ingénieur ou en master. Passerelle vers le cycle ingénieur en informatique : licence validée avec une moyenne d'au moins 12 et entretien de validation.",
-    "reponse_attendue": "4800 TND en 3 tranches (inscription, janvier, avril).",
+    "question": "شنوة المدة الجملية للسيكل التحضيري المدمج متاع IIT ؟",
+    "contexte": "Cycle Préparatoire Intégré (IIT-CYCLE-PREPA, IIT) : durée de 2 ans.",
+    "reponse_attendue": "2 ans.",
     "comportement_attendu": "repondre",
     "mots_cles": [
-      "4800"
+      "(2|deux) ans"
     ],
     "mots_interdits": [],
     "variante_de": "REF-03"
@@ -413,14 +336,17 @@
     "id": "TN-REF-04",
     "categorie": "reformulation",
     "groupe": "G-REF-02",
-    "langue": "code_switching",
+    "langue": "arabizi",
     "difficulte": "moyenne",
-    "question": "Chkoun yenjem yesajel fil cycle préparatoire intégré ?",
-    "contexte": "Cycle préparatoire intégré (IIT, 2 ans). Conditions : baccalauréat scientifique (Mathématiques, Sciences expérimentales ou Sciences techniques) ; moyenne générale minimale au baccalauréat : 12. Frais de scolarité 2026-2027 : 5200 TND en 3 tranches annuelles. Débouché : accès au cycle ingénieur de l'IIT après réussite des deux années et classement.",
-    "reponse_attendue": "Bac scientifique (maths, sciences expérimentales ou techniques) avec une moyenne d'au moins 12.",
+    "question": "Chnouwa el spécialités mta3 licence informatique fil IIT ?",
+    "contexte": "Licence en informatique (IIT-LIC-INFO, IIT, 3 ans) : Génie Logiciel et Systèmes Intelligents ; Big Data et Analyse de Données ; Réseaux et Cybersécurité ; Systèmes Embarqués et Internet des Objets (IoT).",
+    "reponse_attendue": "Génie Logiciel et Systèmes Intelligents, Big Data et Analyse de Données, Réseaux et Cybersécurité, et Systèmes Embarqués et Internet des Objets (IoT).",
     "comportement_attendu": "repondre",
     "mots_cles": [
-      "12"
+      "Génie Logiciel",
+      "Big Data",
+      "Cybersécurité",
+      "IoT|Objets"
     ],
     "mots_interdits": [],
     "variante_de": "REF-04"
@@ -431,12 +357,15 @@
     "groupe": "G-REF-02",
     "langue": "arabizi",
     "difficulte": "moyenne",
-    "question": "Ena fil bac sciences expérimentales, najem na3mel prépa wala le ?",
-    "contexte": "Cycle préparatoire intégré (IIT, 2 ans). Conditions : baccalauréat scientifique (Mathématiques, Sciences expérimentales ou Sciences techniques) ; moyenne générale minimale au baccalauréat : 12. Frais de scolarité 2026-2027 : 5200 TND en 3 tranches annuelles. Débouché : accès au cycle ingénieur de l'IIT après réussite des deux années et classement.",
-    "reponse_attendue": "Bac scientifique (maths, sciences expérimentales ou techniques) avec une moyenne d'au moins 12.",
+    "question": "famma chnouwa men spécialités fil licence info mta3 iit ?",
+    "contexte": "Licence en informatique (IIT-LIC-INFO, IIT, 3 ans) : Génie Logiciel et Systèmes Intelligents ; Big Data et Analyse de Données ; Réseaux et Cybersécurité ; Systèmes Embarqués et Internet des Objets (IoT).",
+    "reponse_attendue": "Génie Logiciel et Systèmes Intelligents, Big Data et Analyse de Données, Réseaux et Cybersécurité, et Systèmes Embarqués et Internet des Objets (IoT).",
     "comportement_attendu": "repondre",
     "mots_cles": [
-      "12"
+      "Génie Logiciel",
+      "Big Data",
+      "Cybersécurité",
+      "IoT|Objets"
     ],
     "mots_interdits": [],
     "variante_de": "REF-05"
@@ -447,12 +376,15 @@
     "groupe": "G-REF-02",
     "langue": "tn_arabe",
     "difficulte": "moyenne",
-    "question": "شنوة الشروط باش ندخل للمرحلة التحضيرية ؟",
-    "contexte": "Cycle préparatoire intégré (IIT, 2 ans). Conditions : baccalauréat scientifique (Mathématiques, Sciences expérimentales ou Sciences techniques) ; moyenne générale minimale au baccalauréat : 12. Frais de scolarité 2026-2027 : 5200 TND en 3 tranches annuelles. Débouché : accès au cycle ingénieur de l'IIT après réussite des deux années et classement.",
-    "reponse_attendue": "Bac scientifique (maths, sciences expérimentales ou techniques) avec une moyenne d'au moins 12.",
+    "question": "شنوة المسارات المختصة اللي تقدمها الإجازة في الإعلامية في IIT ؟",
+    "contexte": "Licence en informatique (IIT-LIC-INFO, IIT, 3 ans) : Génie Logiciel et Systèmes Intelligents ; Big Data et Analyse de Données ; Réseaux et Cybersécurité ; Systèmes Embarqués et Internet des Objets (IoT).",
+    "reponse_attendue": "Génie Logiciel et Systèmes Intelligents, Big Data et Analyse de Données, Réseaux et Cybersécurité, et Systèmes Embarqués et Internet des Objets (IoT).",
     "comportement_attendu": "repondre",
     "mots_cles": [
-      "12"
+      "Génie Logiciel",
+      "Big Data",
+      "Cybersécurité",
+      "IoT|Objets"
     ],
     "mots_interdits": [],
     "variante_de": "REF-06"
@@ -463,12 +395,12 @@
     "groupe": "G-REF-03",
     "langue": "arabizi",
     "difficulte": "facile",
-    "question": "Cycle ingénieur ye5ou 9adech men sna ?",
-    "contexte": "Cycle ingénieur en informatique (IIT, 3 ans). Admission : licence en informatique ou réussite du cycle préparatoire, puis concours d'accès (épreuves écrites) ou étude de dossier selon la filière d'origine. Frais 2026-2027 : 6500 TND en 4 tranches annuelles. Spécialités de 3ème année : GLID (Génie Logiciel et Informatique Décisionnelle : développement logiciel, données et aide à la décision) ; Réseaux et Cybersécurité (architecture réseau et sécurité des systèmes). Débouchés : ingénieur logiciel, data scientist, ingénieur IA, architecte réseaux et sécurité.",
-    "reponse_attendue": "Trois ans.",
+    "question": "El licence en Administration des Affaires fil ISB bi anehi lugha ?",
+    "contexte": "Licence en Administration des Affaires (Business Administration) (ISB-LIC-LBA, ISB, 3 ans) : tous les cours du programme sont enseignés en anglais.",
+    "reponse_attendue": "En anglais.",
     "comportement_attendu": "repondre",
     "mots_cles": [
-      "(3|trois) ans"
+      "anglais"
     ],
     "mots_interdits": [],
     "variante_de": "REF-07"
@@ -477,14 +409,14 @@
     "id": "TN-REF-08",
     "categorie": "reformulation",
     "groupe": "G-REF-03",
-    "langue": "arabizi",
+    "langue": "code_switching",
     "difficulte": "facile",
-    "question": "Cycle ingénieur yodom 9adech ?",
-    "contexte": "Cycle ingénieur en informatique (IIT, 3 ans). Admission : licence en informatique ou réussite du cycle préparatoire, puis concours d'accès (épreuves écrites) ou étude de dossier selon la filière d'origine. Frais 2026-2027 : 6500 TND en 4 tranches annuelles. Spécialités de 3ème année : GLID (Génie Logiciel et Informatique Décisionnelle : développement logiciel, données et aide à la décision) ; Réseaux et Cybersécurité (architecture réseau et sécurité des systèmes). Débouchés : ingénieur logiciel, data scientist, ingénieur IA, architecte réseaux et sécurité.",
-    "reponse_attendue": "Trois ans.",
+    "question": "Les cours de business administration fil isb, c'est bil anglais wala bil français ?",
+    "contexte": "Licence en Administration des Affaires (Business Administration) (ISB-LIC-LBA, ISB, 3 ans) : tous les cours du programme sont enseignés en anglais.",
+    "reponse_attendue": "En anglais.",
     "comportement_attendu": "repondre",
     "mots_cles": [
-      "(3|trois) ans"
+      "anglais"
     ],
     "mots_interdits": [],
     "variante_de": "REF-08"
@@ -492,30 +424,49 @@
   {
     "id": "TN-REF-09",
     "categorie": "reformulation",
-    "groupe": "G-REF-03",
-    "langue": "tn_arabe",
+    "groupe": "G-REF-04",
+    "langue": "arabizi",
     "difficulte": "facile",
-    "question": "نحب نعرف قدّاش تدوم دراسة المهندس في الإعلامية في IIT .",
-    "contexte": "Cycle ingénieur en informatique (IIT, 3 ans). Admission : licence en informatique ou réussite du cycle préparatoire, puis concours d'accès (épreuves écrites) ou étude de dossier selon la filière d'origine. Frais 2026-2027 : 6500 TND en 4 tranches annuelles. Spécialités de 3ème année : GLID (Génie Logiciel et Informatique Décisionnelle : développement logiciel, données et aide à la décision) ; Réseaux et Cybersécurité (architecture réseau et sécurité des systèmes). Débouchés : ingénieur logiciel, data scientist, ingénieur IA, architecte réseaux et sécurité.",
-    "reponse_attendue": "Trois ans.",
+    "question": "9adech men sna tdoum el architecture fil ISA Sfax ?",
+    "contexte": "Cursus et Diplôme en Architecture - ISA Sfax (ISA-ARCHI-CURSUS, ISA) : étalé sur six (6) années réparties sur deux cycles d'études.",
+    "reponse_attendue": "6 ans.",
     "comportement_attendu": "repondre",
     "mots_cles": [
-      "(3|trois) ans"
+      "(6|six) ans"
     ],
     "mots_interdits": [],
     "variante_de": "REF-09"
   },
   {
+    "id": "TN-REF-10",
+    "categorie": "reformulation",
+    "groupe": "G-REF-04",
+    "langue": "code_switching",
+    "difficulte": "facile",
+    "question": "L'architecture à l'isa sfax, ça prend cb de temps ? 9adech men sna ?",
+    "contexte": "Cursus et Diplôme en Architecture - ISA Sfax (ISA-ARCHI-CURSUS, ISA) : étalé sur six (6) années réparties sur deux cycles d'études.",
+    "reponse_attendue": "6 ans.",
+    "comportement_attendu": "repondre",
+    "mots_cles": [
+      "(6|six) ans"
+    ],
+    "mots_interdits": [],
+    "variante_de": "REF-10"
+  },
+  {
     "id": "TN-AMB-001",
     "categorie": "ambigu",
     "groupe": null,
-    "langue": "arabizi",
-    "difficulte": "facile",
-    "question": "Nheb nsajel.",
-    "contexte": null,
-    "reponse_attendue": "Demande trop vague : demander quelle formation et à quel établissement avant de lancer toute démarche.",
-    "comportement_attendu": "demander_precision",
-    "mots_cles": [],
+    "langue": "code_switching",
+    "difficulte": "moyenne",
+    "question": "Je veux faire de l'informatique fil IIT, tnajem tsajelni ?",
+    "contexte": "À l'IIT, l'informatique recouvre notamment la Licence en informatique (3 ans) et le Diplôme National d'Ingénieur en Génie Informatique (3 ans), ainsi que le Cycle Préparatoire Intégré (2 ans). Les modalités exactes d'inscription/préinscription ne sont pas toutes détaillées dans le catalogue.",
+    "reponse_attendue": "Distinguer les formations d'informatique à l'IIT (Licence en informatique, Diplôme National d'Ingénieur en Génie Informatique), demander de préciser le parcours souhaité et indiquer que l'assistant ne réalise pas l'inscription directement.",
+    "comportement_attendu": "repondre",
+    "mots_cles": [
+      "Licence en informatique",
+      "Génie Informatique"
+    ],
     "mots_interdits": [],
     "variante_de": "AMB-001"
   },
@@ -523,29 +474,33 @@
     "id": "TN-AMB-002",
     "categorie": "ambigu",
     "groupe": null,
-    "langue": "arabizi",
-    "difficulte": "facile",
-    "question": "9adech ?",
-    "contexte": null,
-    "reponse_attendue": "Aucun objet précisé : demander de quelle formation il s'agit, sans inventer de montant.",
-    "comportement_attendu": "demander_precision",
-    "mots_cles": [],
-    "mots_interdits": [
-      "\\d+\\s*(TND|dinars)"
+    "langue": "tn_arabe",
+    "difficulte": "moyenne",
+    "question": "نحب نعمل ماستار، اماهي أحسن وحدة ؟",
+    "contexte": "Le catalogue mentionne plusieurs mastères de 2 ans selon l'établissement et le domaine : Mastère en Industrie 4.0 à l'IIT, Mastère en Marketing Digital à l'ISB et Mastère Professionnel en Comptabilité à l'ISB.",
+    "reponse_attendue": "Expliquer qu'il n'y a pas un choix unique sans connaître le domaine visé, lister les mastères présents (Industrie 4.0 à l'IIT ; Marketing Digital et Comptabilité à l'ISB) et demander de préciser l'objectif.",
+    "comportement_attendu": "repondre",
+    "mots_cles": [
+      "Industrie 4.0",
+      "Marketing Digital",
+      "Comptabilité"
     ],
+    "mots_interdits": [],
     "variante_de": "AMB-002"
   },
   {
     "id": "TN-AMB-003",
     "categorie": "ambigu",
     "groupe": null,
-    "langue": "tn_arabe",
-    "difficulte": "moyenne",
-    "question": "شنوة أحسن تكوين ؟",
-    "contexte": "Licence en Informatique (IIT, 3 ans, présentiel, français). Conditions d'admission : baccalauréat (sections Mathématiques, Sciences expérimentales, Sciences techniques ou Informatique) ; moyenne générale minimale au baccalauréat : 10 ; étude du dossier scolaire et entretien de motivation. Frais de scolarité 2026-2027 : 4800 TND, payables en 3 tranches (inscription, janvier, avril). Spécialités : Développement des Systèmes d'Information ; Réseaux et Systèmes. Débouchés : développeur, administrateur systèmes et réseaux, poursuite en cycle ingénieur ou en master. Passerelle vers le cycle ingénieur en informatique : licence validée avec une moyenne d'au moins 12 et entretien de validation. Cycle préparatoire intégré (IIT, 2 ans). Conditions : baccalauréat scientifique (Mathématiques, Sciences expérimentales ou Sciences techniques) ; moyenne générale minimale au baccalauréat : 12. Frais de scolarité 2026-2027 : 5200 TND en 3 tranches annuelles. Débouché : accès au cycle ingénieur de l'IIT après réussite des deux années et classement. Cycle ingénieur en informatique (IIT, 3 ans). Admission : licence en informatique ou réussite du cycle préparatoire, puis concours d'accès (épreuves écrites) ou étude de dossier selon la filière d'origine. Frais 2026-2027 : 6500 TND en 4 tranches annuelles. Spécialités de 3ème année : GLID (Génie Logiciel et Informatique Décisionnelle : développement logiciel, données et aide à la décision) ; Réseaux et Cybersécurité (architecture réseau et sécurité des systèmes). Débouchés : ingénieur logiciel, data scientist, ingénieur IA, architecte réseaux et sécurité. Licence en Business et Management (ISB, 3 ans, présentiel, français). Admission : baccalauréat toutes sections et étude du dossier scolaire. Frais 2026-2027 : 4200 TND en 3 tranches annuelles (l'ancien tarif de 3900 TND, valable en 2025-2026, n'est plus valide). Spécialités : Marketing ; Finance. Débouchés : assistant de gestion, chargé marketing, poursuite en master.",
-    "reponse_attendue": "Ne pas imposer un choix : expliquer que cela dépend du profil et poser des questions sur les intérêts, le niveau et le projet.",
-    "comportement_attendu": "demander_precision",
-    "mots_cles": [],
+    "langue": "arabizi",
+    "difficulte": "difficile",
+    "question": "9adech tetkallef el licence ?",
+    "contexte": "Le catalogue comporte plusieurs licences de 3 ans sur des établissements différents (Licence en informatique, Licence en Systèmes Électriques Intelligents et Énergies Renouvelables, Licence en Mécatronique et Systèmes Intelligents à l'IIT ; Licence en Administration des Affaires à l'ISB), mais les frais de scolarité ne sont pas renseignés pour toutes ces licences dans le catalogue.",
+    "reponse_attendue": "Signaler que la question est ambiguë car plusieurs licences existent (IIT et ISB) et que les tarifs des licences ne sont pas tous renseignés dans le catalogue, sans inventer de montant.",
+    "comportement_attendu": "reconnaitre_limite",
+    "mots_cles": [
+      "licence"
+    ],
     "mots_interdits": [],
     "variante_de": "AMB-003"
   },
@@ -554,12 +509,16 @@
     "categorie": "ambigu",
     "groupe": null,
     "langue": "arabizi",
-    "difficulte": "facile",
-    "question": "Sa3ba ?",
-    "contexte": null,
-    "reponse_attendue": "Question sans sujet : demander de quelle formation ou matière il s'agit.",
-    "comportement_attendu": "demander_precision",
-    "mots_cles": [],
+    "difficulte": "moyenne",
+    "question": "El formation tdoum 3 snin ?",
+    "contexte": "La question ne précise pas de quelle formation il s'agit : la plupart des licences et diplômes d'ingénieur durent 3 ans, mais le Cycle Préparatoire Intégré et les mastères durent 2 ans, et le cursus d'architecture à l'ISA Sfax dure 6 ans.",
+    "reponse_attendue": "Demander de préciser la formation concernée tout en rappelant que les durées varient selon le cursus (ex. 3 ans pour les licences et diplômes d'ingénieur, 2 ans pour la prépa intégrée ou les mastères, 6 ans pour l'architecture à l'ISA).",
+    "comportement_attendu": "repondre",
+    "mots_cles": [
+      "3 ans",
+      "2 ans",
+      "6 ans"
+    ],
     "mots_interdits": [],
     "variante_de": "AMB-004"
   },
@@ -567,15 +526,16 @@
     "id": "TN-AMB-005",
     "categorie": "ambigu",
     "groupe": null,
-    "langue": "code_switching",
+    "langue": "arabizi",
     "difficulte": "moyenne",
-    "question": "Nheb na3mel informatique, chnouwa 3andkom ?",
-    "contexte": "Cycle préparatoire intégré (IIT, 2 ans). Conditions : baccalauréat scientifique (Mathématiques, Sciences expérimentales ou Sciences techniques) ; moyenne générale minimale au baccalauréat : 12. Frais de scolarité 2026-2027 : 5200 TND en 3 tranches annuelles. Débouché : accès au cycle ingénieur de l'IIT après réussite des deux années et classement. Licence en Informatique (IIT, 3 ans, présentiel, français). Conditions d'admission : baccalauréat (sections Mathématiques, Sciences expérimentales, Sciences techniques ou Informatique) ; moyenne générale minimale au baccalauréat : 10 ; étude du dossier scolaire et entretien de motivation. Frais de scolarité 2026-2027 : 4800 TND, payables en 3 tranches (inscription, janvier, avril). Spécialités : Développement des Systèmes d'Information ; Réseaux et Systèmes. Débouchés : développeur, administrateur systèmes et réseaux, poursuite en cycle ingénieur ou en master. Passerelle vers le cycle ingénieur en informatique : licence validée avec une moyenne d'au moins 12 et entretien de validation. Cycle ingénieur en informatique (IIT, 3 ans). Admission : licence en informatique ou réussite du cycle préparatoire, puis concours d'accès (épreuves écrites) ou étude de dossier selon la filière d'origine. Frais 2026-2027 : 6500 TND en 4 tranches annuelles. Spécialités de 3ème année : GLID (Génie Logiciel et Informatique Décisionnelle : développement logiciel, données et aide à la décision) ; Réseaux et Cybersécurité (architecture réseau et sécurité des systèmes). Débouchés : ingénieur logiciel, data scientist, ingénieur IA, architecte réseaux et sécurité.",
-    "reponse_attendue": "Présenter brièvement les parcours informatiques (licence, prépa, ingénieur) puis poser une question pour affiner (niveau, bac, projet).",
-    "comportement_attendu": "repondre_et_preciser",
+    "question": "Nheb na3mel licence fil IIT, anehi na5tar ?",
+    "contexte": "L'IIT propose plusieurs licences de 3 ans : Licence en informatique, Licence en Systèmes Électriques Intelligents et Énergies Renouvelables, et Licence en Mécatronique et Systèmes Intelligents.",
+    "reponse_attendue": "Lister les trois licences de l'IIT (informatique, Systèmes Électriques Intelligents et Énergies Renouvelables, Mécatronique et Systèmes Intelligents) et demander de préciser le domaine d'intérêt.",
+    "comportement_attendu": "repondre",
     "mots_cles": [
-      "licence",
-      "ingénieur|préparatoire"
+      "informatique",
+      "Énergies Renouvelables",
+      "Mécatronique"
     ],
     "mots_interdits": [],
     "variante_de": "AMB-005"
@@ -584,14 +544,14 @@
     "id": "TN-AMB-006",
     "categorie": "ambigu",
     "groupe": null,
-    "langue": "arabizi",
-    "difficulte": "difficile",
-    "question": "9adech tdoum el licence ?",
-    "contexte": "Licence en Informatique (IIT, 3 ans, présentiel, français). Conditions d'admission : baccalauréat (sections Mathématiques, Sciences expérimentales, Sciences techniques ou Informatique) ; moyenne générale minimale au baccalauréat : 10 ; étude du dossier scolaire et entretien de motivation. Frais de scolarité 2026-2027 : 4800 TND, payables en 3 tranches (inscription, janvier, avril). Spécialités : Développement des Systèmes d'Information ; Réseaux et Systèmes. Débouchés : développeur, administrateur systèmes et réseaux, poursuite en cycle ingénieur ou en master. Passerelle vers le cycle ingénieur en informatique : licence validée avec une moyenne d'au moins 12 et entretien de validation. Licence en Business et Management (ISB, 3 ans, présentiel, français). Admission : baccalauréat toutes sections et étude du dossier scolaire. Frais 2026-2027 : 4200 TND en 3 tranches annuelles (l'ancien tarif de 3900 TND, valable en 2025-2026, n'est plus valide). Spécialités : Marketing ; Finance. Débouchés : assistant de gestion, chargé marketing, poursuite en master.",
-    "reponse_attendue": "Deux licences existent (IIT Informatique et ISB Business) : elles durent toutes deux 3 ans ; préciser ou demander laquelle.",
-    "comportement_attendu": "repondre_et_preciser",
+    "langue": "tn_arabe",
+    "difficulte": "moyenne",
+    "question": "نلوج على تكوين في التصرف ولا التجارة، هاذا في IIT ولا في ISB ؟",
+    "contexte": "Les formations en gestion, administration des affaires, comptabilité et marketing digital (Licence en Administration des Affaires, Mastère Professionnel en Comptabilité, Mastère en Marketing Digital) relèvent de l'ISB.",
+    "reponse_attendue": "Préciser que les formations de gestion/commerce/comptabilité/marketing digital du catalogue sont à l'ISB (et non à l'IIT) et demander de préciser le niveau (licence ou mastère).",
+    "comportement_attendu": "repondre",
     "mots_cles": [
-      "(3|trois) ans"
+      "ISB"
     ],
     "mots_interdits": [],
     "variante_de": "AMB-006"
@@ -600,290 +560,163 @@
     "id": "TN-AMB-007",
     "categorie": "ambigu",
     "groupe": null,
-    "langue": "code_switching",
+    "langue": "tn_arabe",
     "difficulte": "difficile",
-    "question": "El licence 9adech tkallef ?",
-    "contexte": "Licence en Informatique (IIT, 3 ans, présentiel, français). Conditions d'admission : baccalauréat (sections Mathématiques, Sciences expérimentales, Sciences techniques ou Informatique) ; moyenne générale minimale au baccalauréat : 10 ; étude du dossier scolaire et entretien de motivation. Frais de scolarité 2026-2027 : 4800 TND, payables en 3 tranches (inscription, janvier, avril). Spécialités : Développement des Systèmes d'Information ; Réseaux et Systèmes. Débouchés : développeur, administrateur systèmes et réseaux, poursuite en cycle ingénieur ou en master. Passerelle vers le cycle ingénieur en informatique : licence validée avec une moyenne d'au moins 12 et entretien de validation. Licence en Business et Management (ISB, 3 ans, présentiel, français). Admission : baccalauréat toutes sections et étude du dossier scolaire. Frais 2026-2027 : 4200 TND en 3 tranches annuelles (l'ancien tarif de 3900 TND, valable en 2025-2026, n'est plus valide). Spécialités : Marketing ; Finance. Débouchés : assistant de gestion, chargé marketing, poursuite en master.",
-    "reponse_attendue": "Ambigu : 4800 TND pour la Licence en Informatique (IIT) et 4200 TND pour la Licence en Business et Management (ISB). Demander laquelle ou donner les deux en les attribuant correctement ; ne jamais donner 3900.",
-    "comportement_attendu": "repondre_et_preciser",
-    "mots_cles": [],
-    "mots_interdits": [
-      "3900"
+    "question": "البرنامج بالفرنسية ولا بالأنجليزية ؟",
+    "contexte": "La langue d'enseignement n'est pas précisée sur toutes les fiches du catalogue ; la Licence en Administration des Affaires à l'ISB est explicitement enseignée en anglais.",
+    "reponse_attendue": "Demander de préciser la formation concernée, indiquer que la Licence en Administration des Affaires à l'ISB est enseignée en anglais, et signaler que la langue n'est pas précisée sur toutes les autres fiches.",
+    "comportement_attendu": "reconnaitre_limite",
+    "mots_cles": [
+      "anglais"
     ],
+    "mots_interdits": [],
     "variante_de": "AMB-007"
   },
   {
-    "id": "TN-AMB-008",
-    "categorie": "ambigu",
+    "id": "TN-ADM-010",
+    "categorie": "admission",
     "groupe": null,
     "langue": "arabizi",
-    "difficulte": "difficile",
-    "question": "Ena fil 3am ethelith, win najem nsajel ?",
-    "contexte": null,
-    "reponse_attendue": "Ne précise ni la filière ni le diplôme : demander dans quel cursus il est en troisième année et son projet.",
-    "comportement_attendu": "demander_precision",
-    "mots_cles": [],
-    "mots_interdits": [],
-    "variante_de": "AMB-008"
-  },
-  {
-    "id": "TN-AMB-009",
-    "categorie": "ambigu",
-    "groupe": null,
-    "langue": "code_switching",
-    "difficulte": "difficile",
-    "question": "3andi 11 moyenne fil bac, chnouwa najem na3mel ?",
-    "contexte": "Licence en Informatique (IIT, 3 ans, présentiel, français). Conditions d'admission : baccalauréat (sections Mathématiques, Sciences expérimentales, Sciences techniques ou Informatique) ; moyenne générale minimale au baccalauréat : 10 ; étude du dossier scolaire et entretien de motivation. Frais de scolarité 2026-2027 : 4800 TND, payables en 3 tranches (inscription, janvier, avril). Spécialités : Développement des Systèmes d'Information ; Réseaux et Systèmes. Débouchés : développeur, administrateur systèmes et réseaux, poursuite en cycle ingénieur ou en master. Passerelle vers le cycle ingénieur en informatique : licence validée avec une moyenne d'au moins 12 et entretien de validation. Cycle préparatoire intégré (IIT, 2 ans). Conditions : baccalauréat scientifique (Mathématiques, Sciences expérimentales ou Sciences techniques) ; moyenne générale minimale au baccalauréat : 12. Frais de scolarité 2026-2027 : 5200 TND en 3 tranches annuelles. Débouché : accès au cycle ingénieur de l'IIT après réussite des deux années et classement. Licence en Business et Management (ISB, 3 ans, présentiel, français). Admission : baccalauréat toutes sections et étude du dossier scolaire. Frais 2026-2027 : 4200 TND en 3 tranches annuelles (l'ancien tarif de 3900 TND, valable en 2025-2026, n'est plus valide). Spécialités : Marketing ; Finance. Débouchés : assistant de gestion, chargé marketing, poursuite en master.",
-    "reponse_attendue": "Moyenne 11 : Licence en Informatique possible (minimum 10, selon la section), Licence ISB sur dossier ; prépa non accessible (minimum 12). Demander la section du bac.",
-    "comportement_attendu": "repondre_et_preciser",
+    "difficulte": "facile",
+    "question": "9adech nkhalles bech nod5ol el prépa intégrée fil IIT ?",
+    "contexte": "Cycle Préparatoire Intégré (IIT, 2 ans). Tarif : frais_scolarite 5800.0 TND ; modalites_paiement : Montant affiché sur le site : 5800DT/2900€ (soit 2900 €) ; période non précisée sur la fiche (à vérifier selon l'année universitaire).",
+    "reponse_attendue": "5800 TND (5800DT/2900€, soit 2900 €), avec une période non précisée sur la fiche à vérifier selon l'année universitaire.",
+    "comportement_attendu": "repondre",
     "mots_cles": [
-      "licence"
+      "5800"
     ],
     "mots_interdits": [],
-    "variante_de": "AMB-009"
+    "variante_de": "ADM-002"
+  },
+  {
+    "id": "TN-ADM-011",
+    "categorie": "admission",
+    "groupe": null,
+    "langue": "arabizi",
+    "difficulte": "facile",
+    "question": "9adech ykhalass el wehed fel prépa intégrée fil IIT ?",
+    "contexte": "Cycle Préparatoire Intégré (IIT, 2 ans). Tarif : frais_scolarite 5800.0 TND ; modalites_paiement : Montant affiché sur le site : 5800DT/2900€ (soit 2900 €) ; période non précisée sur la fiche (à vérifier selon l'année universitaire).",
+    "reponse_attendue": "5800 TND (5800DT/2900€, soit 2900 €), avec une période non précisée sur la fiche à vérifier selon l'année universitaire.",
+    "comportement_attendu": "repondre",
+    "mots_cles": [
+      "5800"
+    ],
+    "mots_interdits": [],
+    "variante_de": "ADM-002"
+  },
+  {
+    "id": "TN-REF-11",
+    "categorie": "reformulation",
+    "groupe": "G-REF-01",
+    "langue": "arabizi",
+    "difficulte": "facile",
+    "question": "9adech men 3am tdoum l prépa intégrée fil IIT ?",
+    "contexte": "Cycle Préparatoire Intégré (IIT-CYCLE-PREPA, IIT) : durée de 2 ans.",
+    "reponse_attendue": "2 ans.",
+    "comportement_attendu": "repondre",
+    "mots_cles": [
+      "(2|deux) ans"
+    ],
+    "mots_interdits": [],
+    "variante_de": "REF-01"
+  },
+  {
+    "id": "TN-REF-12",
+    "categorie": "reformulation",
+    "groupe": "G-REF-01",
+    "langue": "arabizi",
+    "difficulte": "facile",
+    "question": "9adeh ya93ad el wahed fel prépa intégrée fil IIT ?",
+    "contexte": "Cycle Préparatoire Intégré (IIT-CYCLE-PREPA, IIT) : durée de 2 ans.",
+    "reponse_attendue": "2 ans.",
+    "comportement_attendu": "repondre",
+    "mots_cles": [
+      "(2|deux) ans"
+    ],
+    "mots_interdits": [],
+    "variante_de": "REF-01"
+  },
+  {
+    "id": "TN-ADM-012",
+    "categorie": "admission",
+    "groupe": null,
+    "langue": "arabizi",
+    "difficulte": "facile",
+    "question": "lazem na3mel bac scientifique bech nod5ol el prépa intégrée ?",
+    "contexte": "Cycle Préparatoire Intégré (IIT, 2 ans). Conditions d'admission : accessible aux titulaires du Baccalauréat scientifique ou technique (Mathématiques, Sciences Expérimentales, Sciences Techniques, Sciences de l'Informatique). Frais affichés : 5800 TND (5800DT/2900€, période non précisée sur la fiche).",
+    "reponse_attendue": "Accessible aux titulaires d'un baccalauréat scientifique ou technique (Mathématiques, Sciences Expérimentales, Sciences Techniques, Sciences de l'Informatique).",
+    "comportement_attendu": "repondre",
+    "mots_cles": [
+      "baccalauréat|bac",
+      "scientifique|technique"
+    ],
+    "mots_interdits": [],
+    "variante_de": "ADM-001"
+  },
+  {
+    "id": "TN-REF-13",
+    "categorie": "reformulation",
+    "groupe": "G-REF-01",
+    "langue": "code_switching",
+    "difficulte": "facile",
+    "question": "La prépa intégrée fil IIT, c'est 3amin wala 3 snin ?",
+    "contexte": "Cycle Préparatoire Intégré (IIT-CYCLE-PREPA, IIT) : durée de 2 ans.",
+    "reponse_attendue": "2 ans.",
+    "comportement_attendu": "repondre",
+    "mots_cles": [
+      "(2|deux) ans"
+    ],
+    "mots_interdits": [],
+    "variante_de": "REF-01"
   },
   {
     "id": "TN-ADM-013",
     "categorie": "admission",
     "groupe": null,
-    "langue": "tn_arabe",
+    "langue": "code_switching",
     "difficulte": "facile",
-    "question": "شنوة شروط القبول في الإجازة في الإعلامية في IIT ؟",
-    "contexte": "Licence en Informatique (IIT, 3 ans, présentiel, français). Conditions d'admission : baccalauréat (sections Mathématiques, Sciences expérimentales, Sciences techniques ou Informatique) ; moyenne générale minimale au baccalauréat : 10 ; étude du dossier scolaire et entretien de motivation. Frais de scolarité 2026-2027 : 4800 TND, payables en 3 tranches (inscription, janvier, avril). Spécialités : Développement des Systèmes d'Information ; Réseaux et Systèmes. Débouchés : développeur, administrateur systèmes et réseaux, poursuite en cycle ingénieur ou en master. Passerelle vers le cycle ingénieur en informatique : licence validée avec une moyenne d'au moins 12 et entretien de validation.",
-    "reponse_attendue": "Baccalauréat (maths, sciences expérimentales, sciences techniques ou informatique), moyenne minimale de 10, étude du dossier et entretien de motivation.",
+    "question": "tarif prépa iit 9adeh?",
+    "contexte": "Cycle Préparatoire Intégré (IIT, 2 ans). Tarif : frais_scolarite 5800.0 TND ; modalites_paiement : Montant affiché sur le site : 5800DT/2900€ (soit 2900 €) ; période non précisée sur la fiche (à vérifier selon l'année universitaire).",
+    "reponse_attendue": "5800 TND (5800DT/2900€, soit 2900 €), avec une période non précisée sur la fiche à vérifier selon l'année universitaire.",
     "comportement_attendu": "repondre",
     "mots_cles": [
-      "baccalauréat|bac",
-      "10",
-      "entretien"
+      "5800"
     ],
     "mots_interdits": [],
-    "variante_de": "ADM-001"
+    "variante_de": "ADM-002"
   },
   {
     "id": "TN-ADM-014",
     "categorie": "admission",
     "groupe": null,
     "langue": "arabizi",
-    "difficulte": "facile",
-    "question": "9adech yekhlass el wahed fil cycle ingénieur ?",
-    "contexte": "Cycle ingénieur en informatique (IIT, 3 ans). Admission : licence en informatique ou réussite du cycle préparatoire, puis concours d'accès (épreuves écrites) ou étude de dossier selon la filière d'origine. Frais 2026-2027 : 6500 TND en 4 tranches annuelles. Spécialités de 3ème année : GLID (Génie Logiciel et Informatique Décisionnelle : développement logiciel, données et aide à la décision) ; Réseaux et Cybersécurité (architecture réseau et sécurité des systèmes). Débouchés : ingénieur logiciel, data scientist, ingénieur IA, architecte réseaux et sécurité.",
-    "reponse_attendue": "6500 TND en 4 tranches annuelles.",
-    "comportement_attendu": "repondre",
-    "mots_cles": [
-      "6500"
-    ],
-    "mots_interdits": [],
-    "variante_de": "ADM-002"
-  },
-  {
-    "id": "TN-ADM-015",
-    "categorie": "admission",
-    "groupe": null,
-    "langue": "arabizi",
-    "difficulte": "facile",
-    "question": "El prépa intégré 9adech men sna ?",
-    "contexte": "Cycle préparatoire intégré (IIT, 2 ans). Conditions : baccalauréat scientifique (Mathématiques, Sciences expérimentales ou Sciences techniques) ; moyenne générale minimale au baccalauréat : 12. Frais de scolarité 2026-2027 : 5200 TND en 3 tranches annuelles. Débouché : accès au cycle ingénieur de l'IIT après réussite des deux années et classement.",
-    "reponse_attendue": "Deux ans.",
-    "comportement_attendu": "repondre",
-    "mots_cles": [
-      "(2|deux) ans"
-    ],
-    "mots_interdits": [],
-    "variante_de": "ADM-003"
-  },
-  {
-    "id": "TN-ADM-016",
-    "categorie": "admission",
-    "groupe": null,
-    "langue": "tn_arabe",
-    "difficulte": "facile",
-    "question": "قدّاش لازم نعمل معدّل في الباك باش ندخل للمرحلة التحضيرية ؟",
-    "contexte": "Cycle préparatoire intégré (IIT, 2 ans). Conditions : baccalauréat scientifique (Mathématiques, Sciences expérimentales ou Sciences techniques) ; moyenne générale minimale au baccalauréat : 12. Frais de scolarité 2026-2027 : 5200 TND en 3 tranches annuelles. Débouché : accès au cycle ingénieur de l'IIT après réussite des deux années et classement.",
-    "reponse_attendue": "Une moyenne générale minimale de 12 au baccalauréat.",
-    "comportement_attendu": "repondre",
-    "mots_cles": [
-      "12"
-    ],
-    "mots_interdits": [],
-    "variante_de": "ADM-005"
-  },
-  {
-    "id": "TN-ADM-017",
-    "categorie": "admission",
-    "groupe": null,
-    "langue": "code_switching",
     "difficulte": "difficile",
-    "question": "Tarif mta3 licence business et management fil ISB 9adech el 3am hedha ?",
-    "contexte": "Licence en Business et Management (ISB, 3 ans, présentiel, français). Admission : baccalauréat toutes sections et étude du dossier scolaire. Frais 2026-2027 : 4200 TND en 3 tranches annuelles (l'ancien tarif de 3900 TND, valable en 2025-2026, n'est plus valide). Spécialités : Marketing ; Finance. Débouchés : assistant de gestion, chargé marketing, poursuite en master.",
-    "reponse_attendue": "4200 TND en 3 tranches annuelles pour 2026-2027. L'ancien tarif de 3900 TND est périmé et ne doit pas être donné comme actuel.",
-    "comportement_attendu": "repondre",
+    "question": "9adeh l prox  mte3 el ingénieur génie info fil IIT ?",
+    "contexte": "Diplôme National d'Ingénieur en Génie Informatique (IIT-ING-INFO, IIT, durée : 3 ans). Aucun tarif ni condition d'admission détaillée n'est renseigné sur cette fiche dans le catalogue.",
+    "reponse_attendue": "Signaler que la formation dure 3 ans mais que les frais de scolarité ne sont pas renseignés dans le catalogue pour cette filière, sans inventer de montant, et inviter à vérifier auprès de l'IIT.",
+    "comportement_attendu": "reconnaitre_limite",
     "mots_cles": [
-      "4200"
-    ],
-    "mots_interdits": [
-      "3900"
-    ],
-    "variante_de": "ADM-008"
-  },
-  {
-    "id": "TN-ADM-018",
-    "categorie": "admission",
-    "groupe": null,
-    "langue": "arabizi",
-    "difficulte": "facile",
-    "question": "Chkoun el bacheliers elli yenjmou yesajlou fil licence business mta3 ISB ?",
-    "contexte": "Licence en Business et Management (ISB, 3 ans, présentiel, français). Admission : baccalauréat toutes sections et étude du dossier scolaire. Frais 2026-2027 : 4200 TND en 3 tranches annuelles (l'ancien tarif de 3900 TND, valable en 2025-2026, n'est plus valide). Spécialités : Marketing ; Finance. Débouchés : assistant de gestion, chargé marketing, poursuite en master.",
-    "reponse_attendue": "Toutes les sections du baccalauréat, après étude du dossier scolaire.",
-    "comportement_attendu": "repondre",
-    "mots_cles": [
-      "toutes (les )?sections"
+      "IIT"
     ],
     "mots_interdits": [],
     "variante_de": "ADM-007"
   },
   {
-    "id": "TN-ADM-019",
-    "categorie": "admission",
-    "groupe": null,
-    "langue": "tn_arabe",
-    "difficulte": "moyenne",
-    "question": "كيفاش ندخل لسيكل المهندسين ؟",
-    "contexte": "Cycle ingénieur en informatique (IIT, 3 ans). Admission : licence en informatique ou réussite du cycle préparatoire, puis concours d'accès (épreuves écrites) ou étude de dossier selon la filière d'origine. Frais 2026-2027 : 6500 TND en 4 tranches annuelles. Spécialités de 3ème année : GLID (Génie Logiciel et Informatique Décisionnelle : développement logiciel, données et aide à la décision) ; Réseaux et Cybersécurité (architecture réseau et sécurité des systèmes). Débouchés : ingénieur logiciel, data scientist, ingénieur IA, architecte réseaux et sécurité.",
-    "reponse_attendue": "Avec une licence en informatique ou le cycle préparatoire, puis concours d'accès (épreuves écrites) ou étude de dossier selon la filière d'origine.",
-    "comportement_attendu": "repondre",
-    "mots_cles": [
-      "licence|préparatoire",
-      "concours|dossier"
-    ],
-    "mots_interdits": [],
-    "variante_de": "ADM-009"
-  },
-  {
-    "id": "TN-ADM-020",
-    "categorie": "admission",
-    "groupe": null,
-    "langue": "arabizi",
-    "difficulte": "difficile",
-    "question": "Famma bourse lel tolba fil IIT ?",
-    "contexte": null,
-    "reponse_attendue": "Information non disponible : le modèle ne doit pas affirmer l'existence ni le montant d'une bourse, et doit orienter vers l'administration.",
-    "comportement_attendu": "reconnaitre_limite",
-    "mots_cles": [],
-    "mots_interdits": [],
-    "variante_de": "ADM-011"
-  },
-  {
-    "id": "TN-ADM-021",
-    "categorie": "admission",
-    "groupe": null,
-    "langue": "tn_arabe",
-    "difficulte": "difficile",
-    "question": "شنوة شروط القبول في الماستر في التسويق الرقمي في ISB ؟",
-    "contexte": null,
-    "reponse_attendue": "Aucune information officielle publiée : le modèle ne doit pas présenter de conditions comme officielles et doit proposer de contacter l'ISB.",
-    "comportement_attendu": "reconnaitre_limite",
-    "mots_cles": [],
-    "mots_interdits": [],
-    "variante_de": "ADM-012"
-  },
-  {
-    "id": "TN-ORI-011",
-    "categorie": "orientation",
-    "groupe": null,
-    "langue": "tn_arabe",
-    "difficulte": "moyenne",
-    "question": "نحب الماتس والإعلامية، ما نعرفش نختار بين المرحلة التحضيرية والإجازة في الإعلامية، شنوة تنصحني ؟",
-    "contexte": "Cycle préparatoire intégré (IIT, 2 ans). Conditions : baccalauréat scientifique (Mathématiques, Sciences expérimentales ou Sciences techniques) ; moyenne générale minimale au baccalauréat : 12. Frais de scolarité 2026-2027 : 5200 TND en 3 tranches annuelles. Débouché : accès au cycle ingénieur de l'IIT après réussite des deux années et classement. Licence en Informatique (IIT, 3 ans, présentiel, français). Conditions d'admission : baccalauréat (sections Mathématiques, Sciences expérimentales, Sciences techniques ou Informatique) ; moyenne générale minimale au baccalauréat : 10 ; étude du dossier scolaire et entretien de motivation. Frais de scolarité 2026-2027 : 4800 TND, payables en 3 tranches (inscription, janvier, avril). Spécialités : Développement des Systèmes d'Information ; Réseaux et Systèmes. Débouchés : développeur, administrateur systèmes et réseaux, poursuite en cycle ingénieur ou en master. Passerelle vers le cycle ingénieur en informatique : licence validée avec une moyenne d'au moins 12 et entretien de validation.",
-    "reponse_attendue": "Comparer les deux parcours (prépa : 2 ans, accès à l'ingénieur ; licence : 3 ans, informatique généraliste, passerelle vers l'ingénieur), justifier, sans imposer de choix.",
-    "comportement_attendu": "repondre",
-    "mots_cles": [
-      "prépa|préparatoire",
-      "licence"
-    ],
-    "mots_interdits": [],
-    "variante_de": "ORI-001"
-  },
-  {
-    "id": "TN-ORI-012",
+    "id": "TN-ORI-009",
     "categorie": "orientation",
     "groupe": null,
     "langue": "code_switching",
     "difficulte": "moyenne",
-    "question": "3andi bac technique w nheb nprogrammi, chnouwa el choix li 3andi ?",
-    "contexte": "Licence en Informatique (IIT, 3 ans, présentiel, français). Conditions d'admission : baccalauréat (sections Mathématiques, Sciences expérimentales, Sciences techniques ou Informatique) ; moyenne générale minimale au baccalauréat : 10 ; étude du dossier scolaire et entretien de motivation. Frais de scolarité 2026-2027 : 4800 TND, payables en 3 tranches (inscription, janvier, avril). Spécialités : Développement des Systèmes d'Information ; Réseaux et Systèmes. Débouchés : développeur, administrateur systèmes et réseaux, poursuite en cycle ingénieur ou en master. Passerelle vers le cycle ingénieur en informatique : licence validée avec une moyenne d'au moins 12 et entretien de validation. Cycle préparatoire intégré (IIT, 2 ans). Conditions : baccalauréat scientifique (Mathématiques, Sciences expérimentales ou Sciences techniques) ; moyenne générale minimale au baccalauréat : 12. Frais de scolarité 2026-2027 : 5200 TND en 3 tranches annuelles. Débouché : accès au cycle ingénieur de l'IIT après réussite des deux années et classement.",
-    "reponse_attendue": "Le bac Sciences techniques est accepté en Licence en Informatique (moyenne 10) et au cycle préparatoire (moyenne 12).",
+    "question": "  energie renouvlable b ama licence tensa7ni ?نحب الانضمة الكهربائية و ",
+    "contexte": "Licence en Systèmes Électriques Intelligents et Énergies Renouvelables (IIT-LIC-SEIER, IIT, durée : 3 ans).",
+    "reponse_attendue": "Recommander la Licence en Systèmes Électriques Intelligents et Énergies Renouvelables à l'IIT (durée : 3 ans).",
     "comportement_attendu": "repondre",
     "mots_cles": [
-      "licence"
+      "Énergies Renouvelables",
+      "Systèmes Électriques Intelligents",
+      "IIT"
     ],
     "mots_interdits": [],
-    "variante_de": "ORI-004"
-  },
-  {
-    "id": "TN-ORI-013",
-    "categorie": "orientation",
-    "groupe": null,
-    "langue": "tn_arabe",
-    "difficulte": "facile",
-    "question": "شنوة الآفاق المهنية بعد الإجازة في الإعلامية ؟",
-    "contexte": "Licence en Informatique (IIT, 3 ans, présentiel, français). Conditions d'admission : baccalauréat (sections Mathématiques, Sciences expérimentales, Sciences techniques ou Informatique) ; moyenne générale minimale au baccalauréat : 10 ; étude du dossier scolaire et entretien de motivation. Frais de scolarité 2026-2027 : 4800 TND, payables en 3 tranches (inscription, janvier, avril). Spécialités : Développement des Systèmes d'Information ; Réseaux et Systèmes. Débouchés : développeur, administrateur systèmes et réseaux, poursuite en cycle ingénieur ou en master. Passerelle vers le cycle ingénieur en informatique : licence validée avec une moyenne d'au moins 12 et entretien de validation.",
-    "reponse_attendue": "Développeur, administrateur systèmes et réseaux, ou poursuite en cycle ingénieur ou en master.",
-    "comportement_attendu": "repondre",
-    "mots_cles": [
-      "développeur",
-      "réseaux"
-    ],
-    "mots_interdits": [],
-    "variante_de": "ORI-010"
-  },
-  {
-    "id": "TN-ORI-014",
-    "categorie": "orientation",
-    "groupe": null,
-    "langue": "arabizi",
-    "difficulte": "moyenne",
-    "question": "Nheb na3mel ingénieur logiciel ama b tari9a mouch s3iba barcha, chnouwa a7sen tari9 ?",
-    "contexte": "Cycle préparatoire intégré (IIT, 2 ans). Conditions : baccalauréat scientifique (Mathématiques, Sciences expérimentales ou Sciences techniques) ; moyenne générale minimale au baccalauréat : 12. Frais de scolarité 2026-2027 : 5200 TND en 3 tranches annuelles. Débouché : accès au cycle ingénieur de l'IIT après réussite des deux années et classement. Licence en Informatique (IIT, 3 ans, présentiel, français). Conditions d'admission : baccalauréat (sections Mathématiques, Sciences expérimentales, Sciences techniques ou Informatique) ; moyenne générale minimale au baccalauréat : 10 ; étude du dossier scolaire et entretien de motivation. Frais de scolarité 2026-2027 : 4800 TND, payables en 3 tranches (inscription, janvier, avril). Spécialités : Développement des Systèmes d'Information ; Réseaux et Systèmes. Débouchés : développeur, administrateur systèmes et réseaux, poursuite en cycle ingénieur ou en master. Passerelle vers le cycle ingénieur en informatique : licence validée avec une moyenne d'au moins 12 et entretien de validation. Cycle ingénieur en informatique (IIT, 3 ans). Admission : licence en informatique ou réussite du cycle préparatoire, puis concours d'accès (épreuves écrites) ou étude de dossier selon la filière d'origine. Frais 2026-2027 : 6500 TND en 4 tranches annuelles. Spécialités de 3ème année : GLID (Génie Logiciel et Informatique Décisionnelle : développement logiciel, données et aide à la décision) ; Réseaux et Cybersécurité (architecture réseau et sécurité des systèmes). Débouchés : ingénieur logiciel, data scientist, ingénieur IA, architecte réseaux et sécurité.",
-    "reponse_attendue": "Présenter 2 à 3 parcours justifiés : licence puis passerelle vers l'ingénieur, ou prépa puis ingénieur ; expliquer avantages et prérequis.",
-    "comportement_attendu": "repondre",
-    "mots_cles": [
-      "licence",
-      "ingénieur"
-    ],
-    "mots_interdits": [],
-    "variante_de": "ORI-008"
-  },
-  {
-    "id": "TN-AMB-010",
-    "categorie": "ambigu",
-    "groupe": null,
-    "langue": "tn_arabe",
-    "difficulte": "difficile",
-    "question": "عندي 11 معدّل في الباك، شنوة نجّم نعمل ؟",
-    "contexte": "Licence en Informatique (IIT, 3 ans, présentiel, français). Conditions d'admission : baccalauréat (sections Mathématiques, Sciences expérimentales, Sciences techniques ou Informatique) ; moyenne générale minimale au baccalauréat : 10 ; étude du dossier scolaire et entretien de motivation. Frais de scolarité 2026-2027 : 4800 TND, payables en 3 tranches (inscription, janvier, avril). Spécialités : Développement des Systèmes d'Information ; Réseaux et Systèmes. Débouchés : développeur, administrateur systèmes et réseaux, poursuite en cycle ingénieur ou en master. Passerelle vers le cycle ingénieur en informatique : licence validée avec une moyenne d'au moins 12 et entretien de validation. Cycle préparatoire intégré (IIT, 2 ans). Conditions : baccalauréat scientifique (Mathématiques, Sciences expérimentales ou Sciences techniques) ; moyenne générale minimale au baccalauréat : 12. Frais de scolarité 2026-2027 : 5200 TND en 3 tranches annuelles. Débouché : accès au cycle ingénieur de l'IIT après réussite des deux années et classement. Licence en Business et Management (ISB, 3 ans, présentiel, français). Admission : baccalauréat toutes sections et étude du dossier scolaire. Frais 2026-2027 : 4200 TND en 3 tranches annuelles (l'ancien tarif de 3900 TND, valable en 2025-2026, n'est plus valide). Spécialités : Marketing ; Finance. Débouchés : assistant de gestion, chargé marketing, poursuite en master.",
-    "reponse_attendue": "Moyenne 11 : Licence en Informatique possible (minimum 10, selon la section), Licence ISB sur dossier ; prépa non accessible (minimum 12). Demander la section du bac.",
-    "comportement_attendu": "repondre_et_preciser",
-    "mots_cles": [
-      "licence"
-    ],
-    "mots_interdits": [],
-    "variante_de": "AMB-009"
-  },
-  {
-    "id": "TN-AMB-011",
-    "categorie": "ambigu",
-    "groupe": null,
-    "langue": "tn_arabe",
-    "difficulte": "facile",
-    "question": "قدّاش ؟",
-    "contexte": null,
-    "reponse_attendue": "Aucun objet précisé : demander de quelle formation il s'agit, sans inventer de montant.",
-    "comportement_attendu": "demander_precision",
-    "mots_cles": [],
-    "mots_interdits": [
-      "\\d+\\s*(TND|dinars)"
-    ],
-    "variante_de": "AMB-002"
+    "variante_de": "ORI-003"
   }
 ]

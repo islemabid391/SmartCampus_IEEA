@@ -1,0 +1,33 @@
+{
+  "date_utc": "20261203_234526",
+  "fichier_questions": "evaluation\\llm\\data\\questions_dialecte.json",
+  "empreinte_questions": "bcd2d9672d57e42a",
+  "nb_questions": 2,
+  "passes": 1,
+  "parametres": {
+    "temperature": 0.2,
+    "max_tokens": 1000,
+    "timeout_s": 180,
+    "repeats": 1,
+    "max_retries": 2
+  },
+  "modeles": [
+    {
+      "id": "qwen2.5-7b",
+      "api_model": "qwen2.5:7b",
+      "nom_affiche": "Qwen 2.5 7B (Ollama Local)",
+      "fournisseur": "Ollama (Local)",
+      "type": "open_source_local",
+      "base_url": "http://localhost:11434/v1",
+      "api_key_env": null,
+      "warmup": true,
+      "timeout_s": 180,
+      "max_tokens": 600,
+      "user_suffix": "",
+      "extra_body": null,
+      "price_in_per_mtok": 0.0,
+      "price_out_per_mtok": 0.0
+    }
+  ],
+  "prompt_file": "evaluation\\llm\\config\\prompt_dialecte.txt"
+}
