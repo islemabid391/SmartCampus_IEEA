@@ -1,7 +1,7 @@
-parametres:
+﻿parametres:
   temperature: 0.2
   max_tokens: 600
-  timeout_s: 180
+  timeout_s: 60
   repeats: 1
   max_retries: 2
 
@@ -20,6 +20,19 @@ prompt_systeme: |
   3. Ne cite jamais d'informations ou de tarifs périmés.
 
 models:
+  - name: qwen2.5-3b
+    nom_affiche: "Qwen 2.5 3B GPU (Ollama Local)"
+    fournisseur: "Ollama (Local GPU)"
+    type: "open_source_local"
+    base_url: "http://localhost:11434/v1"
+    api_key_env: null
+    model: "qwen2.5:3b"
+    warmup: true
+    timeout_s: 60
+    max_tokens: 600
+    price_in_per_mtok: 0.0
+    price_out_per_mtok: 0.0
+
   - name: qwen2.5-7b
     nom_affiche: "Qwen 2.5 7B (Ollama Local)"
     fournisseur: "Ollama (Local)"
@@ -28,7 +41,7 @@ models:
     api_key_env: null
     model: "qwen2.5:7b"
     warmup: true
-    timeout_s: 180
+    timeout_s: 90
     max_tokens: 600
     price_in_per_mtok: 0.0
     price_out_per_mtok: 0.0
@@ -41,8 +54,8 @@ models:
     api_key_env: null
     model: "qwen3:8b"
     warmup: true
-    timeout_s: 180
-    max_tokens: 1000
+    timeout_s: 90
+    max_tokens: 800
     user_suffix: " /no_think"
     price_in_per_mtok: 0.0
     price_out_per_mtok: 0.0
@@ -55,21 +68,7 @@ models:
     api_key_env: null
     model: "gemma3:4b"
     warmup: true
-    timeout_s: 180
+    timeout_s: 90
     max_tokens: 600
     price_in_per_mtok: 0.0
     price_out_per_mtok: 0.0
-
-  # Référence cloud optionnelle (à décommenter / lancer si GROQ_API_KEY est configurée)
-  # - name: gpt-oss-120b
-  #   nom_affiche: "GPT-OSS 120B (Groq - Référence)"
-  #   fournisseur: "Groq"
-  #   type: "open_source"
-  #   base_url: "https://api.groq.com/openai/v1"
-  #   api_key_env: "GROQ_API_KEY"
-  #   model: "openai/gpt-oss-120b"
-  #   warmup: false
-  #   timeout_s: 60
-  #   max_tokens: 600
-  #   price_in_per_mtok: 0.15
-  #   price_out_per_mtok: 0.60

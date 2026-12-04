@@ -1,0 +1,33 @@
+{
+  "date_utc": "20261204_112621",
+  "fichier_questions": "C:\\Users\\lenovo\\IIT_TPs\\3eme\\Projet_IA\\SmartCampus_IEEA\\evaluation\\llm\\data\\questions_fr.json",
+  "empreinte_questions": "3610a4de5121eb16",
+  "nb_questions": 34,
+  "passes": 1,
+  "parametres": {
+    "temperature": 0.2,
+    "max_tokens": 600,
+    "timeout_s": 60,
+    "repeats": 1,
+    "max_retries": 2
+  },
+  "modeles": [
+    {
+      "id": "qwen2.5-3b",
+      "api_model": "qwen2.5:3b",
+      "nom_affiche": "Qwen 2.5 3B GPU (Ollama Local)",
+      "fournisseur": "Ollama (Local GPU)",
+      "type": "open_source_local",
+      "base_url": "http://localhost:11434/v1",
+      "api_key_env": null,
+      "warmup": true,
+      "timeout_s": 60,
+      "max_tokens": 600,
+      "user_suffix": "",
+      "extra_body": null,
+      "price_in_per_mtok": 0.0,
+      "price_out_per_mtok": 0.0
+    }
+  ],
+  "prompt_file": null
+}
