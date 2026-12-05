@@ -55,3 +55,30 @@ export async function register(data: RegisterData): Promise<void> {
   });
   storeAccessToken(token.access_token);
 }
+
+export type UtilisateurProfil = {
+  id: number;
+  email: string;
+  nom: string;
+  prenom: string;
+  role?: string;
+  date_creation?: string;
+};
+
+export async function authFetch<T>(path: string, options?: RequestInit): Promise<T> {
+  const jwt = getAccessToken();
+  if (!jwt) {
+    throw new Error("Aucun jeton d'authentification actif.");
+  }
+  return apiFetch<T>(path, {
+    ...options,
+    headers: {
+      ...(options?.headers as Record<string, string> | undefined),
+      Authorization: `Bearer ${jwt}`,
+    },
+  });
+}
+
+export function getMe(): Promise<UtilisateurProfil> {
+  return authFetch<UtilisateurProfil>("/auth/me");
+}
