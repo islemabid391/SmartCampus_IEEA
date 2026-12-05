@@ -35,6 +35,10 @@ class Settings(BaseSettings):
     llm_temperature: float = 0.2
     llm_max_retries: int = 2                     # nouvelles tentatives (timeout, 5xx, réseau)
 
+        # --- Documents officiels (SA-41 / SA-42) ---
+    documents_dossier: str = "storage/documents"   # dossier des fichiers importés
+    documents_taille_max_mo: int = 20              # taille maximale d'un fichier
+    documents_formats: list[str] = ["pdf", "docx", "txt"]
     model_config = SettingsConfigDict(env_file=".env")
 
 
