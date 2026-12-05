@@ -1,99 +1,155 @@
-import { ApiError } from "./api";
-import { sessionFetch } from "./session";
+import { apiFetch, setVisitorToken } from "./api";
+import { authFetch, getAccessToken } from "./auth";
 
-const CONVERSATION_KEY = "smartcampus_conversation_id";
-
-export type Conversation = {
+export interface ConversationItem {
   id: number;
-  langue_detectee: string | null;
-  date_creation: string;
-};
+  titre?: string | null;
+  langue_detectee?: string | null;
+  date_creation?: string;
+}
 
-export type Message = {
-  id: number;
-  role: "user" | "assistant" | "system";
-  contenu: string;
-  langue: string | null;
-  date_creation: string;
-  date_expiration: string | null;
-};
+export interface ChatMessageItem {
+  id?: number;
+  role: "user" | "assistant" | string;
+  contenu?: string;
+  content?: string;
+  date_creation?: string;
+}
 
-export type Memoire = {
-  informations: Record<string, unknown>;
-  infos_manquantes: string[];
-};
+export interface ChatReplyPayload {
+  reponse?: {
+    id?: number;
+    role?: string;
+    contenu?: string;
+    content?: string;
+  };
+  contenu?: string;
+}
 
-function getStoredConversationId(): number | null {
+const GUEST_CONVS_KEY = "smartcampus_guest_conversations";
+
+function getStoredGuestConversations(): ConversationItem[] {
   try {
-    const value = window.localStorage.getItem(CONVERSATION_KEY);
-    return value ? Number(value) : null;
+    const raw = window.localStorage.getItem(GUEST_CONVS_KEY);
+    return raw ? (JSON.parse(raw) as ConversationItem[]) : [];
   } catch {
-    return null;
+    return [];
   }
 }
 
-function storeConversationId(id: number): void {
+function saveStoredGuestConversations(items: ConversationItem[]): void {
   try {
-    window.localStorage.setItem(CONVERSATION_KEY, String(id));
+    window.localStorage.setItem(GUEST_CONVS_KEY, JSON.stringify(items));
   } catch {
     /* ignoré */
   }
 }
 
-export function clearConversationId(): void {
+export function clearStoredGuestConversations(): void {
   try {
-    window.localStorage.removeItem(CONVERSATION_KEY);
+    window.localStorage.removeItem(GUEST_CONVS_KEY);
   } catch {
     /* ignoré */
   }
 }
 
-export function createConversation(langue?: string): Promise<Conversation> {
-  const query = langue ? `?langue=${encodeURIComponent(langue)}` : "";
-  return sessionFetch<Conversation>(`/conversations${query}`, { method: "POST" });
+export async function ensureVisitorSession(): Promise<void> {
+  try {
+    await apiFetch("/sessions/me");
+  } catch {
+    const created = await apiFetch<{ token?: string }>("/sessions", {
+      method: "POST",
+      body: JSON.stringify({}),
+    }).catch(() => undefined);
+    setVisitorToken(created?.token);
+  }
 }
 
-export function getMessages(conversationId: number, limite?: number): Promise<Message[]> {
-  const query = limite ? `?limite=${limite}` : "";
-  return sessionFetch<Message[]>(`/conversations/${conversationId}/messages${query}`);
-}
-
-export function sendMessage(
-  conversationId: number,
-  contenu: string,
-  langue?: string
-): Promise<Message> {
-  return sessionFetch<Message>(`/conversations/${conversationId}/messages`, {
+export async function rattacherSessionAuCompte(): Promise<void> {
+  const jwt = getAccessToken();
+  if (!jwt) return;
+  await authFetch("/sessions/me/rattachement", {
     method: "POST",
-    body: JSON.stringify({ contenu, langue }),
-  });
+    body: JSON.stringify({}),
+  }).catch(() => undefined);
 }
 
-export function getMemoire(conversationId: number): Promise<Memoire> {
-  return sessionFetch<Memoire>(`/conversations/${conversationId}/memoire`);
-}
-
-/** Droit à l'oubli : supprime les messages et les informations retenues. */
-export function forgetConversation(conversationId: number): Promise<void> {
-  return sessionFetch<void>(`/conversations/${conversationId}/memoire`, { method: "DELETE" });
-}
-
-/**
- * Retourne l'identifiant de la conversation en cours : réutilise celle du navigateur
- * si elle existe encore pour la session, sinon en ouvre une nouvelle.
- */
-export async function ensureConversation(langue?: string): Promise<number> {
-  const stored = getStoredConversationId();
-  if (stored) {
-    try {
-      await getMessages(stored, 1);
-      return stored;
-    } catch (error) {
-      if (!(error instanceof ApiError) || error.status !== 404) throw error;
-      clearConversationId(); // session renouvelée ou conversation supprimée
-    }
+export async function listConversations(): Promise<ConversationItem[]> {
+  if (getAccessToken()) {
+    return authFetch<ConversationItem[]>("/me/conversations").catch(() => []);
   }
-  const conversation = await createConversation(langue);
-  storeConversationId(conversation.id);
-  return conversation.id;
+  return getStoredGuestConversations();
+}
+
+export async function createConversation(
+  langue?: string
+): Promise<ConversationItem> {
+  await ensureVisitorSession();
+  const payload = langue ? { langue } : {};
+  const created = getAccessToken()
+    ? await authFetch<ConversationItem>("/conversations", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      })
+    : await apiFetch<ConversationItem>("/conversations", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+
+  if (!getAccessToken() && created?.id) {
+    const current = getStoredGuestConversations().filter(
+      (c) => c.id !== created.id
+    );
+    saveStoredGuestConversations([created, ...current]);
+  }
+  return created;
+}
+
+export async function getConversationMessages(
+  conversationId: number
+): Promise<ChatMessageItem[]> {
+  if (getAccessToken()) {
+    return authFetch<ChatMessageItem[]>(
+      `/me/conversations/${conversationId}/messages`
+    ).catch(() =>
+      apiFetch<ChatMessageItem[]>(
+        `/conversations/${conversationId}/messages`
+      ).catch(() => [])
+    );
+  }
+  return apiFetch<ChatMessageItem[]>(
+    `/conversations/${conversationId}/messages`
+  ).catch(() => []);
+}
+
+export async function sendChatMessage(
+  conversationId: number,
+  question: string,
+  langue?: string
+): Promise<ChatReplyPayload> {
+  const body = JSON.stringify({
+    contenu: question,
+    ...(langue ? { langue } : {}),
+  });
+
+  if (getAccessToken()) {
+    return authFetch<ChatReplyPayload>(
+      `/me/conversations/${conversationId}/chat`,
+      { method: "POST", body }
+    );
+  }
+
+  return apiFetch<ChatReplyPayload>(
+    `/conversations/${conversationId}/chat`,
+    { method: "POST", body }
+  );
+}
+
+export async function resetConversationMemory(
+  conversationId: number
+): Promise<void> {
+  const req = getAccessToken() ? authFetch : apiFetch;
+  await req(`/conversations/${conversationId}/memoire`, {
+    method: "DELETE",
+  }).catch(() => undefined);
 }

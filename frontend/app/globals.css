@@ -1,26 +1,690 @@
-@import "tailwindcss";
-
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --napu-bg: #090d1a;
+  --napu-sidebar: #0d1324;
+  --napu-surface: #131b31;
+  --napu-card: #19233e;
+  --napu-hover: #202d4f;
+  --napu-border: rgba(148, 163, 184, 0.16);
+  --napu-ink: #f8fafc;
+  --napu-muted: #94a3b8;
+  --napu-amber: #f59e0b;
+  --napu-amber-soft: rgba(245, 158, 11, 0.16);
+  --napu-sky: #38bdf8;
+  --napu-mint: #34d399;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+* {
+  box-sizing: border-box;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--napu-bg);
+  color: var(--napu-ink);
+  font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+.napu-shell {
+  display: flex;
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* Sidebar */
+.napu-sidebar {
+  width: 272px;
+  flex-shrink: 0;
+  background: var(--napu-sidebar);
+  border-right: 1px solid var(--napu-border);
+  display: flex;
+  flex-direction: column;
+  padding: 16px 14px;
+  gap: 16px;
+}
+
+.napu-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 2px 4px;
+}
+
+.napu-brand-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--napu-amber), #d97706);
+  color: #090d1a;
+  display: grid;
+  place-items: center;
+}
+
+.napu-brand-name {
+  font-weight: 700;
+  font-size: 0.96rem;
+}
+
+.napu-brand-sub {
+  font-size: 0.75rem;
+  color: var(--napu-muted);
+}
+
+.napu-new-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(245, 158, 11, 0.36);
+  background: var(--napu-amber-soft);
+  color: #fde68a;
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.napu-new-btn:hover {
+  background: rgba(245, 158, 11, 0.24);
+}
+
+.napu-grow {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.napu-section-title {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--napu-muted);
+  margin-bottom: 8px;
+  padding: 0 6px;
+}
+
+.napu-conv-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.napu-conv-empty {
+  padding: 8px 10px;
+  font-size: 0.83rem;
+  color: var(--napu-muted);
+}
+
+.napu-conv-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--napu-ink);
+  font-size: 0.85rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.napu-conv-btn:hover {
+  background: var(--napu-hover);
+}
+
+.napu-conv-btn.active {
+  background: var(--napu-card);
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+/* Footer utilisateur en bas à gauche */
+.napu-user-footer {
+  border-top: 1px solid var(--napu-border);
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.napu-user-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.napu-user-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 0.84rem;
+}
+
+.napu-user-avatar.is-auth {
+  background: var(--napu-amber-soft);
+  color: #fcd34d;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+.napu-user-avatar.is-guest {
+  background: rgba(56, 189, 248, 0.14);
+  color: var(--napu-sky);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.napu-user-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.napu-user-name {
+  font-size: 0.88rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.napu-user-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  color: var(--napu-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.napu-led {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.napu-led.is-on {
+  background: var(--napu-mint);
+}
+
+.napu-led.is-off {
+  background: #f87171;
+}
+
+.napu-auth-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.napu-btn-signin,
+.napu-btn-signup,
+.napu-logout-btn {
+  padding: 8px 10px;
+  border-radius: 9px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.napu-btn-signin {
+  border: 1px solid var(--napu-border);
+  background: var(--napu-card);
+  color: var(--napu-ink);
+}
+
+.napu-btn-signin:hover {
+  background: var(--napu-hover);
+}
+
+.napu-btn-signup {
+  border: none;
+  background: var(--napu-amber);
+  color: #090d1a;
+}
+
+.napu-btn-signup:hover {
+  filter: brightness(1.06);
+}
+
+.napu-logout-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  background: rgba(248, 113, 113, 0.1);
+  color: #fecaca;
+}
+
+.napu-logout-btn:hover {
+  background: rgba(248, 113, 113, 0.18);
+}
+
+/* Zone principale */
+.napu-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.napu-topbar {
+  height: 60px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--napu-border);
+  background: var(--napu-sidebar);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.napu-topbar-left,
+.napu-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.napu-page-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.napu-tag {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--napu-amber-soft);
+  color: #fcd34d;
+}
+
+.napu-chip,
+.napu-ghost-btn,
+.napu-icon-btn {
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--napu-border);
+  background: var(--napu-card);
+  color: var(--napu-ink);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.napu-chip:hover,
+.napu-ghost-btn:hover,
+.napu-icon-btn:hover {
+  background: var(--napu-hover);
+  border-color: rgba(245, 158, 11, 0.4);
+}
+
+.napu-mobile-only {
+  display: none;
+}
+
+/* Zone messages */
+.napu-stage {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 20px;
+}
+
+.napu-welcome {
+  max-width: 700px;
+  margin: 28px auto;
+  text-align: center;
+  padding: 28px 22px;
+  border-radius: 18px;
+  background: var(--napu-surface);
+  border: 1px solid var(--napu-border);
+}
+
+.napu-welcome-icon {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 12px;
+  border-radius: 14px;
+  background: var(--napu-amber-soft);
+  color: var(--napu-amber);
+  display: grid;
+  place-items: center;
+}
+
+.napu-welcome h2 {
+  margin: 0 0 8px;
+  font-size: 1.3rem;
+}
+
+.napu-welcome p {
+  margin: 0 auto 20px;
+  max-width: 520px;
+  color: var(--napu-muted);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.napu-starters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  text-align: left;
+}
+
+.napu-starter-card {
+  padding: 13px;
+  border-radius: 12px;
+  border: 1px solid var(--napu-border);
+  background: var(--napu-card);
+  color: var(--napu-ink);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.napu-starter-card:hover {
+  border-color: rgba(245, 158, 11, 0.45);
+  background: var(--napu-hover);
+}
+
+.napu-starter-card strong {
+  font-size: 0.88rem;
+}
+
+.napu-starter-card span {
+  font-size: 0.78rem;
+  color: var(--napu-muted);
+}
+
+.napu-thread {
+  max-width: 780px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.napu-msg-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.napu-msg-row.user {
+  justify-content: flex-end;
+}
+
+.napu-msg-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.napu-msg-row.assistant .napu-msg-avatar {
+  background: var(--napu-amber-soft);
+  color: var(--napu-amber);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.napu-msg-row.user .napu-msg-avatar {
+  order: 2;
+  background: rgba(56, 189, 248, 0.16);
+  color: var(--napu-sky);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.napu-bubble {
+  max-width: 76%;
+  padding: 12px 15px;
+  border-radius: 14px;
+  line-height: 1.55;
+  font-size: 0.93rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.napu-msg-row.assistant .napu-bubble {
+  background: var(--napu-surface);
+  border: 1px solid var(--napu-border);
+}
+
+.napu-msg-row.user .napu-bubble {
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.napu-bubble.is-pending {
+  color: var(--napu-muted);
+}
+
+/* Saisie */
+.napu-composer-area {
+  padding: 12px 20px 18px;
+}
+
+.napu-composer {
+  max-width: 780px;
+  margin: 0 auto;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 10px 12px 10px 15px;
+  border-radius: 16px;
+  background: var(--napu-surface);
+  border: 1px solid var(--napu-border);
+}
+
+.napu-composer:focus-within {
+  border-color: rgba(245, 158, 11, 0.55);
+}
+
+.napu-textarea {
+  flex: 1;
+  border: none;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: var(--napu-ink);
+  font-family: inherit;
+  font-size: 0.94rem;
+  line-height: 1.45;
+  max-height: 130px;
+}
+
+.napu-send-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: none;
+  background: var(--napu-amber);
+  color: #090d1a;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.napu-send-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Modale Auth */
+.napu-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 8, 18, 0.76);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  z-index: 60;
+}
+
+.napu-modal {
+  width: 100%;
+  max-width: 420px;
+  background: var(--napu-sidebar);
+  border: 1px solid var(--napu-border);
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.napu-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.napu-modal-head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.napu-modal-close {
+  border: none;
+  background: transparent;
+  color: var(--napu-muted);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.napu-modal-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--napu-bg);
+}
+
+.napu-modal-tabs button {
+  padding: 7px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--napu-muted);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.napu-modal-tabs button.active {
+  background: var(--napu-card);
+  color: var(--napu-ink);
+}
+
+.napu-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.napu-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.napu-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--napu-muted);
+}
+
+.napu-field input {
+  padding: 9px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--napu-border);
+  background: var(--napu-bg);
+  color: var(--napu-ink);
+  font-size: 0.9rem;
+}
+
+.napu-checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: var(--napu-muted);
+}
+
+.napu-auth-error {
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: rgba(248, 113, 113, 0.14);
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  color: #fecaca;
+  font-size: 0.82rem;
+}
+
+.napu-auth-submit {
+  padding: 10px;
+  border: none;
+  border-radius: 10px;
+  background: var(--napu-amber);
+  color: #090d1a;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.napu-auth-submit:disabled {
+  opacity: 0.55;
+}
+
+@media (max-width: 860px) {
+  .napu-mobile-only {
+    display: inline-flex;
+  }
+
+  .napu-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 40;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+  }
+
+  .napu-sidebar.is-open {
+    transform: translateX(0);
+  }
+
+  .napu-starters {
+    grid-template-columns: 1fr;
+  }
+
+  .napu-bubble {
+    max-width: 88%;
+  }
 }
