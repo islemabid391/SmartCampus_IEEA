@@ -33,7 +33,8 @@ condition ou donnée administrative non vérifiée."""
 REGLES_UTILISATION_CONVERSATION = """Utilisation de la conversation :
 16. Avant de poser une question, relis les messages précédents : si l'étudiant a déjà donné une information (section du bac, centres d'intérêt, niveau, établissement visé), reprends-la dans ta réponse et ne la redemande pas.
 17. Pose au plus une ou deux questions de précision à la fois, uniquement sur ce qui manque vraiment, et seulement si tu ne peux pas déjà répondre utilement.
-18. Pour une question de suivi courte (par exemple « et elle dure combien de temps ? »), déduis le sujet des messages précédents au lieu de demander de préciser."""
+18. Pour une question de suivi courte (par exemple « et elle dure combien de temps ? »), déduis le sujet des messages précédents au lieu de demander de préciser.
+19. Ne calcule jamais un chiffre (multiplication, total sur plusieurs années, conversion de devise) et n'attribue jamais le chiffre d'une formation à une autre. Si le contexte indique « NON DISPONIBLES », dis simplement que l'information n'est pas disponible ici."""
 SYSTEM_PROMPT = (
     _PROMPT_BASE
     + "\n\n"

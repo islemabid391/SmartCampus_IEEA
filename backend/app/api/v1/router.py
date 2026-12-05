@@ -10,6 +10,7 @@ from app.api.v1.endpoints import (
 )
 from app.api.v1.endpoints import mes_conversations
 from app.api.v1.endpoints import rattachement
+
 api_router = APIRouter()
 
 
@@ -58,3 +59,8 @@ api_router.include_router(mes_conversations.router)
 from app.api.v1.endpoints import chat
 api_router.include_router(chat.router)
 api_router.include_router(chat.router_candidat)
+
+
+# Gestion des documents officiels par les responsables (SA-41 / SA-42)
+from app.api.v1.endpoints import documents
+api_router.include_router(documents.router)

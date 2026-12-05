@@ -17,6 +17,7 @@ from app.models.catalogue import (
 )
 from app.models.utilisateur import Conversation, Message, SessionVisiteur
 from app.services import llm_service
+from app.services.contexte_service import construire_contexte_officiel as _construire_contexte_officiel_service  # noqa: F401
 from app.services.memoire_service import (
     ajouter_message,
     get_historique,
@@ -359,10 +360,12 @@ def repondre(
     if session is not None:
         verifier_quota_messages(db, session)
 
+    historique = get_historique(db, conversation)
+    _precedents = [m.contenu for m in historique if m.role == "user"][-2:]
     contexte_officiel = construire_contexte_officiel(db, question, max_chars=2400)
     messages = construire_messages(
         question,
-        get_historique(db, conversation),
+        historique,
         get_memoire(conversation),
         contexte_officiel=contexte_officiel,
     )
