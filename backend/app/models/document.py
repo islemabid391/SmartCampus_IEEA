@@ -18,8 +18,13 @@ class Document(Base):
             "type_document IN ('brochure','faq','reglement','tarifs','autre')",
             name="type_document",
         ),
-        CheckConstraint("statut IN ('actif','archive','supprime')", name="statut"),
+               CheckConstraint("statut IN ('actif','archive','supprime')", name="statut"),
+        CheckConstraint(
+            "statut_publication IN ('brouillon','publie','archive')",
+            name="statut_publication",
+        ),
     )
+    
     id: Mapped[int] = mapped_column(primary_key=True)
     etablissement_id: Mapped[int] = mapped_column(
         ForeignKey("etablissement.id", ondelete="RESTRICT"), index=True
@@ -31,6 +36,8 @@ class Document(Base):
     type_document: Mapped[str] = mapped_column(String(30))
     langue: Mapped[str | None] = mapped_column(String(20))
     statut: Mapped[str] = mapped_column(String(20), server_default="actif")
+    # SA-42 : brouillon (invisible pour les étudiants), publie, archive (retiré)
+    statut_publication: Mapped[str] = mapped_column(String(20), server_default="brouillon")
     date_creation: Mapped[datetime] = mapped_column(TZ, server_default=func.now())
     date_maj: Mapped[datetime] = mapped_column(TZ, server_default=func.now(), onupdate=func.now())
 
