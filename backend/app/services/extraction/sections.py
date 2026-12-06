@@ -34,6 +34,10 @@ class ConstructeurSections:
         titre = " ".join(titre.split())
         if not titre:
             return
+        if self._titre and not self._blocs and niveau <= self._niveau:
+            # titre sans texte ni sous-titre : il n'apparaîtrait dans aucun `chemin`,
+            # on le garde comme une section (souvent une ligne OCR prise pour un titre)
+            self._blocs.append(_Bloc("p", self._titre, self._page_debut, self._page_fin))
         self._fermer()
         while self._pile and self._pile[-1][0] >= niveau:
             self._pile.pop()
@@ -64,6 +68,8 @@ class ConstructeurSections:
             self._page_fin = page
 
     def terminer(self) -> list[Section]:
+        if self._titre and not self._blocs:      # dernier titre sans texte : ne pas le perdre
+            self._blocs.append(_Bloc("p", self._titre, self._page_debut, self._page_fin))
         self._fermer()
         return self.sections
 

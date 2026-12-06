@@ -40,6 +40,9 @@ class CodeAvertissement(str, Enum):
     OCR_LANGUE_MANQUANTE = "ocr_langue_manquante"
     OCR_FAIBLE_CONFIANCE = "ocr_faible_confiance"
     ERREUR_INATTENDUE = "erreur_inattendue"
+    FICHIER_INTROUVABLE = "fichier_introuvable"      # version importée sans fichier
+    EMPREINTE_DIFFERENTE = "empreinte_differente"    # fichier modifié depuis l'import
+    LIGNES_RECUPEREES = "lignes_recuperees"          # lignes oubliées par Tesseract, relues
 
 
 @dataclass
@@ -152,6 +155,7 @@ class ExtractionBrute:
     pages_ocr: list[int] = field(default_factory=list)
     ocr_confiances: list[float] = field(default_factory=list)
     ocr_langues: str = ""
+    pages_lignes_recuperees: list[int] = field(default_factory=list)
 
 @dataclass(frozen=True)
 class ConfigExtraction:
@@ -166,9 +170,10 @@ class ConfigExtraction:
     longueur_max_titre: int = 150
         # OCR (pages images). Tesseract doit être installé ; sinon les pages sont signalées.
     ocr_active: bool = True
-    ocr_langues: str = "fra+eng+ara" 
-          # ajouter "ara" si la langue est installée
-    ocr_dpi: int = 200
+    # l'ordre compte : avec "fra+eng+ara", Tesseract lit des mots arabes en lettres
+    # latines (« drole VI ») ; "fra+ara+eng" lit bien l'arabe ET le français
+    ocr_langues: str = "fra+ara+eng"
+    ocr_dpi: int = 300                  # 300 : recommandé par Tesseract (200 lisait mal l'arabe)
     ocr_confiance_min: int = 30         # mots moins fiables ignorés (0-100)
     ocr_confiance_alerte: float = 60.0  # confiance moyenne sous laquelle on alerte
     ocr_pages_max: int = 40

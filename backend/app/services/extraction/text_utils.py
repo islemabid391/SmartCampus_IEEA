@@ -19,6 +19,10 @@ _RE_PUCE_SYMBOLE = re.compile(
 )
 _RE_PUCE_CID_DEBUT = re.compile(r"^[ \t]*\(cid:\d+\)(?=\s)", re.M)
 _RE_PUCE_NUMERO = re.compile(r"^\s*(\d{1,2}[.)]|[a-zA-Z][.)])\s+\S")
+# Symboles presque absents d'un document en français ou en arabe, mais typiques d'une
+# police arabe à codage maison lue comme du Latin-1 (ex. « um¿m Ý‹ƒm Øó ») :
+# ces pages ne contiennent pas de « (cid:n) » et doivent quand même passer par l'OCR.
+_RE_SUSPECT = re.compile("[¡¢¤¥¦¨¬¯´¶¸¹¼½¾¿×÷ÐØÞðøþÝýƒˆ˜‹›ŠšŽž†‡\u2500-\u259f\u0080-\u009f]")
 _RE_NUMERO_PAGE = re.compile(r"^\s*(page\s*)?\d{1,4}(\s*(/|sur|of)\s*\d{1,4})?\s*$", re.I)
 
 
@@ -47,12 +51,13 @@ def nettoyer_texte(texte: str) -> str:
 
 
 def ratio_illisible(texte_brut: str) -> float:
-    """Part de caractères inexploitables (`(cid:n)` et U+FFFD) dans un texte brut.
-    Un `(cid:n)` en début de ligne est une puce, pas du texte illisible."""
+    """Part de caractères inexploitables dans un texte brut : `(cid:n)`, U+FFFD et
+    symboles de police mal codée. Un `(cid:n)` en début de ligne est une puce."""
     texte_brut = _RE_PUCE_CID_DEBUT.sub("•", texte_brut)
     if not texte_brut:
         return 0.0
-    mauvais = sum(len(m) for m in _RE_CID.findall(texte_brut)) + texte_brut.count("\ufffd")
+    mauvais = (sum(len(m) for m in _RE_CID.findall(texte_brut)) + texte_brut.count("\ufffd")
+               + len(_RE_SUSPECT.findall(texte_brut)))
     return mauvais / len(texte_brut)
 
 

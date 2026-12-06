@@ -473,7 +473,7 @@ class TestOcrOutils(unittest.TestCase):
         res = ocr_mod._lire_tsv(tsv, ConfigExtraction())
         self.assertEqual([l.texte for l in res.lignes], ["Bonjour IIT", "Sfax"])
         self.assertEqual([l.debut_paragraphe for l in res.lignes], [True, True])
-        self.assertAlmostEqual(res.lignes[0].top, 200 * 72 / 200)  
+        self.assertAlmostEqual(res.lignes[0].top, 200 * 72 / ConfigExtraction().ocr_dpi)  
 class TestTxt(unittest.TestCase):
     TEXTE = (
         "# Licences\n\n"
@@ -550,6 +550,278 @@ class TestTextUtils(unittest.TestCase):
         s = proportion_scripts("abc مرحبا")
         self.assertAlmostEqual(s["arabe"] + s["latin"], 1.0, places=2)
 
+# =========================================================================
+# Corrections SA-44 : arabe, colonnes, lignes oubliées, titres perdus, lien SA-41/42
+# Ces tests ne sont PAS sautés : si Tesseract, l'arabe ou la police manquent
+# dans l'image Docker, ils échouent avec un message qui dit quoi installer.
+# =========================================================================
+POLICE_DEJAVU = Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")
+PHRASES_AR = [
+    "المعهد الدولي للتكنولوجيا يقدم الإجازة في الإعلامية",
+    "رسوم التسجيل خمسة آلاف وثمانمائة دينار",
+    "شروط القبول معدل عام لا يقل عن اثني عشر",
+]
 
+
+def _verifier_installation_ocr():
+    from PIL import features
+    cmd = ocr_mod.trouver_tesseract()
+    assert cmd, "Tesseract absent : il doit être installé dans backend/Dockerfile"
+    manquantes = {"fra", "eng", "ara"} - ocr_mod.langues_installees(cmd)
+    assert not manquantes, f"Langues Tesseract manquantes : {manquantes} (Dockerfile)"
+    assert POLICE_DEJAVU.exists(), "Police DejaVu absente : ajouter fonts-dejavu-core (Dockerfile)"
+    assert features.check("raqm"), "Écriture arabe indisponible : ajouter libfribidi0 (Dockerfile)"
+    return cmd
+
+
+def _image_texte(lignes, largeur=2480, hauteur=3508, taille=48):          # page A4 entière, 300 dpi
+    """Image en niveaux de gris. lignes : (x, y, texte, arabe) ; pour l'arabe, x = bord droit."""
+    from PIL import ImageDraw, ImageFont
+    img = Image.new("L", (largeur, hauteur), 255)
+    d = ImageDraw.Draw(img)
+    for x, y, texte, arabe, *autre_taille in lignes:
+        t = autre_taille[0] if autre_taille else taille
+        if arabe:
+            police = ImageFont.truetype(str(POLICE_DEJAVU), t, layout_engine=ImageFont.Layout.RAQM)
+            x -= d.textlength(texte, font=police, direction="rtl")
+            d.text((x, y), texte, font=police, fill=0, direction="rtl", language="ar")
+        else:
+            d.text((x, y), texte, font=ImageFont.truetype(str(POLICE_DEJAVU), t), fill=0)
+    return img
+
+
+def _pdf_image(img, texte_cache=None):
+    """PDF A4 contenant l'image (proportions gardées) et, en option, un texte invisible."""
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+    hauteur = W * img.height / img.width
+    def dessiner(c, n):
+        c.drawImage(ImageReader(img.convert("RGB")), 0, H - hauteur, width=W, height=hauteur)
+        if texte_cache:
+            if "DejaVu" not in pdfmetrics.getRegisteredFontNames():
+                pdfmetrics.registerFont(TTFont("DejaVu", str(POLICE_DEJAVU)))
+            t = c.beginText(40, H - 60)
+            t.setTextRenderMode(3)                       # texte invisible
+            t.setFont("DejaVu", 12)
+            t.textLine(texte_cache)
+            c.drawText(t)
+    return pdf_bytes(dessiner, 1)
+
+
+class TestCorrectionsSA44(unittest.TestCase):
+
+    # ---- script : il imposait "fra+eng" et écrasait la config (arabe illisible)
+    def test_script_garde_les_langues_de_la_config(self):
+        from scripts import extraire_document as script
+        vues = []
+        def faux_extraire(chemin, config=None, **kw):
+            vues.append(config.ocr_langues)
+            return extraire_document(b"Bonjour tout le monde, texte de test.", "a.txt")
+        with tempfile.TemporaryDirectory() as dossier:
+            Path(dossier, "note.txt").write_text("Bonjour", encoding="utf-8")
+            with mock.patch.object(script, "extraire_document", side_effect=faux_extraire):
+                script.main([dossier])                   # les .txt sont aussi lus
+        self.assertEqual(vues, [ConfigExtraction().ocr_langues])
+        self.assertIn("ara", vues[0])
+
+    # ---- sections : un titre suivi d'un autre titre (ou en fin) était perdu
+    def test_titre_sans_texte_n_est_pas_perdu(self):
+        from app.services.extraction.sections import ConstructeurSections
+        c = ConstructeurSections()
+        c.ajouter_titre("Licences", 1)
+        c.ajouter_titre("Génie logiciel", 2)            # sous-titre : « Licences » reste dans le chemin
+        c.ajouter_texte("Programme de la licence.")
+        c.ajouter_titre("Frais : 5800 TND", 1)          # titre suivi d'un titre de même niveau
+        c.ajouter_titre("Contact : admission@iit.tn", 1)  # dernier titre, sans texte
+        sections = c.terminer()
+        tout = " ".join(s.texte for s in sections)
+        self.assertIn("Frais : 5800 TND", tout)
+        self.assertIn("admission@iit.tn", tout)
+        self.assertNotIn("Licences", tout)               # pas de doublon : il est dans le chemin
+        self.assertEqual(sections[0].chemin, ["Licences", "Génie logiciel"])
+
+    # ---- lisibilité : police arabe à codage maison, sans « (cid:n) »
+    def test_police_mal_codee_jugee_illisible(self):
+        self.assertGreater(ratio_illisible("um¿m Ý‹ƒm Øó × ¹£m Š Ø~Ø¿m ¥×Êm Íûƒ¿m ÑÌƒ¿m"), 0.05)
+        self.assertEqual(ratio_illisible("Frais : 5800 TND pour l’année « préparatoire », cœur, 20 °C."), 0)
+        self.assertEqual(ratio_illisible(PHRASES_AR[0]), 0)
+
+    def test_police_mal_codee_lue_par_ocr(self):
+        _verifier_installation_ocr()
+        img = _image_texte([(2280, 150, PHRASES_AR[0], True), (2280, 270, PHRASES_AR[2], True)],
+                           hauteur=500, taille=56)
+        r = extraire_document(_pdf_image(img, "um¿m Ý‹ƒm Øó × ¹£m Š Ø~Ø¿m ¥×Êm Íûƒ¿m ÑÌƒ¿m"), "ar.pdf")
+        self.assertIn(Code.OCR_UTILISE, codes(r))
+        self.assertIn(PHRASES_AR[0], r.en_markdown())
+        self.assertNotIn("Ø", r.en_markdown())
+
+    # ---- arabe d'un PDF texte : lettres et mots remis dans le sens de lecture
+    def test_ligne_arabe_pdf_remise_a_l_endroit(self):
+        from app.services.extraction.colonnes import texte_ligne_pdf
+        def car(texte, x):
+            return {"text": texte, "x0": x, "x1": x + 8, "top": 0, "size": 10}
+        # « رسوم 5800 فلا » stocké de gauche à droite : فلا | 5800 | رسوم, lettres à l'envers ;
+        # « لا » est UN glyphe (ligature), présent deux fois au même endroit
+        chars = [car("لا", 0), car("لا", 0), car("ف", 8),
+                 car(" ", 16), *[car(ch, 20 + 8 * i) for i, ch in enumerate("5800")],
+                 car(" ", 52), *[car(ch, 56 + 8 * i) for i, ch in enumerate("موسر")]]
+        self.assertEqual(texte_ligne_pdf(chars), "رسوم 5800 فلا")
+        self.assertIsNone(texte_ligne_pdf([car("A", 0), car("b", 8)]))   # latin : inchangé
+
+    def test_pdf_texte_arabe_lu_dans_le_bon_sens(self):
+        # un vrai PDF arabe (Word, navigateur...) range les lettres de gauche à droite :
+        # on dessine la ligne telle qu'elle est stockée, mots et lettres à l'envers
+        from reportlab.pdfbase import pdfmetrics
+        from reportlab.pdfbase.ttfonts import TTFont
+        if "DejaVu" not in pdfmetrics.getRegisteredFontNames():
+            pdfmetrics.registerFont(TTFont("DejaVu", str(POLICE_DEJAVU)))
+        logique = "رسوم التسجيل 5800 دينار"
+        visuel = " ".join(m if m.isdigit() else m[::-1] for m in reversed(logique.split()))
+        def page(c, n):
+            ligne(c, 700, visuel, "DejaVu", 14, x=300)
+            ligne(c, 680, "Frais : 5800 TND par an pour le cycle préparatoire.", "DejaVu", 14)
+        texte = extraire_document(pdf_bytes(page, 1), "ar.pdf", SANS_OCR).en_markdown()
+        self.assertIn(logique, texte)
+        self.assertIn("Frais : 5800 TND par an", texte)                   # le français reste intact
+
+    # ---- colonnes d'un PDF texte
+    def test_pdf_texte_deux_colonnes(self):
+        def page(c, n):
+            ligne(c, 780, "Brochure Licence en Informatique – IIT – présentation générale")
+            for i in range(1, 11):
+                ligne(c, 750 - i * 16, f"Gauche {i} : programme du semestre {i}.")
+                ligne(c, 750 - i * 16, f"Droite {i} : frais 5800 TND, réduction {i} %.", x=320)
+            ligne(c, 520, "Pied de texte sur toute la largeur : admission@iit.tn, 71 000 000.")
+        texte = extraire_document(pdf_bytes(page, 1), "col.pdf", SANS_OCR).en_markdown()
+        self.assertLess(texte.index("Gauche 10"), texte.index("Droite 1 "))
+        self.assertLess(texte.index("Droite 10"), texte.index("Pied de texte"))
+
+    def test_tableau_sans_traits_garde_les_montants_sur_leur_ligne(self):
+        lignes_frais = [("Frais d'inscription", "300 TND"), ("Cycle préparatoire", "5800 TND"),
+                        ("Licence informatique", "4800 TND"), ("Cycle ingénieur", "6900 TND"),
+                        ("Mastère marketing", "7200 TND"), ("Assurance", "50 TND"),
+                        ("Carte étudiant", "20 TND"), ("Total minimum", "350 TND")]
+        def page(c, n):
+            ligne(c, 780, "Tableau des frais 2026-2027")
+            for i, (libelle, montant) in enumerate(lignes_frais):
+                ligne(c, 750 - i * 20, libelle)
+                ligne(c, 750 - i * 20, montant, x=420)
+        texte = extraire_document(pdf_bytes(page, 1), "frais.pdf", SANS_OCR).en_markdown()
+        self.assertIn("Cycle préparatoire 5800 TND", texte)
+
+    # ---- OCR : colonnes alignées, arabe, ligne oubliée
+    def test_scan_deux_colonnes_alignees(self):
+        # mise en page où Tesseract seul séparait « Gauche 1 : » de « le semestre 1 couvre »
+        _verifier_installation_ocr()
+        lignes = [(200, 200, "Brochure scannée Marketing digital", False, 60)]
+        for i in range(1, 11):
+            lignes += [(200, 400 + i * 70, f"Gauche {i} : le semestre {i} couvre", False),
+                       (1330, 400 + i * 70, f"Droite {i} : frais 5800 TND par an", False)]
+        texte = extraire_document(_pdf_image(_image_texte(lignes, taille=40)), "scan.pdf").en_markdown()
+        for i in (1, 5, 10):
+            self.assertRegex(texte, rf"Gauche {i} ?: le semestre {i} couvre")   # l'OCR peut coller « 1: »
+        self.assertLess(texte.index("semestre 10 couvre"), texte.index("Droite 1"))
+
+    def test_arabe_avant_l_anglais_dans_les_langues(self):
+        # avec "fra+eng+ara", Tesseract lisait des mots arabes en lettres latines
+        langues = ConfigExtraction().ocr_langues.split("+")
+        self.assertLess(langues.index("ara"), langues.index("eng"))
+
+    def test_scan_arabe_lu_en_arabe(self):
+        _verifier_installation_ocr()
+        img = _image_texte([(2280, 200 + i * 120, p, True) for i, p in enumerate(PHRASES_AR)], taille=56)
+        texte = extraire_document(_pdf_image(img), "ar.pdf").en_markdown()
+        self.assertGreater(proportion_scripts(texte)["arabe"], 0.95)   # pas de lettres latines inventées
+        for phrase in PHRASES_AR:
+            self.assertIn(phrase, texte)
+
+    def test_filet_retrouve_une_ligne_oubliee(self):
+        cmd = _verifier_installation_ocr()
+        img = _image_texte([(2280, 200 + i * 120, p, True) for i, p in enumerate(PHRASES_AR)],
+                           hauteur=700, taille=56)
+        cfg = ConfigExtraction()
+        mots, _ = ocr_mod._mots_tsv(ocr_mod._tesseract(img.convert("RGB"), cmd, cfg.ocr_langues, cfg, 3), cfg)
+        sans_la_2e = [m for m in mots if not 300 <= m["top"] <= 360]      # on « oublie » la 2e ligne
+        zones = ocr_mod.zones_oubliees(img, sans_la_2e)
+        self.assertTrue(any(y0 <= 345 and y1 >= 330 for _, y0, _, y1 in zones))
+
+        # selon sa version, Tesseract oublie la ligne du prix (A), la lit avec une
+        # confiance très faible (B), ou doute d'un seul mot (C) : tout doit revenir à sa place.
+        # Tesseract 5.5 ne rend en plus RIEN en psm 7 sur cette ligne (psm7_muet) :
+        # le filet doit alors relire en psm 13.
+                # sans aucune simulation : Tesseract 5.5 oublie déjà lui-même la ligne du prix
+        reel = ocr_mod.ocr_image(img, cmd, cfg.ocr_langues, cfg)
+        self.assertEqual([l.texte for l in reel.lignes], PHRASES_AR)
+        deja_oubliee = reel.lignes_recuperees              # 0 (Tesseract 5.3) ou 1 (Tesseract 5.5)
+        
+        vrai_tesseract = ocr_mod._tesseract
+        def tesseract_defaillant(cas, psm7_muet):
+            def faux(image, commande, langues, config, psm):
+                sortie = vrai_tesseract(image, commande, langues, config, psm)
+                if psm == 7 and psm7_muet:
+                    return sortie.splitlines()[0]        # en-tête TSV seul : aucun mot
+                if psm != 3:
+                    return sortie                        # la relecture du filet reste réelle
+                lignes = sortie.split("\n")
+                resultat = [lignes[0]]
+                for ligne_tsv in lignes[1:]:
+                    c = ligne_tsv.split("\t")
+                    if len(c) >= 12 and c[0] == "5" and cas == "C" and c[11].strip() == "للتكنولوجيا":
+                        c[10] = "20.0"                    # un seul mot douteux dans la 1re ligne
+                        ligne_tsv = "\t".join(c)
+                    elif len(c) >= 12 and c[0] == "5" and cas != "C" and 300 <= int(c[7]) <= 360:
+                        if cas == "A":
+                            continue                      # 2e ligne oubliée
+                        c[10] = "20.0"                    # 2e ligne très peu sûre
+                        ligne_tsv = "\t".join(c)
+                    resultat.append(ligne_tsv)
+                return "\n".join(resultat)
+            return faux
+        for cas in ("A", "B", "C"):
+            for psm7_muet in (False, True):
+                with mock.patch.object(ocr_mod, "_tesseract", side_effect=tesseract_defaillant(cas, psm7_muet)):
+                    r = ocr_mod.ocr_image(img, cmd, cfg.ocr_langues, cfg)
+                message = f"cas {cas}, psm 7 muet : {psm7_muet}"
+                self.assertEqual([l.texte for l in r.lignes], PHRASES_AR, message)   # complet, dans l'ordre
+                # cas C : le mot douteux + la ligne du prix si cette version l'oublie déjà
+                attendu = 1 + deja_oubliee if cas == "C" else 1
+                self.assertEqual(r.lignes_recuperees, attendu, message)   
+            
+            
+
+# ---- lien avec SA-41 / SA-42 (base de données : fixtures pytest)
+def test_extraire_une_version_importee(db_session, tmp_path, monkeypatch):
+    from fastapi import UploadFile
+    from sqlalchemy import select
+
+    from app.core.config import settings
+    from app.models.catalogue import Etablissement
+    from app.models.utilisateur import Utilisateur
+    from app.services import document_service
+    from app.services.extraction import extraire_version
+
+    monkeypatch.setattr(settings, "documents_dossier", str(tmp_path / "documents"))
+    iit = db_session.scalar(select(Etablissement).where(Etablissement.code == "IIT"))
+    responsable = Utilisateur(email="sa44@example.com", mot_de_passe_hash="x", role="responsable",
+                              nom="Test", prenom="SA44", etablissement_id=iit.id)
+    db_session.add(responsable)
+    db_session.flush()
+    contenu = pdf_bytes(lambda c, n: ligne(c, 700, "Cycle préparatoire : 5800 TND par an. " + LOREM), 1)
+    document = document_service.creer_document(
+        db_session, responsable, UploadFile(file=io.BytesIO(contenu), filename="brochure.pdf"),
+        "Brochure", "brochure")
+    version = document_service.version_courante(db_session, document)
+
+    r = extraire_version(version)
+    assert r.est_exploitable and r.nom_fichier == "brochure.pdf"
+    assert "5800 TND" in r.texte_complet
+    assert r.empreinte_sha256 == version.empreinte
+
+    version.empreinte = "0" * 64                          # fichier modifié depuis l'import
+    assert Code.EMPREINTE_DIFFERENTE in codes(extraire_version(version))
+    version.url_fichier = "999/absent.pdf"
+    assert codes(extraire_version(version)) == [Code.FICHIER_INTROUVABLE]
+    
+    
 if __name__ == "__main__":
     unittest.main()
