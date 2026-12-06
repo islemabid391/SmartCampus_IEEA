@@ -39,6 +39,15 @@ class Settings(BaseSettings):
     documents_dossier: str = "storage/documents"   # dossier des fichiers importés
     documents_taille_max_mo: int = 20              # taille maximale d'un fichier
     documents_formats: list[str] = ["pdf", "docx", "txt"]
+    
+        # --- Embeddings des passages (SA-45) : API compatible OpenAI (Ollama par défaut) ---
+    embedding_base_url: str = "http://localhost:11434/v1"
+    embedding_model: str = "bge-m3"            # multilingue (fr, ar, en), 1024 dimensions
+    embedding_dimension: int = 1024            # doit correspondre au modèle
+    embedding_api_key: SecretStr | None = None  # inutile avec Ollama
+    embedding_taille_lot: int = 16             # textes envoyés par requête
+    embedding_timeout_secondes: float = 120
+    embedding_max_retries: int = 2
     model_config = SettingsConfigDict(env_file=".env")
 
 

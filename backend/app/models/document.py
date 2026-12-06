@@ -4,6 +4,7 @@ from sqlalchemy import (
     BigInteger, Boolean, CheckConstraint, DateTime, ForeignKey, Index,
     Integer, String, Text, UniqueConstraint, func, text,
 )
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, REAL
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.session import Base
@@ -73,19 +74,32 @@ class VersionDocument(Base):
 
 
 class ChunkDocument(Base):
-    """Passage de texte d'une version. La colonne `vecteur` (pgvector) sera
-    ajoutée par une migration dédiée quand le modèle d'embedding sera choisi."""
+    """Passage de texte d'une version, avec son embedding et sa source (SA-45).
+
+    La source complète (document, version, fichier) se retrouve par `version_id` ;
+    le passage garde en plus ses pages et son fil d'Ariane de titres.
+    L'embedding est un tableau de réels Postgres (REAL[]) ; l'index de recherche
+    vectorielle (pgvector) relève de SA-46.
+    """
     __tablename__ = "chunk_document"
     __table_args__ = (
         UniqueConstraint("version_id", "ordre", name="version_ordre"),
+        CheckConstraint("numero_page_fin IS NULL OR numero_page IS NULL OR numero_page_fin >= numero_page",
+                        name="pages_ordonnees"),
     )
     id: Mapped[int] = mapped_column(primary_key=True)
     version_id: Mapped[int] = mapped_column(
         ForeignKey("version_document.id", ondelete="CASCADE"), index=True
     )
     ordre: Mapped[int] = mapped_column(Integer)
-    numero_page: Mapped[int | None] = mapped_column(Integer)
+    numero_page: Mapped[int | None] = mapped_column(Integer)          # page de début
+    numero_page_fin: Mapped[int | None] = mapped_column(Integer)      # SA-45
+    chemin_titres: Mapped[list[str]] = mapped_column(JSONB, server_default=text("'[]'::jsonb"))  # SA-45
     texte: Mapped[str] = mapped_column(Text)
+    nb_caracteres: Mapped[int] = mapped_column(Integer, server_default="0")                     # SA-45
+    modele_embedding: Mapped[str | None] = mapped_column(String(100))                           # SA-45
+    embedding: Mapped[list[float] | None] = mapped_column(ARRAY(REAL))                          # SA-45
+    date_creation: Mapped[datetime] = mapped_column(TZ, server_default=func.now())              # SA-45
 
 
 class TacheSynchronisation(Base):
