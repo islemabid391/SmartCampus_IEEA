@@ -4,7 +4,8 @@ from sqlalchemy import (
     BigInteger, Boolean, CheckConstraint, DateTime, ForeignKey, Index,
     Integer, String, Text, UniqueConstraint, func, text,
 )
-from sqlalchemy.dialects.postgresql import ARRAY, JSONB, REAL
+from pgvector.sqlalchemy import Vector
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.session import Base
@@ -24,6 +25,7 @@ class Document(Base):
             "statut_publication IN ('brouillon','publie','archive')",
             name="statut_publication",
         ),
+        Index("ix_document_publication", "statut_publication", "statut"),   # SA-46 : filtre de recherche
     )
     
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -78,14 +80,15 @@ class ChunkDocument(Base):
 
     La source complète (document, version, fichier) se retrouve par `version_id` ;
     le passage garde en plus ses pages et son fil d'Ariane de titres.
-    L'embedding est un tableau de réels Postgres (REAL[]) ; l'index de recherche
-    vectorielle (pgvector) relève de SA-46.
+        L'embedding est stocké avec pgvector (SA-46) : vector(1024), index HNSW cosinus.
     """
     __tablename__ = "chunk_document"
     __table_args__ = (
         UniqueConstraint("version_id", "ordre", name="version_ordre"),
         CheckConstraint("numero_page_fin IS NULL OR numero_page IS NULL OR numero_page_fin >= numero_page",
                         name="pages_ordonnees"),
+        Index("ix_chunk_document_embedding_hnsw", "embedding", postgresql_using="hnsw",
+              postgresql_ops={"embedding": "vector_cosine_ops"}),
     )
     id: Mapped[int] = mapped_column(primary_key=True)
     version_id: Mapped[int] = mapped_column(
@@ -98,7 +101,7 @@ class ChunkDocument(Base):
     texte: Mapped[str] = mapped_column(Text)
     nb_caracteres: Mapped[int] = mapped_column(Integer, server_default="0")                     # SA-45
     modele_embedding: Mapped[str | None] = mapped_column(String(100))                           # SA-45
-    embedding: Mapped[list[float] | None] = mapped_column(ARRAY(REAL))                          # SA-45
+    embedding: Mapped[list[float] | None] = mapped_column(Vector(1024))                         # SA-46 : pgvector
     date_creation: Mapped[datetime] = mapped_column(TZ, server_default=func.now())              # SA-45
 
 

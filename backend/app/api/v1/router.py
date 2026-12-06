@@ -64,3 +64,7 @@ api_router.include_router(chat.router_candidat)
 # Gestion des documents officiels par les responsables (SA-41 / SA-42)
 from app.api.v1.endpoints import documents
 api_router.include_router(documents.router)
+
+# Base vectorielle : alimentation et recherche de passages (SA-46)
+from app.api.v1.endpoints import recherche
+api_router.include_router(recherche.router)
