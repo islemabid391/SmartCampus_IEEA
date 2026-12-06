@@ -22,6 +22,7 @@ import pdfplumber
 from pdfminer.pdfdocument import PDFPasswordIncorrect
 
 from app.services.extraction import ocr
+from app.services.extraction.colonnes import texte_ligne_pdf, zones_de_lecture
 from app.services.extraction.models import (
     Avertissement, CodeAvertissement, ConfigExtraction, ExtractionBrute,
     ExtractionImpossible, Severite,
@@ -52,7 +53,7 @@ class _Item:
     debut_paragraphe: bool = False   # OCR : première ligne d'un nouveau bloc
     ocr: bool = False                # ligne issue de l'OCR (hauteurs de ligne instables)
     ref: float = 0.0                 # OCR : hauteur de ligne médiane de la page
-
+    ordre: int = 0                   # zone de lecture (colonnes) : lue avant les suivantes
 
 @dataclass
 class _Page:
@@ -100,10 +101,7 @@ class _EtatOcr:
             ))
 
 
-# def _page_image(analyse: "_Page", config: ConfigExtraction) -> bool:
-#     return analyse.nb_caracteres < config.seuil_page_sans_texte and (
-#         analyse.couverture_images >= config.couverture_image_min or analyse.graphique
-#     )
+
 
 def _page_image(analyse: "_Page", config: ConfigExtraction) -> bool:
     peu_de_texte = (
@@ -152,12 +150,11 @@ def _lire_par_ocr(page, analyse: "_Page", brut: ExtractionBrute, etat: _EtatOcr,
         for l in resultat.lignes
     ]
     analyse.nb_caracteres = resultat.nb_caracteres
-    analyse.texte_brut = "\n".join(
-    ligne.texte for ligne in resultat.lignes
-)
+    analyse.texte_brut = "\n".join(ligne.texte for ligne in resultat.lignes)
     brut.pages_ocr.append(analyse.num)
     brut.ocr_confiances.append(resultat.confiance_moyenne)
-
+    if resultat.lignes_recuperees:
+        brut.pages_lignes_recuperees.append(analyse.num)
 
 def extraire_pdf(contenu: bytes, config: ConfigExtraction) -> ExtractionBrute:
     try:
@@ -216,39 +213,69 @@ def extraire_pdf(contenu: bytes, config: ConfigExtraction) -> ExtractionBrute:
 # Lecture d'une page
 # --------------------------------------------------------------------------
 
+LARGEUR_MIN_GOUTTIERE = 12          # espace vide (en points) entre deux colonnes
+
+
+def _zones(page) -> list[tuple[int, object]]:
+    """Parties de la page à lire dans l'ordre : la page entière, ou une zone par
+    colonne (colonne de gauche entière, puis celle de droite)."""
+    try:
+        mots = page.extract_words(x_tolerance=2, y_tolerance=3)
+        zones = zones_de_lecture(mots, LARGEUR_MIN_GOUTTIERE) if mots else None
+    except Exception:
+        log.debug("Détection des colonnes impossible", exc_info=True)
+        zones = None
+    if not zones:
+        return [(0, page)]
+    x0p, topp, x1p, bottomp = page.bbox
+    resultat = []
+    for i, (x0, top, x1, bottom) in enumerate(zones):
+        boite = (max(x0, x0p), max(top, topp), min(x1, x1p), min(bottom, bottomp))
+        if boite[0] < boite[2] and boite[1] < boite[3]:
+            resultat.append((i, page.crop(boite)))
+    return resultat or [(0, page)]
+
+
 def _analyser_page(page, num: int, config: ConfigExtraction) -> _Page:
     hauteur = float(page.height)
     caracteres = [c for c in page.chars if c["text"].strip()]
     items: list[_Item] = []
 
     tables = _tables(page)
-    lignes_page = page.extract_text_lines(strip=True, return_chars=True)
-    for l in lignes_page:
-        if _dans_une_table(l, tables):
-            continue
-        chars = [c for c in l["chars"] if c["text"].strip()]
-        if not chars:
-            continue
-        texte_brut = l["text"]
-        puce, texte = detecter_puce(texte_brut)
-        if not texte:
-            continue
-        taille = Counter(round(c["size"] * 2) / 2 for c in chars).most_common(1)[0][0]
-        gras = sum(1 for c in chars if _RE_GRAS.search(c.get("fontname", "") or "")) / len(chars) >= 0.8
-        items.append(_Item(
-            page=num, genre="ligne", texte=texte,
-            top=float(l["top"]), bottom=float(l["bottom"]),
-            taille=float(taille), gras=gras, puce=puce,
-            zone=l["top"] < _ZONE_HAUT * hauteur or l["bottom"] > _ZONE_BAS * hauteur,
-        ))
+    zones = _zones(page)
+    textes_bruts: list[str] = []
+    for ordre, zone in zones:
+        lignes_zone = zone.extract_text_lines(strip=True, return_chars=True)
+        textes_bruts += [l["text"] for l in lignes_zone]
+        for l in lignes_zone:
+            if _dans_une_table(l, tables):
+                continue
+            chars = [c for c in l["chars"] if c["text"].strip()]
+            if not chars:
+                continue
+            # arabe : pdfplumber donne les lettres de gauche à droite (à l'envers)
+            texte_brut = texte_ligne_pdf(l["chars"]) or l["text"]
+            puce, texte = detecter_puce(texte_brut)
+            if not texte:
+                continue
+            taille = Counter(round(c["size"] * 2) / 2 for c in chars).most_common(1)[0][0]
+            gras = sum(1 for c in chars if _RE_GRAS.search(c.get("fontname", "") or "")) / len(chars) >= 0.8
+            items.append(_Item(
+                page=num, genre="ligne", texte=texte,
+                top=float(l["top"]), bottom=float(l["bottom"]),
+                taille=float(taille), gras=gras, puce=puce,
+                zone=l["top"] < _ZONE_HAUT * hauteur or l["bottom"] > _ZONE_BAS * hauteur,
+                ordre=ordre,
+            ))
     for bbox, texte in tables:
         # un tableau qui se répète en haut / bas de page est un en-tête (ex. cartouche
         # « Référence / Date / Révision / Page ») : zone plus large que pour les lignes
         items.append(_Item(
             page=num, genre="table", texte=texte, top=bbox[1], bottom=bbox[3],
             zone=bbox[1] < 0.2 * hauteur or bbox[3] > 0.8 * hauteur,
+            ordre=_zone_du_tableau(bbox, zones),
         ))
-    items.sort(key=lambda it: (it.top, it.bottom))
+    items.sort(key=lambda it: (it.ordre, it.top, it.bottom))
 
     graphique = False
     if len(caracteres) < config.seuil_page_sans_texte:
@@ -256,9 +283,19 @@ def _analyser_page(page, num: int, config: ConfigExtraction) -> _Page:
     return _Page(
         num=num, items=items, nb_caracteres=len(caracteres),
         couverture_images=_couverture_images(page),
-        texte_brut="\n".join(l["text"] for l in lignes_page),
+        texte_brut="\n".join(textes_bruts),
         graphique=graphique,
     )
+
+
+def _zone_du_tableau(bbox, zones) -> int:
+    """Zone de lecture qui contient le centre du tableau (0 sans colonnes)."""
+    cx, cy = (bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2
+    for ordre, zone in zones:
+        x0, top, x1, bottom = zone.bbox
+        if x0 <= cx <= x1 and top <= cy <= bottom:
+            return ordre
+    return min((ordre for ordre, zone in zones if zone.bbox[1] >= bbox[1]), default=zones[-1][0])
 
 
 def _tables(page) -> list[tuple[tuple, str]]:
@@ -450,7 +487,7 @@ def _construire(pages: list[_Page], brut: ExtractionBrute, config: ConfigExtract
             else:
                 continuer = (it.top - precedent.bottom) <= 0.4 * it.taille
         else:
-            #continuer = precedent.texte[-1:] not in ".:;!?؟" and it.texte[:1].islower()
+            
             continuer = (precedent.texte[-1:] not in ".:;!?؟" and (it.texte[:1].islower() or _commence_par_arabe(it.texte)))
         constructeur.ajouter_texte(it.texte, "li" if it.puce else "p", it.page, continuer)
         precedent = it

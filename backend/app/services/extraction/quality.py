@@ -104,6 +104,13 @@ def evaluer(
         score -= 0.15
     if brut.tronque:
         score -= 0.2
+    if brut.pages_lignes_recuperees:
+        avertissements.append(Avertissement(
+            CodeAvertissement.LIGNES_RECUPEREES,
+            "Des lignes oubliées par Tesseract ont été relues une par une : "
+            "vérifiez l'ordre du texte sur ces pages.",
+            Severite.INFO, list(brut.pages_lignes_recuperees),
+            ))    
     if brut.nb_titres == 0:
         score -= 0.1
     score = round(max(0.0, min(1.0, score)), 2)

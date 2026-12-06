@@ -8,7 +8,7 @@ from app.services.extraction.models import (
     Severite,
     StatutExtraction,
 )
-from app.services.extraction.service import extraire_document
+from app.services.extraction.service import extraire_document, extraire_version
 
 __all__ = [
     "Avertissement",
@@ -19,4 +19,5 @@ __all__ = [
     "Severite",
     "StatutExtraction",
     "extraire_document",
+    "extraire_version",
 ]

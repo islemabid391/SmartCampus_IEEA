@@ -1,7 +1,8 @@
 """Point d'entrée du service d'extraction (SA-44).
 
-    from app.services.extraction import extraire_document
+       from app.services.extraction import extraire_document, extraire_version
     resultat = extraire_document("brochure.pdf")
+    resultat = extraire_version(version)      # VersionDocument importée (SA-41 / SA-42)
     resultat.statut, resultat.sections, resultat.avertissements
 
 Les problèmes de document (corrompu, chiffré, scanné, vide...) ne lèvent
@@ -118,3 +119,37 @@ def extraire_document(
         sections=brut.sections if statut != StatutExtraction.ECHEC else [],
         avertissements=avertissements, metadonnees=brut.metadonnees,
     )
+
+
+
+def extraire_version(version, config: ConfigExtraction | None = None) -> DocumentExtrait:
+    """Extrait le texte du fichier d'une version importée par un responsable (SA-41 / SA-42).
+
+    Le fichier est relu depuis le stockage (`version_document.url_fichier`) ; un fichier
+    absent ou un chemin invalide donne un résultat en échec, sans exception.
+    """
+    from app.services import stockage_service   # import local : le service reste utilisable sans la base
+
+    def echec(message: str) -> DocumentExtrait:
+        return DocumentExtrait(
+            nom_fichier=version.nom_fichier, format=version.format, statut=StatutExtraction.ECHEC,
+            empreinte_sha256=version.empreinte or "",
+            avertissements=[Avertissement(CodeAvertissement.FICHIER_INTROUVABLE, message, Severite.ALERTE)],
+        )
+
+    try:
+        chemin = stockage_service.chemin_absolu(version.url_fichier)
+    except stockage_service.FichierInvalide:
+        return echec("Chemin de fichier invalide.")
+    if not chemin.is_file():
+        return echec("Le fichier de cette version est introuvable dans le stockage.")
+    resultat = extraire_document(chemin, nom_fichier=version.nom_fichier, config=config)
+    if version.empreinte and resultat.empreinte_sha256 != version.empreinte:
+        resultat.avertissements.append(Avertissement(
+            CodeAvertissement.EMPREINTE_DIFFERENTE,
+            "Le fichier stocké ne correspond plus à celui importé (empreinte différente).",
+            Severite.ALERTE,
+        ))
+        if resultat.statut == StatutExtraction.OK:
+            resultat.statut = StatutExtraction.PARTIEL
+    return resultat
