@@ -48,6 +48,11 @@ class Settings(BaseSettings):
     embedding_taille_lot: int = 16             # textes envoyés par requête
     embedding_timeout_secondes: float = 120
     embedding_max_retries: int = 2
+    
+        # --- Base vectorielle et recherche (SA-46) ---
+    rag_nb_resultats: int = 5                  # passages renvoyés par recherche
+    rag_score_min: float = 0.0                 # similarité minimale (0 à 1) ; 0 = pas de seuil
+    indexation_max_tentatives: int = 3         # une tâche en échec est retentée jusqu'à ce nombre
     model_config = SettingsConfigDict(env_file=".env")
 
 

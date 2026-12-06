@@ -1,0 +1,90 @@
+"""Alimentation de la base vectorielle (SA-46) à partir des tâches de synchronisation.
+
+Chaque publication, nouvelle version ou retrait d'un document (SA-42) crée une ligne
+dans `tache_synchronisation`. `traiter_taches` les exécute dans l'ordre :
+- ajout / modification : (re)calcule les passages de la version courante (SA-45)
+  et supprime ceux des anciennes versions ;
+- suppression : supprime tous les passages du document.
+Une tâche en échec (ex. Ollama arrêté) est retentée au passage suivant, jusqu'à
+`indexation_max_tentatives`.
+"""
+from dataclasses import dataclass
+from datetime import datetime, timezone
+
+import httpx
+from sqlalchemy import delete, or_, select
+from sqlalchemy.orm import Session
+
+from app.core.config import settings
+from app.models.document import ChunkDocument, Document, TacheSynchronisation, VersionDocument
+from app.services.passage_service import generer_passages_version
+
+
+@dataclass
+class BilanTache:
+    tache_id: int
+    document_id: int
+    operation: str
+    statut: str
+    nb_chunks: int = 0
+    message: str | None = None
+
+
+def _supprimer_passages(db: Session, document_id: int, sauf_version_id: int | None = None) -> None:
+    versions = select(VersionDocument.id).where(VersionDocument.document_id == document_id)
+    if sauf_version_id is not None:
+        versions = versions.where(VersionDocument.id != sauf_version_id)
+    db.execute(delete(ChunkDocument).where(ChunkDocument.version_id.in_(versions)))
+
+
+def _executer(db: Session, tache: TacheSynchronisation, http_client) -> tuple[bool, int, str | None]:
+    if tache.type_operation == "suppression":
+        _supprimer_passages(db, tache.document_id)
+        return True, 0, None
+
+    document = db.get(Document, tache.document_id)
+    version = db.scalar(select(VersionDocument).where(
+        VersionDocument.document_id == tache.document_id, VersionDocument.est_courante.is_(True)))
+    if document is None or version is None:
+        return False, 0, "Document ou version courante introuvable."
+    resultat = generer_passages_version(db, version, http_client=http_client)
+    if not resultat.reussi:
+        return False, 0, " ; ".join(resultat.messages)[:1000] or "Échec de l'indexation."
+    _supprimer_passages(db, document.id, sauf_version_id=version.id)
+    return True, resultat.nb_passages, None
+
+
+def traiter_taches(db: Session, limite: int | None = None,
+                   http_client: httpx.Client | None = None) -> list[BilanTache]:
+    """Exécute les tâches en attente (et les échecs à retenter), une transaction par tâche."""
+    requete = (
+        select(TacheSynchronisation)
+        .where(or_(
+            TacheSynchronisation.statut == "en_attente",
+            (TacheSynchronisation.statut == "echec")
+            & (TacheSynchronisation.nb_tentatives < settings.indexation_max_tentatives),
+        ))
+        .order_by(TacheSynchronisation.id)
+    )
+    if limite:
+        requete = requete.limit(limite)
+    bilans: list[BilanTache] = []
+    for tache_id in db.scalars(requete.with_only_columns(TacheSynchronisation.id)).all():
+        tache = db.get(TacheSynchronisation, tache_id)
+        tache.statut = "en_cours"
+        tache.nb_tentatives += 1
+        tache.date_debut = datetime.now(timezone.utc)
+        db.commit()
+        try:
+            ok, nb, message = _executer(db, tache, http_client)
+        except Exception as exc:                          # on ne bloque pas les tâches suivantes
+            db.rollback()
+            ok, nb, message = False, 0, f"Erreur inattendue : {type(exc).__name__}"
+        tache = db.get(TacheSynchronisation, tache_id)
+        tache.statut = "termine" if ok else "echec"
+        tache.nb_chunks = nb
+        tache.message_erreur = message
+        tache.date_fin = datetime.now(timezone.utc)
+        db.commit()
+        bilans.append(BilanTache(tache.id, tache.document_id, tache.type_operation, tache.statut, nb, message))
+    return bilans
