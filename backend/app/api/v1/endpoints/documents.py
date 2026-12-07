@@ -16,6 +16,7 @@ from app.schemas.document import (
     DocumentDetailResponse,
     DocumentResponse,
     DocumentUpdate,
+    HistoriqueResponse,
     StatutPublication,
     TypeDocument,
     VersionResponse,
@@ -114,6 +115,27 @@ def consulter_document(
 
 
 # --------------------------------------------------
+# 3 bis. HISTORIQUE DES CHANGEMENTS (SA-48)
+# --------------------------------------------------
+
+@router.get(
+    "/{document_id}/historique",
+    response_model=list[HistoriqueResponse],
+    summary="Historique des changements d'un document",
+)
+def historique_document(
+    document_id: int = Path(gt=0),
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=100, ge=1, le=100),
+    responsable: Utilisateur = Depends(require_responsable),
+    db: Session = Depends(get_db),
+):
+    """Ajouts, modifications et retraits du document et de ses versions, du plus récent au plus ancien."""
+    document = _document_ou_404(db, document_id, responsable)
+    return document_service.lister_historique(db, document, skip=skip, limit=limit)
+
+
+# --------------------------------------------------
 # 4. TÉLÉCHARGER LE FICHIER D'UNE VERSION
 # --------------------------------------------------
 
@@ -192,7 +214,7 @@ def publier_document(
 ):
     document = _document_ou_404(db, document_id, responsable)
     try:
-        return document_service.publier_document(db, document)
+        return document_service.publier_document(db, document, responsable)
     except DocumentErreur as erreur:
         raise _traduire_erreur(erreur)
 
@@ -205,6 +227,6 @@ def retirer_document(
 ):
     document = _document_ou_404(db, document_id, responsable)
     try:
-        return document_service.retirer_document(db, document)
+        return document_service.retirer_document(db, document, responsable)
     except DocumentErreur as erreur:
         raise _traduire_erreur(erreur)

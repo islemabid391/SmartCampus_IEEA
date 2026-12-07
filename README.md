@@ -152,3 +152,16 @@ Une conversation n'est accessible que par sa propre session (404 sinon).
 La purge (`python -m scripts.purge_sessions`) supprime aussi les messages expirÃ©s.
 Frontend : `frontend/src/lib/conversation.ts` (`ensureConversation`, `sendMessage`, `getMessages`,
 `getMemoire`, `forgetConversation`).
+
+## Historique des documents (SA-48)
+
+Chaque ajout, modification ou suppression d'un document ou d'une version est enregistré
+automatiquement dans la table `historique_document` par des triggers PostgreSQL (migration
+`e1a4c7b93d52`), quelle que soit l'origine du changement (API, script, SQL direct).
+Pour un document publié, les mêmes triggers créent la tâche de synchronisation
+(`tache_synchronisation`) : pas de doublon tant que la tâche précédente n'est pas traitée.
+
+- Consulter l'historique : `GET /api/v1/documents/{id}/historique` (responsables)
+- Les triggers lisent l'auteur dans `app.utilisateur_id`, renseigné par `document_service._signer`
+- L'historique survit à la suppression définitive d'un document (pas de clé étrangère)
+- Tests : `python -m pytest tests/test_historique_documents.py tests/test_documents_api.py`
