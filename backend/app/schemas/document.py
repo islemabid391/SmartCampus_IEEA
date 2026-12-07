@@ -51,3 +51,19 @@ class DocumentDetailResponse(DocumentResponse):
     """Document avec l'historique de ses versions (la plus récente en premier)."""
 
     versions: list[VersionResponse]
+
+
+class HistoriqueResponse(BaseModel):
+    """Une ligne du journal des changements d'un document (SA-48)."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    document_id: int
+    version_id: int | None
+    objet: Literal["document", "version"]
+    type_operation: Literal["ajout", "modification", "suppression"]
+    utilisateur_id: int | None
+    details: dict
+    tache_id: int | None
+    date_changement: datetime

@@ -5,16 +5,17 @@ Règles :
 - chaque fichier importé crée une nouvelle version ; une seule version est « courante » ;
 - un document est créé en brouillon : il faut le publier pour qu'il serve aux étudiants ;
 - retirer un document l'archive (rien n'est effacé : l'historique est conservé).
-Chaque publication, nouvelle version publiée ou retrait crée une tâche de synchronisation
-(table `tache_synchronisation`, SA-14) que le futur RAG traitera.
+Chaque changement est journalisé dans `historique_document` et, pour un document publié,
+une tâche de synchronisation (`tache_synchronisation`, SA-14) est créée : tout cela est fait
+automatiquement par des triggers PostgreSQL (SA-48), pas par ce module.
 """
 
 from fastapi import UploadFile
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from app.models.catalogue import Formation
-from app.models.document import Document, TacheSynchronisation, VersionDocument
+from app.models.document import Document, HistoriqueDocument, VersionDocument
 from app.models.utilisateur import Utilisateur
 from app.schemas.document import DocumentUpdate
 from app.services import stockage_service
@@ -95,10 +96,25 @@ def _verifier_formation(db: Session, formation_id: int | None, responsable: Util
         raise DonneesInvalides("Formation introuvable dans votre établissement.")
 
 
-def _ajouter_tache(db: Session, document: Document, version_id: int | None, operation: str) -> None:
-    db.add(TacheSynchronisation(
-        document_id=document.id, version_id=version_id, type_operation=operation,
-    ))
+def _signer(db: Session, responsable: Utilisateur | None) -> None:
+    """Indique aux triggers (SA-48) qui fait le changement, pour la durée de la transaction."""
+    if responsable is not None:
+        db.execute(
+            text("SELECT set_config('app.utilisateur_id', :u, true)"),
+            {"u": str(responsable.id)},
+        )
+
+
+def lister_historique(
+    db: Session, document: Document, skip: int = 0, limit: int = 100
+) -> list[HistoriqueDocument]:
+    """Journal des changements du document, du plus récent au plus ancien (SA-48)."""
+    return list(db.scalars(
+        select(HistoriqueDocument)
+        .where(HistoriqueDocument.document_id == document.id)
+        .order_by(HistoriqueDocument.id.desc())
+        .offset(skip).limit(limit)
+    ).all())
 
 
 # ---------------------------------------------------------------- écriture
@@ -160,6 +176,7 @@ def creer_document(
     stockage_service.extension_valide(fichier.filename)  # refuser avant d'écrire en base
     _verifier_formation(db, formation_id, responsable)
     try:
+        _signer(db, responsable)
         document = Document(
             etablissement_id=responsable.etablissement_id,
             formation_id=formation_id,
@@ -193,11 +210,10 @@ def modifier_document(
         raise DonneesInvalides("La catégorie ne peut pas être vide.")
     if "formation_id" in champs:
         _verifier_formation(db, champs["formation_id"], responsable)
-    for champ, valeur in champs.items():
-        setattr(document, champ, valeur)
     try:
-        if champs and document.statut_publication == "publie":
-            _ajouter_tache(db, document, None, "modification")
+        _signer(db, responsable)
+        for champ, valeur in champs.items():
+            setattr(document, champ, valeur)
         db.commit()
     except Exception:
         db.rollback()
@@ -217,10 +233,9 @@ def ajouter_version(
     if document.statut_publication == "archive":
         raise DocumentErreur("Document retiré : republiez-le avant d'ajouter une version.")
     try:
+        _signer(db, responsable)
         version = _enregistrer_version(db, document, fichier, responsable, commentaire)
         try:
-            if document.statut_publication == "publie":
-                _ajouter_tache(db, document, version.id, "modification")
             db.commit()
         except Exception:
             stockage_service.supprimer_fichier(version.url_fichier)
@@ -232,29 +247,31 @@ def ajouter_version(
     return version
 
 
-def publier_document(db: Session, document: Document) -> Document:
+def publier_document(
+    db: Session, document: Document, responsable: Utilisateur | None = None
+) -> Document:
     if document.statut_publication == "publie":
         raise DocumentErreur("Le document est déjà publié.")
     courante = version_courante(db, document)
     if courante is None:
         raise DocumentErreur("Aucun fichier à publier pour ce document.")
+    _signer(db, responsable)
     document.statut_publication = "publie"
     document.statut = "actif"
-    _ajouter_tache(db, document, courante.id, "ajout")
     db.commit()
     db.refresh(document)
     return document
 
 
-def retirer_document(db: Session, document: Document) -> Document:
+def retirer_document(
+    db: Session, document: Document, responsable: Utilisateur | None = None
+) -> Document:
     """Retire le document des informations officielles, sans rien effacer."""
     if document.statut_publication == "archive":
         raise DocumentErreur("Le document est déjà retiré.")
-    etait_publie = document.statut_publication == "publie"
+    _signer(db, responsable)
     document.statut_publication = "archive"
     document.statut = "archive"
-    if etait_publie:
-        _ajouter_tache(db, document, None, "suppression")
     db.commit()
     db.refresh(document)
     return document

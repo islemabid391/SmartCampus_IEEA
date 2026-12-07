@@ -132,3 +132,34 @@ class TacheSynchronisation(Base):
     message_erreur: Mapped[str | None] = mapped_column(Text)
     date_debut: Mapped[datetime | None] = mapped_column(TZ)
     date_fin: Mapped[datetime | None] = mapped_column(TZ)
+
+
+class HistoriqueDocument(Base):
+    """Journal des changements d'un document (SA-48).
+
+    Alimenté uniquement par les triggers PostgreSQL `sa48_journal_*` : chaque ajout,
+    modification ou suppression d'un document ou d'une version y laisse une ligne, quelle
+    que soit l'origine du changement. `tache_id` indique la tâche de synchronisation créée
+    pour que le RAG prenne le changement en compte (NULL pour un brouillon).
+    Pas de clé étrangère sur document_id / version_id : l'historique survit à la suppression.
+    """
+    __tablename__ = "historique_document"
+    __table_args__ = (
+        CheckConstraint("objet IN ('document','version')", name="objet"),
+        CheckConstraint(
+            "type_operation IN ('ajout','modification','suppression')", name="type_operation",
+        ),
+    )
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    document_id: Mapped[int] = mapped_column(Integer, index=True)
+    version_id: Mapped[int | None] = mapped_column(Integer)
+    objet: Mapped[str] = mapped_column(String(20))
+    type_operation: Mapped[str] = mapped_column(String(20))
+    utilisateur_id: Mapped[int | None] = mapped_column(
+        ForeignKey("utilisateur.id", ondelete="SET NULL")
+    )
+    details: Mapped[dict] = mapped_column(JSONB, server_default=text("'{}'::jsonb"))
+    tache_id: Mapped[int | None] = mapped_column(
+        ForeignKey("tache_synchronisation.id", ondelete="SET NULL"), index=True
+    )
+    date_changement: Mapped[datetime] = mapped_column(TZ, server_default=func.now())
