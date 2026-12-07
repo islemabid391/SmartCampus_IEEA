@@ -20,7 +20,8 @@ def passage_unique(session_factory=SessionLocal, http_client=None) -> int:
     try:
         with session_factory() as db:
             recuperer_taches_bloquees(db)
-            bilans = traiter_taches(db, limite=settings.sync_taille_lot, http_client=http_client)
+            bilans = traiter_taches(db, limite=settings.sync_taille_lot, http_client=http_client,
+                                respecter_delai=True)
         for b in bilans:
             logger.info("Tâche %s (%s, document %s) : %s", b.tache_id, b.operation, b.document_id, b.statut)
         return len(bilans)
