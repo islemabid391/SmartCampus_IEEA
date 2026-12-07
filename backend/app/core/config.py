@@ -53,6 +53,12 @@ class Settings(BaseSettings):
     rag_nb_resultats: int = 5                  # passages renvoyés par recherche
     rag_score_min: float = 0.0                 # similarité minimale (0 à 1) ; 0 = pas de seuil
     indexation_max_tentatives: int = 3         # une tâche en échec est retentée jusqu'à ce nombre
+
+    # --- Traitement automatique en arrière-plan (SA-49) ---
+    sync_auto_active: bool = False             # True : le serveur traite les tâches tout seul
+    sync_intervalle_secondes: float = 10       # pause entre deux passages du worker
+    sync_taille_lot: int = 10                  # tâches traitées par passage
+    sync_delai_blocage_secondes: int = 900     # une tâche « en_cours » plus longue est considérée bloquée
     model_config = SettingsConfigDict(env_file=".env")
 
 

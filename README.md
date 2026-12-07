@@ -165,3 +165,18 @@ Pour un document publié, les mêmes triggers créent la tâche de synchronisati
 - Les triggers lisent l'auteur dans `app.utilisateur_id`, renseigné par `document_service._signer`
 - L'historique survit à la suppression définitive d'un document (pas de clé étrangère)
 - Tests : `python -m pytest tests/test_historique_documents.py tests/test_documents_api.py`
+
+
+## Traitement automatique en arrière-plan (SA-49)
+
+Un worker (thread du serveur) traite seul les tâches de `tache_synchronisation` créées par SA-48 :
+extraction → passages → embeddings → mise à jour de la base vectorielle (SA-45/46).
+Il est **désactivé par défaut** ; pour l'activer, mettre `SYNC_AUTO_ACTIVE=true` dans `backend/.env`
+(Ollama et le modèle `bge-m3` doivent alors tourner).
+
+- Statuts suivis pour chaque tâche : `en_attente` → `en_cours` → `termine` ou `echec`
+- Prise d'une tâche atomique (`UPDATE … RETURNING`) : plusieurs workers ne traitent jamais la même
+- Tâche restée `en_cours` plus de `SYNC_DELAI_BLOCAGE_SECONDES` (serveur arrêté) : remise en `echec`, puis retentée
+- Suivi (responsables) : `GET /api/v1/synchronisation/etat` et `GET /api/v1/synchronisation/taches?statut=echec`
+- Sans serveur : `python -m scripts.run_sync` (un passage) ou `python -m scripts.run_sync --boucle`
+- Tests : `python -m pytest tests/test_synchronisation_auto.py tests/test_recherche.py`

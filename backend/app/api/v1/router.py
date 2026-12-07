@@ -68,3 +68,7 @@ api_router.include_router(documents.router)
 # Base vectorielle : alimentation et recherche de passages (SA-46)
 from app.api.v1.endpoints import recherche
 api_router.include_router(recherche.router)
+
+# Suivi du traitement automatique de synchronisation (SA-49)
+from app.api.v1.endpoints import synchronisation
+api_router.include_router(synchronisation.router)
