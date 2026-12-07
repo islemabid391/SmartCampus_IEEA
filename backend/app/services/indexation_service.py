@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 
 import httpx
-from sqlalchemy import delete, or_, select
+from sqlalchemy import delete, or_, select, update
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -54,6 +54,29 @@ def _executer(db: Session, tache: TacheSynchronisation, http_client) -> tuple[bo
     return True, resultat.nb_passages, None
 
 
+def reclamer_tache(db: Session, tache_id: int) -> TacheSynchronisation | None:
+    """Passe une tâche à « en_cours » de façon atomique (sûr avec plusieurs workers).
+
+    Renvoie None si la tâche n'est plus à traiter (déjà prise ou terminée).
+    """
+    reclame = db.execute(
+        update(TacheSynchronisation)
+        .where(TacheSynchronisation.id == tache_id, or_(
+            TacheSynchronisation.statut == "en_attente",
+            (TacheSynchronisation.statut == "echec")
+            & (TacheSynchronisation.nb_tentatives < settings.indexation_max_tentatives),
+        ))
+        .values(statut="en_cours", nb_tentatives=TacheSynchronisation.nb_tentatives + 1,
+                date_debut=datetime.now(timezone.utc), date_fin=None)
+        .returning(TacheSynchronisation.id)
+    ).scalar_one_or_none()
+    db.commit()
+    if reclame is None:
+        return None
+    db.expire_all()
+    return db.get(TacheSynchronisation, tache_id)
+
+
 def traiter_taches(db: Session, limite: int | None = None,
                    http_client: httpx.Client | None = None) -> list[BilanTache]:
     """Exécute les tâches en attente (et les échecs à retenter), une transaction par tâche."""
@@ -70,11 +93,9 @@ def traiter_taches(db: Session, limite: int | None = None,
         requete = requete.limit(limite)
     bilans: list[BilanTache] = []
     for tache_id in db.scalars(requete.with_only_columns(TacheSynchronisation.id)).all():
-        tache = db.get(TacheSynchronisation, tache_id)
-        tache.statut = "en_cours"
-        tache.nb_tentatives += 1
-        tache.date_debut = datetime.now(timezone.utc)
-        db.commit()
+        tache = reclamer_tache(db, tache_id)
+        if tache is None:                                 # prise par un autre worker
+            continue
         try:
             ok, nb, message = _executer(db, tache, http_client)
         except Exception as exc:                          # on ne bloque pas les tâches suivantes
