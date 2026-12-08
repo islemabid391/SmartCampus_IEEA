@@ -568,7 +568,7 @@ export default function NapuChatShell() {
                       required
                       value={authPrenom}
                       onChange={(e) => setAuthPrenom(e.target.value)}
-                      placeholder="Amal"
+                      placeholder="Prénom"
                     />
                   </label>
                   <label className="napu-field">
@@ -578,7 +578,7 @@ export default function NapuChatShell() {
                       required
                       value={authNom}
                       onChange={(e) => setAuthNom(e.target.value)}
-                      placeholder="Regaieg"
+                      placeholder="Nom"
                     />
                   </label>
                 </div>
