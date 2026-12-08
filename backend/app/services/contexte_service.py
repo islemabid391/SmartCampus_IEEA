@@ -24,6 +24,7 @@ from app.models.catalogue import (
     Passerelle,
     Tarif,
 )
+from app.services.recherche_service import PassageTrouve
 
 PUBLIE = "publie"
 MAX_FORMATIONS_DETAILLEES = 3
@@ -238,3 +239,34 @@ def construire_contexte_officiel(
             parties.append(_details(db, formation, etab, aujourd_hui))
 
     return "\n".join(parties)
+
+
+MAX_CARACTERES_RAG = 2200
+
+def formater_passages_officiels(
+    passages: list[PassageTrouve], max_chars: int = MAX_CARACTERES_RAG
+) -> str:
+    """Formate les passages retrouvés par la recherche vectorielle pour le prompt système."""
+    if not passages:
+        return ""
+
+    lignes = [
+        "## Extraits des documents officiels publiés (sources vérifiées)",
+        "Utilise uniquement les faits présents dans ces extraits ou dans le catalogue ci-dessus. "
+        "Cite le document source lorsque tu t'appuies sur un extrait.",
+    ]
+    total = sum(len(l) for l in lignes)
+
+    for idx, passage in enumerate(passages, start=1):
+        citation = passage.source.get("citation") or passage.source.get(
+            "titre_document", "Document officiel"
+        )
+        extrait = " ".join((passage.texte or "").split())
+        bloc = f"[Source {idx} : {citation} | pertinence : {passage.score:.2f}]\n{extrait}"
+
+        if idx > 1 and total + len(bloc) > max_chars:
+            break
+        lignes.append(bloc)
+        total += len(bloc)
+
+    return "\n\n".join(lignes)
