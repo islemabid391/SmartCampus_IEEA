@@ -1,5 +1,6 @@
 """Construction de la conversation envoyée au LLM (dialogue multi-tours)."""
 
+import logging
 import re
 from typing import Iterable, Protocol
 
@@ -17,7 +18,11 @@ from app.models.catalogue import (
 )
 from app.models.utilisateur import Conversation, Message, SessionVisiteur
 from app.services import llm_service
-from app.services.contexte_service import construire_contexte_officiel as _construire_contexte_officiel_service  # noqa: F401
+from app.services.contexte_service import (
+    construire_contexte_officiel as _construire_contexte_officiel_service,  # noqa: F401
+    formater_passages_officiels,
+)
+from app.services.embedding_service import EmbeddingError
 from app.services.memoire_service import (
     ajouter_message,
     get_historique,
@@ -25,6 +30,9 @@ from app.services.memoire_service import (
     mettre_a_jour_memoire,
 )
 from app.services.quota_service import verifier_quota_messages
+from app.services.recherche_service import PassageTrouve, rechercher_passages
+
+logger = logging.getLogger(__name__)
 
 # champ de la mémoire -> libellé lisible par le modèle
 LIBELLES_MEMOIRE = {
@@ -311,6 +319,39 @@ def construire_contexte_officiel(
     return "\n".join(blocs)
 
 
+def _requete_recherche_rag(question: str, precedents: list[str]) -> str:
+    """Enrichit une question courte avec le dernier tour utilisateur pour la recherche."""
+    q = (question or "").strip()
+    if len(q.split()) <= 5 and precedents:
+        return f"{precedents[-1].strip()} — {q}"
+    return q
+
+
+def rechercher_contexte_rag(
+    db: Session,
+    question: str,
+    precedents: list[str] | None = None,
+    max_chars_catalogue: int = 2400,
+) -> tuple[str, list[PassageTrouve]]:
+    """Combine le contexte officiel du catalogue et les passages vectoriels retrouvés (SA-54)."""
+    contexte_catalogue = construire_contexte_officiel(
+        db, question, max_chars=max_chars_catalogue
+    )
+
+    requete_rag = _requete_recherche_rag(question, precedents or [])
+    try:
+        passages = rechercher_passages(db, requete_rag)
+    except EmbeddingError as exc:
+        logger.warning(
+            "Recherche RAG ignorée (service d'embedding indisponible) : %s", exc.message
+        )
+        passages = []
+
+    bloc_passages = formater_passages_officiels(passages)
+    parties = [p for p in (contexte_catalogue, bloc_passages) if p.strip()]
+    return "\n\n".join(parties), passages
+
+
 def construire_messages(
     question: str,
     historique: Iterable[MessageLike],
@@ -324,8 +365,15 @@ def construire_messages(
     contexte = (contexte_officiel or "").strip()
     if contexte:
         systeme += (
-            "\n\nCONTEXTE OFFICIEL (seule source des informations administratives) :\n"
+            "\n\nCONTEXTE OFFICIEL (seule source des informations administratives — "
+            "réponds uniquement à partir des informations vérifiées ci-dessous) :\n"
             + contexte
+        )
+    else:
+        systeme += (
+            "\n\nCONTEXTE OFFICIEL : Aucune source officielle trouvée pour cette demande. "
+            "N'invente aucune information administrative et indique que les sources officielles "
+            "ne contiennent pas cette information."
         )
 
     connu = texte_memoire(memoire or {})
@@ -349,20 +397,22 @@ def construire_messages(
     return messages
 
 
-def repondre(
+def repondre_avec_rag(
     db: Session,
     conversation: Conversation,
     question: str,
     langue: str | None = None,
     session: SessionVisiteur | None = None,
-) -> tuple[Message, llm_service.LLMReponse]:
-    """Pose la question au LLM dans le contexte de la conversation et enregistre l'échange."""
+) -> tuple[Message, llm_service.LLMReponse, list[PassageTrouve]]:
+    """Pose la question au LLM avec les passages RAG retrouvés et renvoie aussi les sources."""
     if session is not None:
         verifier_quota_messages(db, session)
 
     historique = get_historique(db, conversation)
-    _precedents = [m.contenu for m in historique if m.role == "user"][-2:]
-    contexte_officiel = construire_contexte_officiel(db, question, max_chars=2400)
+    precedents = [m.contenu for m in historique if m.role == "user"][-2:]
+    contexte_officiel, passages = rechercher_contexte_rag(
+        db, question, precedents, max_chars_catalogue=2400
+    )
     messages = construire_messages(
         question,
         historique,
@@ -378,4 +428,18 @@ def repondre(
     if infos_extraites:
         mettre_a_jour_memoire(db, conversation, infos_extraites)
 
+    return reponse, resultat, passages
+
+
+def repondre(
+    db: Session,
+    conversation: Conversation,
+    question: str,
+    langue: str | None = None,
+    session: SessionVisiteur | None = None,
+) -> tuple[Message, llm_service.LLMReponse]:
+    """Pose la question au LLM dans le contexte de la conversation et enregistre l'échange."""
+    reponse, resultat, _passages = repondre_avec_rag(
+        db, conversation, question, langue=langue, session=session
+    )
     return reponse, resultat
