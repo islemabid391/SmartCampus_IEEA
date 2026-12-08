@@ -59,6 +59,7 @@ class Settings(BaseSettings):
     sync_intervalle_secondes: float = 10       # pause entre deux passages du worker
     sync_taille_lot: int = 10                  # tâches traitées par passage
     sync_delai_blocage_secondes: int = 900     # une tâche « en_cours » plus longue est considérée bloquée
+    sync_delai_reprise_secondes: int = 30      # SA-50 : attente avant de retenter un échec (doublée à chaque échec)
     model_config = SettingsConfigDict(env_file=".env")
 
 

@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 
 import httpx
-from sqlalchemy import delete, or_, select, update
+from sqlalchemy import delete, func, or_, select, text, update
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -43,10 +43,14 @@ def _executer(db: Session, tache: TacheSynchronisation, http_client) -> tuple[bo
         return True, 0, None
 
     document = db.get(Document, tache.document_id)
+    if document is None or document.statut_publication != "publie" or document.statut != "actif":
+        # retiré ou supprimé depuis la création de la tâche : rien à indexer, on nettoie
+        _supprimer_passages(db, tache.document_id)
+        return True, 0, None
     version = db.scalar(select(VersionDocument).where(
         VersionDocument.document_id == tache.document_id, VersionDocument.est_courante.is_(True)))
-    if document is None or version is None:
-        return False, 0, "Document ou version courante introuvable."
+    if version is None:
+        return False, 0, "Version courante introuvable."
     resultat = generer_passages_version(db, version, http_client=http_client)
     if not resultat.reussi:
         return False, 0, " ; ".join(resultat.messages)[:1000] or "Échec de l'indexation."
@@ -77,16 +81,28 @@ def reclamer_tache(db: Session, tache_id: int) -> TacheSynchronisation | None:
     return db.get(TacheSynchronisation, tache_id)
 
 
+def _echec_a_retenter():
+    return (TacheSynchronisation.statut == "echec") & (
+        TacheSynchronisation.nb_tentatives < settings.indexation_max_tentatives)
+
+
 def traiter_taches(db: Session, limite: int | None = None,
-                   http_client: httpx.Client | None = None) -> list[BilanTache]:
-    """Exécute les tâches en attente (et les échecs à retenter), une transaction par tâche."""
+                   http_client: httpx.Client | None = None,
+                   respecter_delai: bool = False) -> list[BilanTache]:
+    """Exécute les tâches en attente (et les échecs à retenter), une transaction par tâche.
+
+    Avec `respecter_delai` (worker automatique, SA-50), un échec n'est retenté qu'après
+    `sync_delai_reprise_secondes` × 2^(tentatives-1) : on laisse le temps à Ollama de revenir.
+    """
+    echec = _echec_a_retenter()
+    if respecter_delai:
+        attente = (settings.sync_delai_reprise_secondes
+                   * func.power(2, func.greatest(TacheSynchronisation.nb_tentatives - 1, 0)))
+        echec = echec & (TacheSynchronisation.date_fin
+                         <= func.now() - attente * text("interval '1 second'"))
     requete = (
         select(TacheSynchronisation)
-        .where(or_(
-            TacheSynchronisation.statut == "en_attente",
-            (TacheSynchronisation.statut == "echec")
-            & (TacheSynchronisation.nb_tentatives < settings.indexation_max_tentatives),
-        ))
+        .where(or_(TacheSynchronisation.statut == "en_attente", echec))
         .order_by(TacheSynchronisation.id)
     )
     if limite:

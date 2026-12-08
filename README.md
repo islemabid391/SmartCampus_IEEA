@@ -180,3 +180,12 @@ Il est **désactivé par défaut** ; pour l'activer, mettre `SYNC_AUTO_ACTIVE=tr
 - Suivi (responsables) : `GET /api/v1/synchronisation/etat` et `GET /api/v1/synchronisation/taches?statut=echec`
 - Sans serveur : `python -m scripts.run_sync` (un passage) ou `python -m scripts.run_sync --boucle`
 - Tests : `python -m pytest tests/test_synchronisation_auto.py tests/test_recherche.py`
+
+
+### Modifications, suppressions et erreurs (SA-50)
+
+- **Modification** : les passages de la version courante sont recalculés puis ceux des anciennes versions supprimés ; un échec garde les anciens passages (l'index n'est jamais vidé par une panne).
+- **Suppression / retrait** : tous les passages du document sont supprimés. Un document retiré avant le traitement de sa tâche n'est jamais indexé.
+- **Erreurs** : le worker retente un échec après `SYNC_DELAI_REPRISE_SECONDES` (30 s par défaut, doublé à chaque échec), jusqu'à `INDEXATION_MAX_TENTATIVES`.
+- **Relance manuelle** (responsables) : `POST /api/v1/synchronisation/taches/{id}/relancer` ou `POST /api/v1/synchronisation/relancer-echecs`. La même tâche repasse `en_attente` (compteur remis à zéro).
+- **Pas de doublons** : la relance réutilise la ligne existante, est refusée (409) si une autre tâche attend déjà pour le document, et les passages sont remplacés (contrainte unique `version_id, ordre`), jamais ajoutés.
