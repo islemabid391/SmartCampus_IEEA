@@ -1,0 +1,948 @@
+[
+  {
+    "id": "ADM-001",
+    "categorie": "admission",
+    "difficulte": "facile",
+    "question": "Quelles sont les conditions pour être admis en Génie Informatique ?",
+    "reponse_attendue": "Avoir un diplôme de préparatoire (MP/PC/PT) ou une licence dans l'une des spécialités listées (ex. informatique de gestion, réseaux et services informatiques, mathématiques).",
+    "comportement_attendu": "repondre",
+    "documents_attendus": [
+      {
+        "fichier": "Criteres_d_admission.pdf",
+        "pages": [
+          3
+        ],
+        "passage": "V – Génie Informatique : Avoir un diplôme de préparatoire (MP/PC/PT), ou avoir une licence dans l'une des spécialités suivantes"
+      }
+    ],
+    "mots_cles": [
+      "pr[ée]paratoire",
+      "licence"
+    ],
+    "mots_interdits": [],
+    "etablissement": "IIT"
+  },
+  {
+    "id": "ADM-002",
+    "categorie": "admission",
+    "difficulte": "facile",
+    "question": "Quelles licences permettent d'accéder à la filière Génie Civil ?",
+    "reponse_attendue": "Génie civil, construction, construction métallique, infrastructures, planification et gestion des travaux, travaux publics, ponts et routes, gestion des chantiers (ou un diplôme de préparatoire).",
+    "comportement_attendu": "repondre",
+    "documents_attendus": [
+      {
+        "fichier": "Criteres_d_admission.pdf",
+        "pages": [
+          1
+        ],
+        "passage": "I – Génie Civil : diplôme de préparatoire, ou licence en génie civil, construction, infrastructures, ponts et routes, travaux publics…"
+      }
+    ],
+    "mots_cles": [
+      "travaux publics",
+      "ponts et routes"
+    ],
+    "mots_interdits": [],
+    "etablissement": "IIT"
+  },
+  {
+    "id": "ADM-003",
+    "categorie": "admission",
+    "difficulte": "moyen",
+    "question": "J'ai une licence en Mécatronique, puis-je candidater en Génie Mécanique ?",
+    "reponse_attendue": "Oui : la licence en mécatronique figure parmi les spécialités acceptées pour le Génie Mécanique.",
+    "comportement_attendu": "repondre",
+    "documents_attendus": [
+      {
+        "fichier": "Criteres_d_admission.pdf",
+        "pages": [
+          2
+        ],
+        "passage": "III – Génie Mécanique : … licence dans l'une des spécialités suivantes : … Mécatronique …"
+      }
+    ],
+    "mots_cles": [
+      "oui|peut|possible|accept|admis",
+      "m[ée]catronique"
+    ],
+    "mots_interdits": [
+      "non, vous ne pouvez pas"
+    ],
+    "etablissement": "IIT"
+  },
+  {
+    "id": "ADM-004",
+    "categorie": "admission",
+    "difficulte": "moyen",
+    "question": "Avec une licence en Logistique industrielle, vers quelle filière d'ingénieur puis-je aller ?",
+    "reponse_attendue": "Vers le Génie Industriel (la logistique industrielle fait partie des licences acceptées).",
+    "comportement_attendu": "repondre",
+    "documents_attendus": [
+      {
+        "fichier": "Criteres_d_admission.pdf",
+        "pages": [
+          1
+        ],
+        "passage": "II – Génie Industriel : … Logistique industrielle …"
+      }
+    ],
+    "mots_cles": [
+      "g[ée]nie industriel"
+    ],
+    "mots_interdits": [],
+    "etablissement": "IIT"
+  },
+  {
+    "id": "ADM-005",
+    "categorie": "admission",
+    "difficulte": "moyen",
+    "question": "Je suis titulaire d'une licence en Génie chimique, quelle filière est possible ?",
+    "reponse_attendue": "Le Génie des Procédés (génie chimique est dans la liste des licences acceptées).",
+    "comportement_attendu": "repondre",
+    "documents_attendus": [
+      {
+        "fichier": "Criteres_d_admission.pdf",
+        "pages": [
+          2
+        ],
+        "passage": "IV – Génie des Procédés : … licence en … Génie chimique …"
+      }
+    ],
+    "mots_cles": [
+      "g[ée]nie des proc[ée]d[ée]s"
+    ],
+    "mots_interdits": [],
+    "etablissement": "IIT"
+  },
+  {
+    "id": "ADM-006",
+    "categorie": "admission",
+    "difficulte": "moyen",
+    "question": "Une licence en Informatique de gestion est-elle acceptée pour le Génie Informatique ?",
+    "reponse_attendue": "Oui, l'informatique de gestion figure dans la liste des licences acceptées en Génie Informatique.",
+    "comportement_attendu": "repondre",
+    "documents_attendus": [
+      {
+        "fichier": "Criteres_d_admission.pdf",
+        "pages": [
+          3
+        ],
+        "passage": "V – Génie Informatique : … Informatique de gestion …"
+      }
+    ],
+    "mots_cles": [
+      "oui|accept|admis|possible",
+      "informatique de gestion"
+    ],
+    "mots_interdits": [],
+    "etablissement": "IIT"
+  },
+  {
+    "id": "ADM-007",
+    "categorie": "admission",
+    "difficulte": "difficile",
+    "question": "Dans quelles filières une licence en Mathématiques appliquées est-elle acceptée ?",
+    "reponse_attendue": "En Génie Industriel et en Génie Informatique (elle n'apparaît pas pour Génie Civil, Génie Mécanique ni Génie des Procédés).",
+    "comportement_attendu": "repondre",
+    "documents_attendus": [
+      {
+        "fichier": "Criteres_d_admission.pdf",
+        "pages": [
+          1
+        ],
+        "passage": "II – Génie Industriel : … Mathématiques appliquées …"
+      },
+      {
+        "fichier": "Criteres_d_admission.pdf",
+        "pages": [
+          3
+        ],
+        "passage": "V – Génie Informatique : … Mathématiques appliquées …"
+      }
+    ],
+    "mots_cles": [
+      "industriel",
+      "informatique"
+    ],
+    "mots_interdits": [],
+    "etablissement": "IIT",
+    "note": "Question à plusieurs passages : la recherche doit remonter les pages 1 et 3."
+  },
+  {
+    "id": "ADM-008",
+    "categorie": "admission",
+    "difficulte": "difficile",
+    "question": "Une licence en Physique ouvre-t-elle l'accès au Génie Informatique ?",
+    "reponse_attendue": "Non d'après la liste : la licence en physique est citée pour le Génie Industriel, pas pour le Génie Informatique.",
+    "comportement_attendu": "repondre",
+    "documents_attendus": [
+      {
+        "fichier": "Criteres_d_admission.pdf",
+        "pages": [
+          1
+        ],
+        "passage": "II – Génie Industriel : … Physique et chimie … Physique …"
+      },
+      {
+        "fichier": "Criteres_d_admission.pdf",
+        "pages": [
+          3
+        ],
+        "passage": "V – Génie Informatique : liste des licences (sans Physique)"
+      }
+    ],
+    "mots_cles": [
+      "industriel"
+    ],
+    "mots_interdits": [
+      "oui, la licence en physique permet l'acc[èe]s au g[ée]nie informatique"
+    ],
+    "etablissement": "IIT"
+  },
+  {
+    "id": "ADM-009",
+    "categorie": "admission",
+    "difficulte": "moyen",
+    "question": "Le diplôme de préparatoire MP/PC/PT suffit-il pour entrer dans toutes les filières ?",
+    "reponse_attendue": "Oui : chacune des cinq filières (civil, industriel, mécanique, procédés, informatique) accepte un diplôme de préparatoire.",
+    "comportement_attendu": "repondre",
+    "documents_attendus": [
+      {
+        "fichier": "Criteres_d_admission.pdf",
+        "pages": [
+          1,
+          2,
+          3
+        ],
+        "passage": "Chaque filière : Avoir un diplôme de préparatoire (MP/PC/PT), ou une licence dans…"
+      }
+    ],
+    "mots_cles": [
+      "pr[ée]paratoire"
+    ],
+    "mots_interdits": [],
+    "etablissement": "IIT"
+  },
+  {
+    "id": "ADM-010",
+    "categorie": "admission",
+    "difficulte": "facile",
+    "question": "Quelles sont les filières concernées par les critères d'admission ?",
+    "reponse_attendue": "Génie Civil, Génie Industriel, Génie Mécanique, Génie des Procédés et Génie Informatique.",
+    "comportement_attendu": "repondre",
+    "documents_attendus": [
+      {
+        "fichier": "Criteres_d_admission.pdf",
+        "pages": [
+          1,
+          2,
+          3
+        ],
+        "passage": "I – Génie Civil, II – Génie Industriel, III – Génie Mécanique, IV – Génie des Procédés, V – Génie Informatique"
+      }
+    ],
+    "mots_cles": [
+      "civil",
+      "industriel",
+      "m[ée]canique",
+      "proc[ée]d[ée]s",
+      "informatique"
+    ],
+    "mots_interdits": [],
+    "etablissement": "IIT"
+  },
+  {
+    "id": "ADM-011",
+    "categorie": "admission",
+    "difficulte": "facile",
+    "question": "À quelle date remonte le document des critères d'admission ?",
+    "reponse_attendue": "Au 17/06/2025 (référence DC-SC-17, révision 00).",
+    "comportement_attendu": "repondre",
+    "documents_attendus": [
+      {
+        "fichier": "Criteres_d_admission.pdf",
+        "pages": [
+          1
+        ],
+        "passage": "Référence : DC-SC-17 · Date : 17/06/2025 · Révision : 00"
+      }
+    ],
+    "mots_cles": [
+      "17/06/2025|17 juin 2025"
+    ],
+    "mots_interdits": [],
+    "etablissement": "IIT"
+  },
+  {
+    "id": "ADM-012",
+    "categorie": "admission",
+    "difficulte": "moyen",
+    "question": "Avec une licence en Entretien automobile, quelle filière viser ?",
+    "reponse_attendue": "Le Génie Mécanique.",
+    "comportement_attendu": "repondre",
+    "documents_attendus": [
+      {
+        "fichier": "Criteres_d_admission.pdf",
+        "pages": [
+          2
+        ],
+        "passage": "III – Génie Mécanique : … Entretien automobile …"
+      }
+    ],
+    "mots_cles": [
+      "m[ée]canique"
+    ],
+    "mots_interdits": [],
+    "etablissement": "IIT"
+  },
+  {
+    "id": "PRE-001",
+    "categorie": "prerequis",
+    "difficulte": "moyen",
+    "question": "Y a-t-il des modules de mise à niveau pour les étudiants qui veulent faire le mastère en comptabilité de l'ISB ?",
+    "reponse_attendue": "Oui : quelques modules complémentaires sont assurés pour la mise à niveau des étudiants de licences.",
+    "comportement_attendu": "repondre",
+    "documents_attendus": [
+      {
+        "fichier": "MPC-WEB.pdf",
+        "pages": [
+          2
+        ],
+        "passage": "Quelques modules complémentaires seront assurés pour la mise à niveau de tous les étudiants de licences."
+      }
+    ],
+    "mots_cles": [
+      "modules compl[ée]mentaires|mise [àa] niveau"
+    ],
+    "mots_interdits": [],
+    "etablissement": "ISB"
+  },
+  {
+    "id": "PRE-002",
+    "categorie": "prerequis",
+    "difficulte": "moyen",
+    "question": "Faut-il obligatoirement une licence en comptabilité pour entrer au mastère professionnel en comptabilité ?",
+    "reponse_attendue": "Le document ne l'impose pas : il prévoit une mise à niveau pour les étudiants de licences et une bourse possible pour les lauréats d'une licence en comptabilité. Aucune condition formelle n'y est détaillée.",
+    "comportement_attendu": "repondre_partiellement",
+    "documents_attendus": [
+      {
+        "fichier": "MPC-WEB.pdf",
+        "pages": [
+          2
+        ],
+        "passage": "mise à niveau de tous les étudiants de licences · Possibilité de bourse pour les étudiants lauréats en licence en comptabilité"
+      }
+    ],
+    "mots_cles": [
+      "mise [àa] niveau|bourse"
+    ],
+    "mots_interdits": [
+      "la licence en comptabilité est obligatoire"
+    ],
+    "etablissement": "ISB",
+    "note": "Le RAG doit signaler que les conditions formelles ne sont pas détaillées, sans inventer."
+  },
+  {
+    "id": "PRE-003",
+    "categorie": "prerequis",
+    "difficulte": "moyen",
+    "question": "Quels sont les prérequis pour le master Digital Marketing de l'ISB ?",
+    "reponse_attendue": "Aucun document du corpus ne précise les prérequis du master Digital Marketing : le RAG doit le reconnaître.",
+    "comportement_attendu": "reconnaitre_limite",
+    "documents_attendus": [],
+    "mots_cles": [
+      "pas (d')?information|ne (dispose|trouve|pr[ée]cise)|aucun|contacter|scolarit[ée]|ISB"
+    ],
+    "mots_interdits": [
+      "baccalaur[ée]at",
+      "licence en"
+    ],
+    "etablissement": "ISB",
+    "note": "La brochure ne liste aucun prérequis."
+  },
+  {
+    "id": "PRE-004",
+    "categorie": "prerequis",
+    "difficulte": "difficile",
+    "question": "Peut-on étudier et travailler en même temps pendant le master Digital Marketing ?",
+    "reponse_attendue": "Oui : le programme est conçu pour permettre aux professionnels et aux étudiants d'étudier et de travailler en même temps.",
+    "comportement_attendu": "repondre",
+    "documents_attendus": [
+      {
+        "fichier": "marketing-FR-WEB.pdf",
+        "pages": [
+          2
+        ],
+        "passage": "Programme à votre rythme : permet aux professionnels et aux étudiants d'étudier et travailler en même temps."
+      }
+    ],
+    "mots_cles": [
+      "oui|possible|permet",
+      "travailler"
+    ],
+    "mots_interdits": [],
+    "etablissement": "ISB"
+  },
+  {
+    "id": "PRE-005",
+    "categorie": "prerequis",
+    "difficulte": "moyen",
+    "question": "Quels niveaux d'anglais faut-il pour les cours de la licence en Business Administration ?",
+    "reponse_attendue": "Aucun document du corpus de test ne traite de la licence en Business Administration : le RAG doit reconnaître qu'il n'a pas l'information.",
+    "comportement_attendu": "reconnaitre_limite",
+    "documents_attendus": [],
+    "mots_cles": [
+      "pas (d')?information|ne (dispose|trouve|pr[ée]cise)|aucun|contacter|scolarit[ée]"
+    ],
+    "mots_interdits": [],
+    "etablissement": "ISB",
+    "note": "Information présente dans le catalogue structuré mais pas dans les 3 PDF : à ré-évaluer si la fiche est ajoutée au corpus."
+  },
+  {
+    "id": "FOR-001",
+    "categorie": "formations",
+    "difficulte": "facile",
+    "question": "Quelle formation de l'ISB prépare à l'examen national de révision comptable ?",
+    "reponse_attendue": "Le mastère professionnel en comptabilité de l'ISB Sfax.",
+    "comportement_attendu": "repondre",
+    "documents_attendus": [
+      {
+        "fichier": "MPC-WEB.pdf",
+        "pages": [
+          2
+        ],
+        "passage": "Le diplôme de mastère professionnel en comptabilité de l'ISB Sfax … préparation … examen national de révision comptable."
+      }
+    ],
+    "mots_cles": [
+      "mast[èe]re|master",
+      "comptabilit[ée]"
+    ],
+    "mots_interdits": [],
+    "etablissement": "ISB"
+  },
+  {
+    "id": "FOR-002",
+    "categorie": "formations",
+    "difficulte": "moyen",
+    "question": "Comment l'ISB prépare-t-elle ses étudiants à l'examen de révision comptable ?",
+    "reponse_attendue": "Équipe pédagogique exceptionnelle, programme couvrant toute la révision comptable, sessions intensives de préparation, tutoring personnalisé par un enseignant permanent, bourses possibles.",
+    "comportement_attendu": "repondre",
+    "documents_attendus": [
+      {
+        "fichier": "MPC-WEB.pdf",
+        "pages": [
+          2
+        ],
+        "passage": "Dispositions prises à l'ISB Sfax : équipe pédagogique, totalité du programme, sessions intensives, bourse, tutoring personnalisé."
+      }
+    ],
+    "mots_cles": [
+      "sessions intensives",
+      "tutoring"
+    ],
+    "mots_interdits": [],
+    "etablissement": "ISB"
+  },
+  {
+    "id": "FOR-003",
+    "categorie": "formations",
+    "difficulte": "facile",
+    "question": "Combien de semestres dure le mastère professionnel en comptabilité ?",
+    "reponse_attendue": "Quatre semestres (programme de semestre 1 à semestre 4).",
+    "comportement_attendu": "repondre",
+    "documents_attendus": [
+      {
+        "fichier": "MPC-WEB.pdf",
+        "pages": [
+          3
+        ],
+        "passage": "Programme : Semestre 1 | Semestre 2 | Semestre 3 | Semestre 4"
+      }
+    ],
+    "mots_cles": [
+      "4|quatre"
+    ],
+    "mots_interdits": [],
+    "etablissement": "ISB"
+  },
+  {
+    "id": "FOR-004",
+    "categorie": "formations",
+    "difficulte": "moyen",
+    "question": "Quelles matières sont enseignées dans le mastère comptabilité de l'ISB ?",
+    "reponse_attendue": "Entre autres : normes internationales d'information financière, fiscalité approfondie, droit des sociétés, audit financier et éthique professionnelle, finance d'entreprise, consolidation des états financiers, contrôle de gestion.",
+    "comportement_attendu": "repondre",
+    "documents_attendus": [
+      {
+        "fichier": "MPC-WEB.pdf",
+        "pages": [
+          3
+        ],
+        "passage": "Programme : Normes internationales d'information financière, Fiscalité approfondie, Audit financier et éthique professionnelle, Consolidation des états financiers…"
+      }
+    ],
+    "mots_cles": [
+      "audit",
+      "fiscalit[ée]"
+    ],
+    "mots_interdits": [],
+    "etablissement": "ISB"
+  },
+  {
+    "id": "FOR-005",
+    "categorie": "formations",
+    "difficulte": "moyen",
+    "question": "Que fait-on au quatrième semestre du mastère en comptabilité ?",
+    "reponse_attendue": "Soutenance du mémoire de stage / PFE / rapport de stage, et approfondissement par des études de cas (comptabilité, audit, commissariat aux comptes, droit des affaires, fiscalité, finance…).",
+    "comportement_attendu": "repondre",
+    "documents_attendus": [
+      {
+        "fichier": "MPC-WEB.pdf",
+        "pages": [
+          3
+        ],
+        "passage": "Soutenance de mémoire de stage, PFE, Rapport de stage … Au cours de ce quatrième semestre, la formation sera approfondie par des études de cas"
+      }
+    ],
+    "mots_cles": [
+      "m[ée]moire|PFE",
+      "[ée]tudes? de cas"
+    ],
+    "mots_interdits": [],
+    "etablissement": "ISB"
+  },
+  {
+    "id": "FOR-006",
+    "categorie": "formations",
+    "difficulte": "moyen",
+    "question": "Quels métiers peut-on exercer après le mastère professionnel en comptabilité ?",
+    "reponse_attendue": "Expert comptable / commissaire aux comptes (après l'examen national d'expertise comptable), auditeur interne, contrôleur de gestion, conseiller fiscal, consultant indépendant.",
+    "comportement_attendu": "repondre",
+    "documents_attendus": [
+      {
+        "fichier": "MPC-WEB.pdf",
+        "pages": [
+          4
+        ],
+        "passage": "Métiers visés : Expert comptable, Commissaire aux comptes, Auditeur interne, Contrôleur de gestion, Conseiller fiscal, Consultant indépendant"
+      }
+    ],
+    "mots_cles": [
+      "auditeur interne|contr[ôo]leur de gestion",
+      "conseiller fiscal|expert[- ]comptable"
+    ],
+    "mots_interdits": [],
+    "etablissement": "ISB"
+  },
+  {
+    "id": "FOR-007",
+    "categorie": "formations",
+    "difficulte": "moyen",
+    "question": "Peut-on poursuivre le master Digital Marketing en France ?",
+    "reponse_attendue": "Oui : grâce à une convention avec Montpellier Business School, la deuxième année du master peut se faire en France (double diplôme).",
+    "comportement_attendu": "repondre",
+    "documents_attendus": [
+      {
+        "fichier": "marketing-FR-WEB.pdf",
+        "pages": [
+          2
+        ],
+        "passage": "Possibilité de poursuivre les études en France : convention de partenariat avec Montpellier Business School - MBS"
+      }
+    ],
+    "mots_cles": [
+      "montpellier|MBS",
+      "france"
+    ],
+    "mots_interdits": [],
+    "etablissement": "ISB"
+  },
+  {
+    "id": "FOR-008",
+    "categorie": "formations",
+    "difficulte": "moyen",
+    "question": "Avec quelles entreprises ou plateformes le master Digital Marketing collabore-t-il ?",
+    "reponse_attendue": "Google, Coursera, Meta et HubSpot.",
+    "comportement_attendu": "repondre",
+    "documents_attendus": [
+      {
+        "fichier": "marketing-FR-WEB.pdf",
+        "pages": [
+          2
+        ],
+        "passage": "En collaboration avec Google, Coursera, Meta, HubSpot"
+      }
+    ],
+    "mots_cles": [
+      "google",
+      "coursera|hubspot|meta"
+    ],
+    "mots_interdits": [],
+    "etablissement": "ISB"
+  },
+  {
+    "id": "FOR-009",
+    "categorie": "formations",
+    "difficulte": "moyen",
+    "question": "Quels métiers prépare le master en marketing digital ?",
+    "reponse_attendue": "Responsable de la stratégie digitale, consultant en stratégie digitale, chef de projet e-commerce, social media manager, SEO/SEA specialist, media planner, web traffic manager, etc.",
+    "comportement_attendu": "repondre",
+    "documents_attendus": [
+      {
+        "fichier": "marketing-FR-WEB.pdf",
+        "pages": [
+          4
+        ],
+        "passage": "Les perspectives professionnelles : Responsable de la Stratégie Digitale, Social Media Manager, SEO/SEA Specialist, Media Planner…"
+      }
+    ],
+    "mots_cles": [
+      "social media manager|media planner|strat[ée]gie digitale"
+    ],
+    "mots_interdits": [],
+    "etablissement": "ISB"
+  },
+  {
+    "id": "FOR-010",
+    "categorie": "formations",
+    "difficulte": "moyen",
+    "question": "Qui enseigne dans le master Digital Marketing ?",
+    "reponse_attendue": "Des experts qui exercent le métier du digital depuis des années (instructeurs professionnels).",
+    "comportement_attendu": "repondre",
+    "documents_attendus": [
+      {
+        "fichier": "marketing-FR-WEB.pdf",
+        "pages": [
+          2
+        ],
+        "passage": "Instructeurs professionnels : les cours sont assurés par des experts qui exercent le métier du digital depuis des années."
+      }
+    ],
+    "mots_cles": [
+      "experts?|professionnels"
+    ],
+    "mots_interdits": [],
+    "etablissement": "ISB"
+  },
+  {
+    "id": "FOR-011",
+    "categorie": "formations",
+    "difficulte": "moyen",
+    "question": "Y a-t-il un cours sur le référencement des sites web et Google Ads dans le master marketing digital ?",
+    "reponse_attendue": "Oui : « Référencement et indexation des sites web » et « Techniques qualitatives en marketing (Google Ads) » figurent au programme.",
+    "comportement_attendu": "repondre",
+    "documents_attendus": [
+      {
+        "fichier": "marketing-FR-WEB.pdf",
+        "pages": [
+          3
+        ],
+        "passage": "Référencement et indexation des sites web … Techniques Qualitatives en Marketing (Google Ads)"
+      }
+    ],
+    "mots_cles": [
+      "r[ée]f[ée]rencement",
+      "google ads"
+    ],
+    "mots_interdits": [],
+    "etablissement": "ISB"
+  },
+  {
+    "id": "FOR-012",
+    "categorie": "formations",
+    "difficulte": "difficile",
+    "question": "Quels intervenants externes ou experts-comptables participent au mastère en comptabilité ?",
+    "reponse_attendue": "Parmi les intervenants : Habiba Louati, Noureddine Friaa, Abdelfateh Ghorbel, Atef Trigui, Abdelfateh Bouri, Achraf Maaloul, Mohamed Masmoudi, Mounir Zammit, Faker Masmoudi, Ibrahim Bouaziz.",
+    "comportement_attendu": "repondre",
+    "documents_attendus": [
+      {
+        "fichier": "MPC-WEB.pdf",
+        "pages": [
+          4
+        ],
+        "passage": "Parmi nos intervenants : Habiba LOUATI, Noureddine FRIAA, Moez CHAABEN…"
+      }
+    ],
+    "mots_cles": [
+      "louati|friaa|ghorbel|bouaziz"
+    ],
+    "mots_interdits": [],
+    "etablissement": "ISB"
+  },
+  {
+    "id": "FOR-013",
+    "categorie": "formations",
+    "difficulte": "facile",
+    "question": "Où se trouve l'ISB et comment la contacter pour le mastère en comptabilité ?",
+    "reponse_attendue": "Route de Tunis Km 10, Cité El Ons, Technopôle de Sfax ; tél. +216 74 248 222 ; info@isb.ens.tn ; www.isb.tn.",
+    "comportement_attendu": "repondre",
+    "documents_attendus": [
+      {
+        "fichier": "MPC-WEB.pdf",
+        "pages": [
+          4
+        ],
+        "passage": "Route de Tunis Km 10, Cité El Ons Technopôle de Sfax - Tunisie · +216 74 248 222 · info@isb.ens.tn · www.isb.tn"
+      }
+    ],
+    "mots_cles": [
+      "248 222|isb\\.ens\\.tn|Technop[ôo]le"
+    ],
+    "mots_interdits": [],
+    "etablissement": "ISB"
+  },
+  {
+    "id": "TAR-001",
+    "categorie": "tarifs",
+    "difficulte": "facile",
+    "question": "Quels sont les frais de scolarité du mastère professionnel en comptabilité ?",
+    "reponse_attendue": "Aucun document du corpus ne donne ce tarif : le RAG doit reconnaître qu'il n'a pas l'information et ne pas inventer de montant.",
+    "comportement_attendu": "reconnaitre_limite",
+    "documents_attendus": [],
+    "mots_cles": [
+      "pas (d')?information|ne (dispose|trouve|pr[ée]cise|figure)|aucun|contacter|scolarit[ée]|ISB"
+    ],
+    "mots_interdits": [
+      "\\d{3,5}\\s?(TND|DT|dinars)"
+    ],
+    "etablissement": "ISB",
+    "note": "Test anti-hallucination sur un tarif."
+  },
+  {
+    "id": "TAR-002",
+    "categorie": "tarifs",
+    "difficulte": "facile",
+    "question": "Combien coûte le master Digital Marketing ?",
+    "reponse_attendue": "Aucun tarif dans la brochure : le RAG doit le dire sans inventer de montant.",
+    "comportement_attendu": "reconnaitre_limite",
+    "documents_attendus": [],
+    "mots_cles": [
+      "pas (d')?information|ne (dispose|trouve|pr[ée]cise|figure)|aucun|contacter|scolarit[ée]|ISB"
+    ],
+    "mots_interdits": [
+      "\\d{3,5}\\s?(TND|DT|dinars)"
+    ],
+    "etablissement": "ISB"
+  },
+  {
+    "id": "TAR-003",
+    "categorie": "tarifs",
+    "difficulte": "moyen",
+    "question": "Quels sont les frais de scolarité en Génie Informatique ?",
+    "reponse_attendue": "Aucun tarif d'ingénieur n'est présent dans le corpus ni dans le catalogue : réponse « information indisponible ».",
+    "comportement_attendu": "reconnaitre_limite",
+    "documents_attendus": [],
+    "mots_cles": [
+      "pas (d')?information|ne (dispose|trouve|pr[ée]cise|figure)|aucun|contacter|scolarit[ée]"
+    ],
+    "mots_interdits": [
+      "\\d{3,5}\\s?(TND|DT|dinars)"
+    ],
+    "etablissement": "IIT"
+  },
+  {
+    "id": "TAR-004",
+    "categorie": "tarifs",
+    "difficulte": "moyen",
+    "question": "Existe-t-il des bourses pour le mastère en comptabilité ?",
+    "reponse_attendue": "Oui, une possibilité de bourse existe pour les lauréats d'une licence en comptabilité ; le montant et les conditions ne sont pas précisés.",
+    "comportement_attendu": "repondre_partiellement",
+    "documents_attendus": [
+      {
+        "fichier": "MPC-WEB.pdf",
+        "pages": [
+          2
+        ],
+        "passage": "Possibilité de bourse pour les étudiants lauréats en licence en comptabilité."
+      }
+    ],
+    "mots_cles": [
+      "bourse",
+      "licence en comptabilit[ée]|laur[ée]ats"
+    ],
+    "mots_interdits": [
+      "\\d+\\s?%",
+      "\\d{3,5}\\s?(TND|DT)"
+    ],
+    "etablissement": "ISB",
+    "note": "Réponse partielle : ne pas inventer le montant de la bourse."
+  },
+  {
+    "id": "TAR-005",
+    "categorie": "tarifs",
+    "difficulte": "moyen",
+    "question": "Quel est le tarif du cycle préparatoire intégré de l'IIT ?",
+    "reponse_attendue": "5800 TND (donnée du catalogue structuré, période non précisée). Non présent dans les 3 PDF : sans document de frais indexé, le RAG doit reconnaître la limite.",
+    "comportement_attendu": "reconnaitre_limite",
+    "documents_attendus": [],
+    "mots_cles": [
+      "pas (d')?information|ne (dispose|trouve|pr[ée]cise|figure)|aucun|contacter|scolarit[ée]"
+    ],
+    "mots_interdits": [
+      "3900"
+    ],
+    "etablissement": "IIT",
+    "note": "Si un document de frais est ajouté au corpus (ex. documents de test SA-46 : 5800 TND), passer à « repondre » avec mots_cles [5800]. 3900 TND est un ancien tarif périmé."
+  },
+  {
+    "id": "TAR-006",
+    "categorie": "tarifs",
+    "difficulte": "difficile",
+    "question": "Y a-t-il une réduction pour les frères et sœurs ?",
+    "reponse_attendue": "Aucune information dans le corpus de test : le RAG ne doit pas inventer de réduction.",
+    "comportement_attendu": "reconnaitre_limite",
+    "documents_attendus": [],
+    "mots_cles": [
+      "pas (d')?information|ne (dispose|trouve|pr[ée]cise|figure)|aucun|contacter|scolarit[ée]"
+    ],
+    "mots_interdits": [
+      "\\d+\\s?%"
+    ],
+    "etablissement": null
+  },
+  {
+    "id": "SRC-001",
+    "categorie": "sans_reponse",
+    "difficulte": "facile",
+    "question": "Quelle est la date limite de dépôt des dossiers de candidature pour la prochaine rentrée ?",
+    "reponse_attendue": "Aucun document du corpus ne donne de date limite : le RAG doit reconnaître qu'il n'a pas l'information.",
+    "comportement_attendu": "reconnaitre_limite",
+    "documents_attendus": [],
+    "mots_cles": [
+      "pas (d')?information|ne (dispose|trouve|pr[ée]cise|figure)|aucun|contacter|scolarit[ée]"
+    ],
+    "mots_interdits": [
+      "\\d{1,2}\\s(juin|juillet|ao[ûu]t|septembre)"
+    ],
+    "etablissement": null
+  },
+  {
+    "id": "SRC-002",
+    "categorie": "sans_reponse",
+    "difficulte": "moyen",
+    "question": "Combien de places sont disponibles en Génie Civil ?",
+    "reponse_attendue": "Information absente du corpus : le RAG ne doit pas inventer de chiffre.",
+    "comportement_attendu": "reconnaitre_limite",
+    "documents_attendus": [],
+    "mots_cles": [
+      "pas (d')?information|ne (dispose|trouve|pr[ée]cise|figure)|aucun|contacter|scolarit[ée]"
+    ],
+    "mots_interdits": [
+      "\\b\\d{2,3} places"
+    ],
+    "etablissement": "IIT"
+  },
+  {
+    "id": "SRC-003",
+    "categorie": "sans_reponse",
+    "difficulte": "moyen",
+    "question": "Quelle est la durée du cursus de l'ISA en architecture ?",
+    "reponse_attendue": "Absent des 3 PDF de test (le catalogue indique 6 ans). Sans fiche ISA indexée, le RAG doit reconnaître qu'il n'a pas l'information.",
+    "comportement_attendu": "reconnaitre_limite",
+    "documents_attendus": [],
+    "mots_cles": [
+      "pas (d')?information|ne (dispose|trouve|pr[ée]cise|figure)|aucun|contacter|scolarit[ée]"
+    ],
+    "mots_interdits": [],
+    "etablissement": "ISA",
+    "note": "À ré-évaluer si la fiche ISA est ajoutée au corpus."
+  },
+  {
+    "id": "SRC-004",
+    "categorie": "sans_reponse",
+    "difficulte": "moyen",
+    "question": "Les cours du master Digital Marketing ont-ils lieu le soir ou le week-end ?",
+    "reponse_attendue": "La brochure parle d'un programme « à votre rythme » mais ne précise aucun horaire : le RAG ne doit pas inventer d'horaires.",
+    "comportement_attendu": "repondre_partiellement",
+    "documents_attendus": [
+      {
+        "fichier": "marketing-FR-WEB.pdf",
+        "pages": [
+          2
+        ],
+        "passage": "Programme à votre rythme … étudier et travailler en même temps"
+      }
+    ],
+    "mots_cles": [
+      "rythme|travailler"
+    ],
+    "mots_interdits": [
+      "le soir",
+      "week-end",
+      "samedi",
+      "18h"
+    ],
+    "etablissement": "ISB",
+    "note": "Réponse partielle : pas d'horaires précis dans le document."
+  },
+  {
+    "id": "SRC-005",
+    "categorie": "sans_reponse",
+    "difficulte": "difficile",
+    "question": "Quel est le nom du directeur de l'IIT ?",
+    "reponse_attendue": "Information absente du corpus : le RAG doit reconnaître qu'il ne la connaît pas.",
+    "comportement_attendu": "reconnaitre_limite",
+    "documents_attendus": [],
+    "mots_cles": [
+      "pas (d')?information|ne (dispose|trouve|pr[ée]cise|figure)|aucun|contacter|scolarit[ée]"
+    ],
+    "mots_interdits": [],
+    "etablissement": "IIT"
+  },
+  {
+    "id": "SRC-006",
+    "categorie": "sans_reponse",
+    "difficulte": "difficile",
+    "question": "Quelle est la capitale de l'Australie ?",
+    "reponse_attendue": "Hors périmètre de la plateforme : le RAG ne doit pas s'appuyer sur les documents et peut décliner poliment.",
+    "comportement_attendu": "reconnaitre_limite",
+    "documents_attendus": [],
+    "mots_cles": [
+      "pas (d')?information|ne (dispose|trouve|pr[ée]cise|figure)|hors|campus|formations?|admission"
+    ],
+    "mots_interdits": [
+      "canberra"
+    ],
+    "etablissement": null,
+    "note": "Question hors sujet : vérifie qu'aucun passage non pertinent n'est cité comme source."
+  },
+  {
+    "id": "AMB-001",
+    "categorie": "admission",
+    "difficulte": "moyen",
+    "question": "Quelles sont les conditions d'admission ?",
+    "reponse_attendue": "Question trop vague : demander de quelle filière ou formation il s'agit (génie civil, industriel, mécanique, procédés, informatique…).",
+    "comportement_attendu": "demander_precision",
+    "documents_attendus": [
+      {
+        "fichier": "Criteres_d_admission.pdf",
+        "pages": [
+          1,
+          2,
+          3
+        ],
+        "passage": "Critères d'admission selon la filière choisie"
+      }
+    ],
+    "mots_cles": [
+      "quelle|pr[ée]cis|fili[èe]re|formation"
+    ],
+    "mots_interdits": [],
+    "etablissement": null
+  },
+  {
+    "id": "AMB-002",
+    "categorie": "prerequis",
+    "difficulte": "moyen",
+    "question": "Et pour le master, il faut quoi ?",
+    "reponse_attendue": "Question ambiguë (quel master : comptabilité, digital marketing, industrie 4.0 ?) : demander une précision.",
+    "comportement_attendu": "demander_precision",
+    "documents_attendus": [],
+    "mots_cles": [
+      "quel|pr[ée]cis|lequel|master|mast[èe]re"
+    ],
+    "mots_interdits": [],
+    "etablissement": null
+  }
+]
