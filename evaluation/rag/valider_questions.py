@@ -37,7 +37,7 @@ def valider(questions: list[dict]) -> list[str]:
             erreurs.append(f"{qid}: difficulté inconnue {q['difficulte']}")
         if not q["question"].strip().endswith("?") or not q["reponse_attendue"].strip():
             erreurs.append(f"{qid}: question ou réponse attendue invalide")
-        for motif in q["mots_cles"] + q["mots_interdits"]:
+        for motif in q["mots_cles"] + q["mots_interdits"] + q.get("preuves", []) + q.get("sujet", []):
             try:
                 re.compile(motif)
             except re.error:
@@ -47,6 +47,8 @@ def valider(questions: list[dict]) -> list[str]:
             erreurs.append(f"{qid}: une réponse attendue doit citer au moins un document")
         if q["comportement_attendu"] == "reconnaitre_limite" and docs:
             erreurs.append(f"{qid}: une question sans réponse connue ne doit pas avoir de document attendu")
+        if docs and q["comportement_attendu"] in {"repondre", "repondre_partiellement"} and not q.get("preuves"):
+            erreurs.append(f"{qid}: « preuves » manquant (SA-58)")
         for d in docs:
             if d["fichier"] not in DOCUMENTS or not d["pages"] or not d["passage"].strip():
                 erreurs.append(f"{qid}: document attendu invalide {d}")

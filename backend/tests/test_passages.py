@@ -264,3 +264,15 @@ def test_derniere_petite_section_collee_a_la_precedente():
     assert len(passages) == 1
     assert passages[0].texte.endswith("Bon travail\nBon travail à tous")
     assert (passages[0].page_debut, passages[0].page_fin) == (3, 4)
+
+def test_fragments_minuscules_ecartes_sauf_chiffres_ou_seuls():
+    """SA-58 : « Master » (page de garde) est du bruit ; « Frais : 5800 » est un fait."""
+    passages = decouper_document(_doc(
+        _section(["Garde"], "Master", 1),
+        _section(["Frais"], "Frais : 5800", 2),
+        _section(["Admission"], PHRASE * 5, 3),
+    ))
+    textes = [p.texte for p in passages]
+    assert "Master" not in textes and "Frais : 5800" in textes
+    seul = decouper_document(_doc(_section(["Garde"], "Master", 1)))
+    assert [p.texte for p in seul] == ["Master"]
