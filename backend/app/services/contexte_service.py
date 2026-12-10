@@ -17,6 +17,7 @@ from datetime import date
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.models.catalogue import (
     ConditionAdmission,
     Etablissement,
@@ -241,14 +242,15 @@ def construire_contexte_officiel(
     return "\n".join(parties)
 
 
-MAX_CARACTERES_RAG = 2200
+MAX_CARACTERES_RAG = 2200   # valeur par défaut ; réglable avec RAG_MAX_CARACTERES (SA-58)
 
 def formater_passages_officiels(
-    passages: list[PassageTrouve], max_chars: int = MAX_CARACTERES_RAG
+    passages: list[PassageTrouve], max_chars: int | None = None
 ) -> str:
     """Formate les passages retrouvés par la recherche vectorielle pour le prompt système."""
     if not passages:
         return ""
+    max_chars = max_chars or settings.rag_max_caracteres
 
     lignes = [
         "## Extraits des documents officiels publiés (sources vérifiées)",

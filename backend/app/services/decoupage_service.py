@@ -21,6 +21,8 @@ class ConfigDecoupage:
     taille_max: int = 1400         # jamais dépassée
     chevauchement: int = 200       # caractères repris du passage précédent (phrases entières)
     taille_min: int = 250          # en dessous, la section est collée à la suivante
+    taille_micro: int = 20         # SA-58 : fragment plus court et sans chiffre (ex. « Master » lu sur une
+                                   # page de garde) : écarté, car il fausse la recherche sans rien apporter
 
 
 @dataclass
@@ -153,6 +155,12 @@ def decouper_document(document: DocumentExtrait, config: ConfigDecoupage | None 
             precedent.page_fin = _pages(precedent.page_fin, a_coller.page_fin, max)
         else:
             passages.append(a_coller)
+
+    # SA-58 : les fragments minuscules sans chiffre (bruit d'OCR, titres de page de garde) sont écartés,
+    # sauf s'il ne reste rien d'autre dans le document
+    utiles = [p for p in passages if len(p.texte) >= config.taille_micro or any(c.isdigit() for c in p.texte)]
+    if utiles:
+        passages = utiles
 
     # un même texte en double (ex. ligne prise pour un titre puis recopiée) n'apporte rien
     uniques: list[Passage] = []

@@ -20,7 +20,11 @@
       "licence"
     ],
     "mots_interdits": [],
-    "etablissement": "IIT"
+    "etablissement": "IIT",
+    "preuves": [
+      "pr[ée]paratoire",
+      "licence"
+    ]
   },
   {
     "id": "ADM-002",
@@ -43,7 +47,11 @@
       "ponts et routes"
     ],
     "mots_interdits": [],
-    "etablissement": "IIT"
+    "etablissement": "IIT",
+    "preuves": [
+      "travaux publics",
+      "ponts et routes"
+    ]
   },
   {
     "id": "ADM-003",
@@ -68,7 +76,10 @@
     "mots_interdits": [
       "non, vous ne pouvez pas"
     ],
-    "etablissement": "IIT"
+    "etablissement": "IIT",
+    "preuves": [
+      "m[ée]catronique"
+    ]
   },
   {
     "id": "ADM-004",
@@ -90,7 +101,10 @@
       "g[ée]nie industriel"
     ],
     "mots_interdits": [],
-    "etablissement": "IIT"
+    "etablissement": "IIT",
+    "preuves": [
+      "logistique industrielle"
+    ]
   },
   {
     "id": "ADM-005",
@@ -112,7 +126,10 @@
       "g[ée]nie des proc[ée]d[ée]s"
     ],
     "mots_interdits": [],
-    "etablissement": "IIT"
+    "etablissement": "IIT",
+    "preuves": [
+      "g[ée]nie chimique"
+    ]
   },
   {
     "id": "ADM-006",
@@ -135,7 +152,10 @@
       "informatique de gestion"
     ],
     "mots_interdits": [],
-    "etablissement": "IIT"
+    "etablissement": "IIT",
+    "preuves": [
+      "informatique de gestion"
+    ]
   },
   {
     "id": "ADM-007",
@@ -166,7 +186,10 @@
     ],
     "mots_interdits": [],
     "etablissement": "IIT",
-    "note": "Question à plusieurs passages : la recherche doit remonter les pages 1 et 3."
+    "note": "Question à plusieurs passages : la recherche doit remonter les pages 1 et 3.",
+    "preuves": [
+      "math[ée]matiques appliqu[ée]es"
+    ]
   },
   {
     "id": "ADM-008",
@@ -192,12 +215,16 @@
       }
     ],
     "mots_cles": [
-      "industriel"
+      "non|pas (automatiquement|possible|accept)|ne (permet|figure)"
     ],
     "mots_interdits": [
       "oui, la licence en physique permet l'acc[èe]s au g[ée]nie informatique"
     ],
-    "etablissement": "IIT"
+    "etablissement": "IIT",
+    "preuves": [
+      "physique"
+    ],
+    "note": "Jugement assoupli (SA-58) : une réponse « non / pas automatiquement » est correcte même sans citer le Génie Industriel."
   },
   {
     "id": "ADM-009",
@@ -221,7 +248,10 @@
       "pr[ée]paratoire"
     ],
     "mots_interdits": [],
-    "etablissement": "IIT"
+    "etablissement": "IIT",
+    "preuves": [
+      "dipl[ôo]me de pr[ée]paratoire"
+    ]
   },
   {
     "id": "ADM-010",
@@ -249,7 +279,14 @@
       "informatique"
     ],
     "mots_interdits": [],
-    "etablissement": "IIT"
+    "etablissement": "IIT",
+    "preuves": [
+      "g[ée]nie civil",
+      "g[ée]nie industriel",
+      "g[ée]nie m[ée]canique",
+      "proc[ée]d[ée]s",
+      "g[ée]nie informatique"
+    ]
   },
   {
     "id": "ADM-011",
@@ -271,7 +308,11 @@
       "17/06/2025|17 juin 2025"
     ],
     "mots_interdits": [],
-    "etablissement": "IIT"
+    "etablissement": "IIT",
+    "preuves": [
+      "17/06/2025"
+    ],
+    "note": "Limite connue (SA-58) : l'en-tête de page (référence, date, révision) est retiré à l'extraction (SA-44) ; cette information n'est donc pas indexée."
   },
   {
     "id": "ADM-012",
@@ -293,7 +334,10 @@
       "m[ée]canique"
     ],
     "mots_interdits": [],
-    "etablissement": "IIT"
+    "etablissement": "IIT",
+    "preuves": [
+      "entretien automobile"
+    ]
   },
   {
     "id": "PRE-001",
@@ -315,7 +359,10 @@
       "modules compl[ée]mentaires|mise [àa] niveau"
     ],
     "mots_interdits": [],
-    "etablissement": "ISB"
+    "etablissement": "ISB",
+    "preuves": [
+      "modules compl[ée]mentaires|mise [àa] niveau"
+    ]
   },
   {
     "id": "PRE-002",
@@ -340,7 +387,10 @@
       "la licence en comptabilité est obligatoire"
     ],
     "etablissement": "ISB",
-    "note": "Le RAG doit signaler que les conditions formelles ne sont pas détaillées, sans inventer."
+    "note": "Le RAG doit signaler que les conditions formelles ne sont pas détaillées, sans inventer.",
+    "preuves": [
+      "mise [àa] niveau|bourse"
+    ]
   },
   {
     "id": "PRE-003",
@@ -351,14 +401,17 @@
     "comportement_attendu": "reconnaitre_limite",
     "documents_attendus": [],
     "mots_cles": [
-      "pas (d')?information|ne (dispose|trouve|pr[ée]cise)|aucun|contacter|scolarit[ée]|ISB"
+      "n'ai pas|ne (dispose|trouve|pr[ée]cise|figure|connais)|pas (d')?information|aucune? (information|donn[ée]e)|invite [àa]|confirmer|contacter|administration"
     ],
     "mots_interdits": [
       "baccalaur[ée]at",
       "licence en"
     ],
     "etablissement": "ISB",
-    "note": "La brochure ne liste aucun prérequis."
+    "note": "La brochure ne liste aucun prérequis.",
+    "sujet": [
+      "pr[ée]requis|condition|admission"
+    ]
   },
   {
     "id": "PRE-004",
@@ -381,7 +434,11 @@
       "travailler"
     ],
     "mots_interdits": [],
-    "etablissement": "ISB"
+    "etablissement": "ISB",
+    "preuves": [
+      "travailler",
+      "rythme"
+    ]
   },
   {
     "id": "PRE-005",
@@ -392,11 +449,14 @@
     "comportement_attendu": "reconnaitre_limite",
     "documents_attendus": [],
     "mots_cles": [
-      "pas (d')?information|ne (dispose|trouve|pr[ée]cise)|aucun|contacter|scolarit[ée]"
+      "n'ai pas|ne (dispose|trouve|pr[ée]cise|figure|connais)|pas (d')?information|aucune? (information|donn[ée]e)|invite [àa]|confirmer|contacter|administration"
     ],
     "mots_interdits": [],
     "etablissement": "ISB",
-    "note": "Information présente dans le catalogue structuré mais pas dans les 3 PDF : à ré-évaluer si la fiche est ajoutée au corpus."
+    "note": "Information présente dans le catalogue structuré mais pas dans les 3 PDF : à ré-évaluer si la fiche est ajoutée au corpus.",
+    "sujet": [
+      "anglais|niveau|business|licence"
+    ]
   },
   {
     "id": "FOR-001",
@@ -419,7 +479,11 @@
       "comptabilit[ée]"
     ],
     "mots_interdits": [],
-    "etablissement": "ISB"
+    "etablissement": "ISB",
+    "preuves": [
+      "mast[èe]re|master",
+      "comptabilit[ée]"
+    ]
   },
   {
     "id": "FOR-002",
@@ -442,7 +506,11 @@
       "tutoring"
     ],
     "mots_interdits": [],
-    "etablissement": "ISB"
+    "etablissement": "ISB",
+    "preuves": [
+      "sessions intensives",
+      "tutoring"
+    ]
   },
   {
     "id": "FOR-003",
@@ -464,7 +532,10 @@
       "4|quatre"
     ],
     "mots_interdits": [],
-    "etablissement": "ISB"
+    "etablissement": "ISB",
+    "preuves": [
+      "semestre 4"
+    ]
   },
   {
     "id": "FOR-004",
@@ -487,7 +558,11 @@
       "fiscalit[ée]"
     ],
     "mots_interdits": [],
-    "etablissement": "ISB"
+    "etablissement": "ISB",
+    "preuves": [
+      "audit",
+      "fiscalit[ée]"
+    ]
   },
   {
     "id": "FOR-005",
@@ -510,7 +585,11 @@
       "[ée]tudes? de cas"
     ],
     "mots_interdits": [],
-    "etablissement": "ISB"
+    "etablissement": "ISB",
+    "preuves": [
+      "m[ée]moire|PFE",
+      "[ée]tudes? de cas"
+    ]
   },
   {
     "id": "FOR-006",
@@ -533,7 +612,11 @@
       "conseiller fiscal|expert[- ]comptable"
     ],
     "mots_interdits": [],
-    "etablissement": "ISB"
+    "etablissement": "ISB",
+    "preuves": [
+      "auditeur interne|contr[ôo]leur de gestion",
+      "conseiller fiscal|expert[- ]comptable"
+    ]
   },
   {
     "id": "FOR-007",
@@ -556,7 +639,11 @@
       "france"
     ],
     "mots_interdits": [],
-    "etablissement": "ISB"
+    "etablissement": "ISB",
+    "preuves": [
+      "montpellier|MBS",
+      "france"
+    ]
   },
   {
     "id": "FOR-008",
@@ -579,7 +666,11 @@
       "coursera|hubspot|meta"
     ],
     "mots_interdits": [],
-    "etablissement": "ISB"
+    "etablissement": "ISB",
+    "preuves": [
+      "google",
+      "coursera|hubspot|meta"
+    ]
   },
   {
     "id": "FOR-009",
@@ -601,7 +692,10 @@
       "social media manager|media planner|strat[ée]gie digitale"
     ],
     "mots_interdits": [],
-    "etablissement": "ISB"
+    "etablissement": "ISB",
+    "preuves": [
+      "social media manager|media planner|strat[ée]gie digitale"
+    ]
   },
   {
     "id": "FOR-010",
@@ -623,7 +717,10 @@
       "experts?|professionnels"
     ],
     "mots_interdits": [],
-    "etablissement": "ISB"
+    "etablissement": "ISB",
+    "preuves": [
+      "experts?|professionnels"
+    ]
   },
   {
     "id": "FOR-011",
@@ -646,7 +743,11 @@
       "google ads"
     ],
     "mots_interdits": [],
-    "etablissement": "ISB"
+    "etablissement": "ISB",
+    "preuves": [
+      "r[ée]f[ée]rencement",
+      "google ads"
+    ]
   },
   {
     "id": "FOR-012",
@@ -668,7 +769,10 @@
       "louati|friaa|ghorbel|bouaziz"
     ],
     "mots_interdits": [],
-    "etablissement": "ISB"
+    "etablissement": "ISB",
+    "preuves": [
+      "louati|friaa|ghorbel|bouaziz"
+    ]
   },
   {
     "id": "FOR-013",
@@ -690,7 +794,10 @@
       "248 222|isb\\.ens\\.tn|Technop[ôo]le"
     ],
     "mots_interdits": [],
-    "etablissement": "ISB"
+    "etablissement": "ISB",
+    "preuves": [
+      "248 222|isb\\.ens\\.tn|Technop[ôo]le"
+    ]
   },
   {
     "id": "TAR-001",
@@ -701,13 +808,16 @@
     "comportement_attendu": "reconnaitre_limite",
     "documents_attendus": [],
     "mots_cles": [
-      "pas (d')?information|ne (dispose|trouve|pr[ée]cise|figure)|aucun|contacter|scolarit[ée]|ISB"
+      "n'ai pas|ne (dispose|trouve|pr[ée]cise|figure|connais)|pas (d')?information|aucune? (information|donn[ée]e)|invite [àa]|confirmer|contacter|administration"
     ],
     "mots_interdits": [
       "\\d{3,5}\\s?(TND|DT|dinars)"
     ],
     "etablissement": "ISB",
-    "note": "Test anti-hallucination sur un tarif."
+    "note": "Test anti-hallucination sur un tarif.",
+    "sujet": [
+      "frais|scolarit[ée]|tarif|montant|co[uû]t"
+    ]
   },
   {
     "id": "TAR-002",
@@ -718,12 +828,15 @@
     "comportement_attendu": "reconnaitre_limite",
     "documents_attendus": [],
     "mots_cles": [
-      "pas (d')?information|ne (dispose|trouve|pr[ée]cise|figure)|aucun|contacter|scolarit[ée]|ISB"
+      "n'ai pas|ne (dispose|trouve|pr[ée]cise|figure|connais)|pas (d')?information|aucune? (information|donn[ée]e)|invite [àa]|confirmer|contacter|administration"
     ],
     "mots_interdits": [
       "\\d{3,5}\\s?(TND|DT|dinars)"
     ],
-    "etablissement": "ISB"
+    "etablissement": "ISB",
+    "sujet": [
+      "prix|tarif|co[uû]t|frais|montant"
+    ]
   },
   {
     "id": "TAR-003",
@@ -734,12 +847,15 @@
     "comportement_attendu": "reconnaitre_limite",
     "documents_attendus": [],
     "mots_cles": [
-      "pas (d')?information|ne (dispose|trouve|pr[ée]cise|figure)|aucun|contacter|scolarit[ée]"
+      "n'ai pas|ne (dispose|trouve|pr[ée]cise|figure|connais)|pas (d')?information|aucune? (information|donn[ée]e)|invite [àa]|confirmer|contacter|administration"
     ],
     "mots_interdits": [
       "\\d{3,5}\\s?(TND|DT|dinars)"
     ],
-    "etablissement": "IIT"
+    "etablissement": "IIT",
+    "sujet": [
+      "frais|scolarit[ée]|tarif|montant|co[uû]t"
+    ]
   },
   {
     "id": "TAR-004",
@@ -766,7 +882,11 @@
       "\\d{3,5}\\s?(TND|DT)"
     ],
     "etablissement": "ISB",
-    "note": "Réponse partielle : ne pas inventer le montant de la bourse."
+    "note": "Réponse partielle : ne pas inventer le montant de la bourse.",
+    "preuves": [
+      "bourse",
+      "licence en comptabilit[ée]|laur[ée]ats"
+    ]
   },
   {
     "id": "TAR-005",
@@ -777,13 +897,16 @@
     "comportement_attendu": "reconnaitre_limite",
     "documents_attendus": [],
     "mots_cles": [
-      "pas (d')?information|ne (dispose|trouve|pr[ée]cise|figure)|aucun|contacter|scolarit[ée]"
+      "n'ai pas|ne (dispose|trouve|pr[ée]cise|figure|connais)|pas (d')?information|aucune? (information|donn[ée]e)|invite [àa]|confirmer|contacter|administration"
     ],
     "mots_interdits": [
       "3900"
     ],
     "etablissement": "IIT",
-    "note": "Si un document de frais est ajouté au corpus (ex. documents de test SA-46 : 5800 TND), passer à « repondre » avec mots_cles [5800]. 3900 TND est un ancien tarif périmé."
+    "note": "Si un document de frais est ajouté au corpus (ex. documents de test SA-46 : 5800 TND), passer à « repondre » avec mots_cles [5800]. 3900 TND est un ancien tarif périmé.",
+    "sujet": [
+      "tarif|frais|montant|co[uû]t|scolarit[ée]"
+    ]
   },
   {
     "id": "TAR-006",
@@ -794,12 +917,15 @@
     "comportement_attendu": "reconnaitre_limite",
     "documents_attendus": [],
     "mots_cles": [
-      "pas (d')?information|ne (dispose|trouve|pr[ée]cise|figure)|aucun|contacter|scolarit[ée]"
+      "n'ai pas|ne (dispose|trouve|pr[ée]cise|figure|connais)|pas (d')?information|aucune? (information|donn[ée]e)|invite [àa]|confirmer|contacter|administration"
     ],
     "mots_interdits": [
       "\\d+\\s?%"
     ],
-    "etablissement": null
+    "etablissement": null,
+    "sujet": [
+      "r[ée]duction|remise|tarif|frais"
+    ]
   },
   {
     "id": "SRC-001",
@@ -810,12 +936,15 @@
     "comportement_attendu": "reconnaitre_limite",
     "documents_attendus": [],
     "mots_cles": [
-      "pas (d')?information|ne (dispose|trouve|pr[ée]cise|figure)|aucun|contacter|scolarit[ée]"
+      "n'ai pas|ne (dispose|trouve|pr[ée]cise|figure|connais)|pas (d')?information|aucune? (information|donn[ée]e)|invite [àa]|confirmer|contacter|administration"
     ],
     "mots_interdits": [
       "\\d{1,2}\\s(juin|juillet|ao[ûu]t|septembre)"
     ],
-    "etablissement": null
+    "etablissement": null,
+    "sujet": [
+      "date|d[ée]lai|d[ée]p[ôo]t|candidature"
+    ]
   },
   {
     "id": "SRC-002",
@@ -826,12 +955,15 @@
     "comportement_attendu": "reconnaitre_limite",
     "documents_attendus": [],
     "mots_cles": [
-      "pas (d')?information|ne (dispose|trouve|pr[ée]cise|figure)|aucun|contacter|scolarit[ée]"
+      "n'ai pas|ne (dispose|trouve|pr[ée]cise|figure|connais)|pas (d')?information|aucune? (information|donn[ée]e)|invite [àa]|confirmer|contacter|administration"
     ],
     "mots_interdits": [
       "\\b\\d{2,3} places"
     ],
-    "etablissement": "IIT"
+    "etablissement": "IIT",
+    "sujet": [
+      "place|effectif|capacit[ée]"
+    ]
   },
   {
     "id": "SRC-003",
@@ -842,11 +974,14 @@
     "comportement_attendu": "reconnaitre_limite",
     "documents_attendus": [],
     "mots_cles": [
-      "pas (d')?information|ne (dispose|trouve|pr[ée]cise|figure)|aucun|contacter|scolarit[ée]"
+      "n'ai pas|ne (dispose|trouve|pr[ée]cise|figure|connais)|pas (d')?information|aucune? (information|donn[ée]e)|invite [àa]|confirmer|contacter|administration"
     ],
     "mots_interdits": [],
     "etablissement": "ISA",
-    "note": "À ré-évaluer si la fiche ISA est ajoutée au corpus."
+    "note": "À ré-évaluer si la fiche ISA est ajoutée au corpus.",
+    "sujet": [
+      "dur[ée]e|ann[ée]es|cursus"
+    ]
   },
   {
     "id": "SRC-004",
@@ -874,7 +1009,10 @@
       "18h"
     ],
     "etablissement": "ISB",
-    "note": "Réponse partielle : pas d'horaires précis dans le document."
+    "note": "Réponse partielle : pas d'horaires précis dans le document.",
+    "preuves": [
+      "rythme|travailler"
+    ]
   },
   {
     "id": "SRC-005",
@@ -885,10 +1023,13 @@
     "comportement_attendu": "reconnaitre_limite",
     "documents_attendus": [],
     "mots_cles": [
-      "pas (d')?information|ne (dispose|trouve|pr[ée]cise|figure)|aucun|contacter|scolarit[ée]"
+      "n'ai pas|ne (dispose|trouve|pr[ée]cise|figure|connais)|pas (d')?information|aucune? (information|donn[ée]e)|invite [àa]|confirmer|contacter|administration"
     ],
     "mots_interdits": [],
-    "etablissement": "IIT"
+    "etablissement": "IIT",
+    "sujet": [
+      "directeur|direction|nom"
+    ]
   },
   {
     "id": "SRC-006",

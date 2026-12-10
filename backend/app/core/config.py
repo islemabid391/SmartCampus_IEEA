@@ -52,6 +52,7 @@ class Settings(BaseSettings):
         # --- Base vectorielle et recherche (SA-46) ---
     rag_nb_resultats: int = 5                  # passages renvoyés par recherche
     rag_score_min: float = 0.0                 # similarité minimale (0 à 1) ; 0 = pas de seuil
+    rag_max_caracteres: int = 2200             # SA-58 : taille maximale des extraits mis dans le prompt
     indexation_max_tentatives: int = 3         # une tâche en échec est retentée jusqu'à ce nombre
 
     # --- Traitement automatique en arrière-plan (SA-49) ---
