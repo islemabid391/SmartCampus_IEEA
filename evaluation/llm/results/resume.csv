@@ -1,3 +1,2 @@
 ﻿modele_id;nom;nb_req;taux_erreurs;reprises;lat_med_ms;lat_p95_ms;cout_1000_usd;ratio_cles_pct;echecs_eval_pct;fausses_infos;coherence_ref_pct;note_humaine_2;score_global
-qwen2.5-7b;Qwen 2.5 7B (Ollama Local);30;0.0;0;9975.1;14398.2;0.0;90.0;10.0;0;100.0;;91.3
-qwen3-8b;Qwen 3 8B no-think (Ollama Local);30;0.0;0;45362.4;68052.9;0.0;96.7;3.3;0;100.0;;81.7
+qwen2.5-3b;Qwen 2.5 3B GPU (Ollama Local);34;0.0;0;1427.5;3888.7;0.0;86.8;14.7;0;100.0;1.9;80.8

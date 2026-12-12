@@ -31,15 +31,34 @@ class MemoireResponse(BaseModel):
     informations: dict
     infos_manquantes: list[str]
 
+
 class ChatRequest(BaseModel):
     contenu: str = Field(min_length=1, max_length=5000)
     langue: str | None = Field(default=None, max_length=20)
 
 
+class SourceReponse(BaseModel):
+    """Référence d'un passage officiel utilisé pour étayer la réponse."""
+
+    document_id: int | None = None
+    titre_document: str
+    type_document: str | None = None
+    version_id: int | None = None
+    numero_version: int | None = None
+    nom_fichier: str | None = None
+    page_debut: int | None = None
+    page_fin: int | None = None
+    section: str | None = None
+    citation: str
+    score: float = 0.0
+
+
 class ChatResponse(BaseModel):
-    """Réponse de l'assistant à une question du visiteur."""
+    """Réponse de l'assistant à une question du visiteur ou du candidat."""
 
     reponse: MessageResponse
     modele: str
     duree_ms: int
     tronquee: bool  # True si la réponse a été coupée par la limite de longueur
+    sources: list[SourceReponse] = Field(default_factory=list)
+    source_fiable_trouvee: bool = False

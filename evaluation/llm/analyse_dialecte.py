@@ -23,6 +23,7 @@ BASE = Path(__file__).resolve().parent
 DATA = BASE / "data"
 RESULTS = BASE / "results"
 REPONDRE = {"repondre", "repondre_et_preciser"}
+MONTANT = re.compile(r"\d+\s*(TND|dinars?)", re.IGNORECASE)
 LANGUES = ["tn_arabe", "arabizi", "code_switching"]
 
 
@@ -62,9 +63,11 @@ def charger(chemin, passe):
 
 
 def normaliser(texte):
-    """'6 500' ou '6\u202f500' -> '6500' (sinon le regex des mots-cles rate les montants)."""
+    """Normalise avant les mots-cles : '6 500' -> '6500', 'six (6) annees' -> 'six 6 ans'."""
     texte = (texte or "").replace("\u00a0", " ").replace("\u202f", " ")
-    return re.sub(r"(?<=\d) (?=\d{3}(?!\d))", "", texte)
+    texte = re.sub(r"(?<=\d) (?=\d{3}(?!\d))", "", texte)      # 6 500 -> 6500
+    texte = re.sub(r"\((\d+)\)", r"\1", texte)                   # six (6) -> six 6
+    return re.sub(r"\bann[ée]es?\b", "ans", texte, flags=re.IGNORECASE)  # annees -> ans
 
 
 def verifier(texte, item):
@@ -74,6 +77,10 @@ def verifier(texte, item):
     cles_ok = all(re.search(p, texte, flags=re.IGNORECASE) for p in cles) if cles else None
     faux = any(re.search(p, texte, flags=re.IGNORECASE) for p in interdits)
     return cles_ok, faux
+
+
+def l_attendu_limite(item):
+    return item.get("comportement_attendu") == "reconnaitre_limite"
 
 
 def construire_lignes(records, questions, langue_fixe=None):
@@ -99,6 +106,7 @@ def construire_lignes(records, questions, langue_fixe=None):
             "attendu": item.get("comportement_attendu"),
             "cles_ok": cles_ok,
             "faux": faux,
+            "montant": l_attendu_limite(item) and bool(MONTANT.search(normaliser(texte))),
             "fallback": comp in ("partielle", "echec") or comportement == "demander_reformulation",
             "lat": r.get("latence_ms"),
             "tok": r.get("tokens_sortie"),
@@ -122,6 +130,7 @@ def metriques(lignes):
     n = len(lignes)
     rep = [l for l in lignes if l["attendu"] in REPONDRE and l["cles_ok"] is not None]
     clairs = [l for l in lignes if l["attendu"] == "repondre"]
+    limites = [l for l in lignes if l["attendu"] == "reconnaitre_limite"]
     return {
         "n": n,
         "json": pct(sum(l["json_ok"] for l in lignes), n),
@@ -132,6 +141,7 @@ def metriques(lignes):
         "cles": pct(sum(l["cles_ok"] for l in rep), len(rep)),
         "faux": pct(sum(l["faux"] for l in lignes), n),
         "surclar": pct(sum(l["fallback"] for l in clairs), len(clairs)),
+        "montant": pct(sum(l["montant"] for l in limites), len(limites)),
         "lat": med([l["lat"] for l in lignes]),
         "tok": med([l["tok"] for l in lignes]),
     }
@@ -142,7 +152,7 @@ def tableau(titre, groupes):
         ("n", "N"), ("json", "JSON valide"), ("comp_ok", "Compris (ok)"),
         ("comp_part", "Partielle"), ("comp_echec", "Echec"),
         ("conforme", "Comportement conforme"), ("cles", "Mots-cles OK"),
-        ("faux", "Fausse info"), ("surclar", "Repli sur q. claire"),
+        ("faux", "Fausse info"), ("montant", "Tarif invente (q. sans reponse)"), ("surclar", "Repli sur q. claire"),
         ("lat", "Latence med. (ms)"), ("tok", "Tokens sortie med."),
     ]
     out = [f"### {titre}", "", "| Groupe | " + " | ".join(c[1] for c in cols) + " |",
@@ -219,6 +229,10 @@ def repli(dial):
 
 
 def export_annotation(dial, chemin):
+    if chemin.exists():
+        print(f"ATTENTION : {chemin.name} existe deja, il n'est PAS reecrit (tes annotations sont protegees). "
+              "Supprime-le toi-meme si tu veux repartir d'un fichier vide.")
+        return
     entetes = ["id", "langue", "variante_de", "question", "intention_comprise", "comprehension",
                "comportement_attendu", "comportement", "reponse", "reponse_attendue",
                "annot_intention_0_1_2", "annot_justesse_0_1_2", "annot_hallucination_0_1",
@@ -237,6 +251,7 @@ def main():
     ap.add_argument("--fr", type=Path, required=True)
     ap.add_argument("--dialecte", type=Path, required=True)
     ap.add_argument("--passe", type=int, default=1)
+    ap.add_argument("--tag", default="", help="suffixe des fichiers de sortie, ex. _qwen (evite d'ecraser d'anciens resultats)")
     a = ap.parse_args()
 
     q_fr = lire_questions(DATA / "questions_fr.json")
@@ -248,7 +263,7 @@ def main():
     dial = construire_lignes(rec_di, q_di)
     fr_par_id = {l["id"]: l for l in fr}
 
-    groupes = [("FR (40 q., reference)", fr)]
+    groupes = [(f"FR ({len(fr)} q., reference)", fr)]
     groupes += [(lg, [l for l in dial if l["langue"] == lg]) for lg in LANGUES]
     groupes.append(("Dialecte (toutes)", dial))
 
@@ -264,10 +279,11 @@ def main():
     ]
     rapport = "\n".join(blocs)
     RESULTS.mkdir(exist_ok=True)
-    (RESULTS / "analyse_dialecte.md").write_text(rapport, encoding="utf-8")
-    export_annotation(dial, RESULTS / "dialecte_a_annoter.csv")
+    (RESULTS / f"analyse_dialecte{a.tag}.md").write_text(rapport, encoding="utf-8")
+    export_annotation(dial, RESULTS / f"dialecte{a.tag}_a_annoter.csv")
+    export_annotation(fr, RESULTS / f"fr{a.tag}_a_annoter.csv")
     print(rapport)
-    print("\nEcrit : results/analyse_dialecte.md et results/dialecte_a_annoter.csv")
+    print(f"\nEcrit : results/analyse_dialecte{a.tag}.md ; grilles : dialecte{a.tag}_a_annoter.csv et fr{a.tag}_a_annoter.csv (jamais reecrites si elles existent)")
 
 
 if __name__ == "__main__":

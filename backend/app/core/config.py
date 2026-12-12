@@ -27,10 +27,10 @@ class Settings(BaseSettings):
     memoire_max_caracteres_contexte: int = 6000  # taille totale de l'historique donné à l'IA
 
     # --- LLM (API compatible OpenAI : Groq, OpenRouter, Ollama...) ---
-    llm_base_url: str = "https://api.groq.com/openai/v1"
-    llm_model: str = "openai/gpt-oss-20b"        # modèle retenu en SA-33
+    llm_base_url: str = "http://localhost:11434/v1"
+    llm_model: str = "qwen2.5:7b"  # modèle retenu en SA-33 
     llm_api_key: SecretStr | None = None         # jamais affichée ni journalisée
-    llm_timeout_secondes: float = 30.0           # délai maximal d'une requête
+    llm_timeout_secondes: float = 120         # délai maximal d'une requête
     llm_max_tokens: int = 1500                   # recommandation du rapport SA-33
     llm_temperature: float = 0.2
     llm_max_retries: int = 2                     # nouvelles tentatives (timeout, 5xx, réseau)
@@ -39,6 +39,33 @@ class Settings(BaseSettings):
     env_file=".env",
     extra="ignore"
 )
+        # --- Documents officiels (SA-41 / SA-42) ---
+    documents_dossier: str = "storage/documents"   # dossier des fichiers importés
+    documents_taille_max_mo: int = 20              # taille maximale d'un fichier
+    documents_formats: list[str] = ["pdf", "docx", "txt"]
+    
+        # --- Embeddings des passages (SA-45) : API compatible OpenAI (Ollama par défaut) ---
+    embedding_base_url: str = "http://localhost:11434/v1"
+    embedding_model: str = "bge-m3"            # multilingue (fr, ar, en), 1024 dimensions
+    embedding_dimension: int = 1024            # doit correspondre au modèle
+    embedding_api_key: SecretStr | None = None  # inutile avec Ollama
+    embedding_taille_lot: int = 16             # textes envoyés par requête
+    embedding_timeout_secondes: float = 120
+    embedding_max_retries: int = 2
+    
+        # --- Base vectorielle et recherche (SA-46) ---
+    rag_nb_resultats: int = 5                  # passages renvoyés par recherche
+    rag_score_min: float = 0.0                 # similarité minimale (0 à 1) ; 0 = pas de seuil
+    rag_max_caracteres: int = 2200             # SA-58 : taille maximale des extraits mis dans le prompt
+    indexation_max_tentatives: int = 3         # une tâche en échec est retentée jusqu'à ce nombre
+
+    # --- Traitement automatique en arrière-plan (SA-49) ---
+    sync_auto_active: bool = False             # True : le serveur traite les tâches tout seul
+    sync_intervalle_secondes: float = 10       # pause entre deux passages du worker
+    sync_taille_lot: int = 10                  # tâches traitées par passage
+    sync_delai_blocage_secondes: int = 900     # une tâche « en_cours » plus longue est considérée bloquée
+    sync_delai_reprise_secondes: int = 30      # SA-50 : attente avant de retenter un échec (doublée à chaque échec)
+    model_config = SettingsConfigDict(env_file=".env")
 
 
 settings = Settings()

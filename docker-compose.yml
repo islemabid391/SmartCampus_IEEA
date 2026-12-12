@@ -51,7 +51,7 @@ services:
   # DATABASE - POSTGRESQL
   # -----------------------------------------
   db:
-    image: postgres:16
+    image: pgvector/pgvector:pg16-trixie
 
     container_name: smartcampus
 

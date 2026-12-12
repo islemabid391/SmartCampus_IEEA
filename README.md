@@ -152,3 +152,40 @@ Une conversation n'est accessible que par sa propre session (404 sinon).
 La purge (`python -m scripts.purge_sessions`) supprime aussi les messages expirÃ©s.
 Frontend : `frontend/src/lib/conversation.ts` (`ensureConversation`, `sendMessage`, `getMessages`,
 `getMemoire`, `forgetConversation`).
+
+## Historique des documents (SA-48)
+
+Chaque ajout, modification ou suppression d'un document ou d'une version est enregistré
+automatiquement dans la table `historique_document` par des triggers PostgreSQL (migration
+`e1a4c7b93d52`), quelle que soit l'origine du changement (API, script, SQL direct).
+Pour un document publié, les mêmes triggers créent la tâche de synchronisation
+(`tache_synchronisation`) : pas de doublon tant que la tâche précédente n'est pas traitée.
+
+- Consulter l'historique : `GET /api/v1/documents/{id}/historique` (responsables)
+- Les triggers lisent l'auteur dans `app.utilisateur_id`, renseigné par `document_service._signer`
+- L'historique survit à la suppression définitive d'un document (pas de clé étrangère)
+- Tests : `python -m pytest tests/test_historique_documents.py tests/test_documents_api.py`
+
+
+## Traitement automatique en arrière-plan (SA-49)
+
+Un worker (thread du serveur) traite seul les tâches de `tache_synchronisation` créées par SA-48 :
+extraction → passages → embeddings → mise à jour de la base vectorielle (SA-45/46).
+Il est **désactivé par défaut** ; pour l'activer, mettre `SYNC_AUTO_ACTIVE=true` dans `backend/.env`
+(Ollama et le modèle `bge-m3` doivent alors tourner).
+
+- Statuts suivis pour chaque tâche : `en_attente` → `en_cours` → `termine` ou `echec`
+- Prise d'une tâche atomique (`UPDATE … RETURNING`) : plusieurs workers ne traitent jamais la même
+- Tâche restée `en_cours` plus de `SYNC_DELAI_BLOCAGE_SECONDES` (serveur arrêté) : remise en `echec`, puis retentée
+- Suivi (responsables) : `GET /api/v1/synchronisation/etat` et `GET /api/v1/synchronisation/taches?statut=echec`
+- Sans serveur : `python -m scripts.run_sync` (un passage) ou `python -m scripts.run_sync --boucle`
+- Tests : `python -m pytest tests/test_synchronisation_auto.py tests/test_recherche.py`
+
+
+### Modifications, suppressions et erreurs (SA-50)
+
+- **Modification** : les passages de la version courante sont recalculés puis ceux des anciennes versions supprimés ; un échec garde les anciens passages (l'index n'est jamais vidé par une panne).
+- **Suppression / retrait** : tous les passages du document sont supprimés. Un document retiré avant le traitement de sa tâche n'est jamais indexé.
+- **Erreurs** : le worker retente un échec après `SYNC_DELAI_REPRISE_SECONDES` (30 s par défaut, doublé à chaque échec), jusqu'à `INDEXATION_MAX_TENTATIVES`.
+- **Relance manuelle** (responsables) : `POST /api/v1/synchronisation/taches/{id}/relancer` ou `POST /api/v1/synchronisation/relancer-echecs`. La même tâche repasse `en_attente` (compteur remis à zéro).
+- **Pas de doublons** : la relance réutilise la ligne existante, est refusée (409) si une autre tâche attend déjà pour le document, et les passages sont remplacés (contrainte unique `version_id, ordre`), jamais ajoutés.
