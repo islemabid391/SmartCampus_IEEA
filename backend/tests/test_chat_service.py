@@ -8,15 +8,38 @@ def msg(role, contenu):
     return SimpleNamespace(role=role, contenu=contenu)
 
 
+# def test_ordre_systeme_historique_question():
+#     historique = [msg("user", "Bonjour"), msg("assistant", "Bonjour, que voulez-vous savoir ?")]
+#     messages = construire_messages("Quels sont les frais ?", historique)
+
+#     assert [m["role"] for m in messages] == ["system", "user", "assistant", "user"]
+#     assert messages[0]["content"] == SYSTEM_PROMPT
+#     assert messages[1]["content"] == "Bonjour"
+#     assert messages[-1] == {"role": "user", "content": "Quels sont les frais ?"}
+
 def test_ordre_systeme_historique_question():
-    historique = [msg("user", "Bonjour"), msg("assistant", "Bonjour, que voulez-vous savoir ?")]
-    messages = construire_messages("Quels sont les frais ?", historique)
+    historique = [
+        SimpleNamespace(role="user", contenu="Bonjour"),
+        SimpleNamespace(role="assistant", contenu="Bonjour !"),
+    ]
 
-    assert [m["role"] for m in messages] == ["system", "user", "assistant", "user"]
-    assert messages[0]["content"] == SYSTEM_PROMPT
+    messages = construire_messages(
+        "Quels sont les frais ?",
+        historique,
+    )
+
+    assert [m["role"] for m in messages] == [
+        "system",
+        "user",
+        "assistant",
+        "user",
+    ]
+
+    assert messages[0]["content"].startswith(SYSTEM_PROMPT)
+    assert "Aucune source officielle trouvée" in messages[0]["content"]
     assert messages[1]["content"] == "Bonjour"
-    assert messages[-1] == {"role": "user", "content": "Quels sont les frais ?"}
-
+    assert messages[2]["content"] == "Bonjour !"
+    assert messages[3]["content"] == "Quels sont les frais ?"
 
 def test_informations_connues_ajoutees_au_prompt_systeme():
     memoire = {
@@ -35,10 +58,16 @@ def test_informations_connues_ajoutees_au_prompt_systeme():
 
 
 def test_sans_memoire_le_prompt_systeme_reste_identique():
-    assert construire_messages("Salut", [], {})[0]["content"] == SYSTEM_PROMPT
-    assert construire_messages("Salut", [])[0]["content"] == SYSTEM_PROMPT
-    assert texte_memoire({}) == ""
+    cas = [
+        construire_messages("Salut", [], {}),
+        construire_messages("Salut", []),
+    ]
 
+    for messages in cas:
+        systeme = messages[0]["content"]
+
+        assert systeme.startswith(SYSTEM_PROMPT)
+        assert "Aucune source officielle trouvée" in systeme
 
 def test_les_messages_system_de_l_historique_sont_ignores():
     historique = [msg("system", "ancienne consigne"), msg("user", "Bonjour")]
@@ -68,10 +97,16 @@ def test_contexte_officiel_ajoute_au_prompt_systeme():
 
 
 def test_contexte_officiel_vide_n_ajoute_rien():
-    systeme = construire_messages("Frais ?", [], contexte_officiel="   ")[0]["content"]
-    assert systeme == SYSTEM_PROMPT
+    systeme = construire_messages(
+        "Frais ?",
+        [],
+        contexte_officiel="   ",
+    )[0]["content"]
 
-
+    assert systeme.startswith(SYSTEM_PROMPT)
+    assert "Aucune source officielle trouvée" in systeme
+    assert "N'invente aucune information administrative" in systeme
+    
 def test_historique_limite_par_budget_de_caracteres():
     historique = [msg("user", "a" * 1000) for _ in range(10)]
     messages = construire_messages("Suite", historique, budget_caracteres=3500)

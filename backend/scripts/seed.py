@@ -182,10 +182,10 @@ def seed_utilisateurs(db):
         db.flush()
 
 
-def parse_args():
+def parse_args(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--source", choices=["real", "demo"], default="demo")
-    return ap.parse_args()
+    return ap.parse_args(argv)
 
 def to_datetime(value):
     if not value:
@@ -194,8 +194,8 @@ def to_datetime(value):
         return value
     return datetime.fromisoformat(value)
 
-def main():
-    args = parse_args()
+def main(argv=None):
+    args = parse_args(argv)
     env = getattr(settings, "APP_ENV", "development")
     if env == "production":
         sys.exit("Refus : le seed est interdit en production.")
