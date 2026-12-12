@@ -50,19 +50,54 @@ def test_conversation_inconnue_ou_d_une_autre_session_404(client, entetes, conve
     assert llm_simule == []  # le LLM n'est jamais appelé
 
 
+# def test_question_reponse_enregistrees(client, entetes, conversation_id, llm_simule):
+#     r = client.post(url(conversation_id), json={"contenu": "Quels sont les frais ?"}, headers=entetes)
+
+#     assert r.status_code == 200
+#     corps = r.json()
+#     assert corps["reponse"]["role"] == "assistant"
+#     assert corps["reponse"]["contenu"] == "Voici la réponse."
+#     assert (corps["modele"], corps["duree_ms"], corps["tronquee"]) == ("modele-test", 42, False)
+
+#     historique = client.get(f"/api/v1/conversations/{conversation_id}/messages", headers=entetes).json()
+#     assert [(m["role"], m["contenu"]) for m in historique] == [
+#         ("user", "Quels sont les frais ?"),
+#         ("assistant", "Voici la réponse."),
+#     ]
 def test_question_reponse_enregistrees(client, entetes, conversation_id, llm_simule):
-    r = client.post(url(conversation_id), json={"contenu": "Quels sont les frais ?"}, headers=entetes)
+    r = client.post(
+        url(conversation_id),
+        json={"contenu": "Quels sont les frais ?"},
+        headers=entetes,
+    )
 
     assert r.status_code == 200
     corps = r.json()
-    assert corps["reponse"]["role"] == "assistant"
-    assert corps["reponse"]["contenu"] == "Voici la réponse."
-    assert (corps["modele"], corps["duree_ms"], corps["tronquee"]) == ("modele-test", 42, False)
 
-    historique = client.get(f"/api/v1/conversations/{conversation_id}/messages", headers=entetes).json()
+    assert corps["reponse"]["role"] == "assistant"
+
+    contenu = corps["reponse"]["contenu"]
+
+    # La réponse du LLM doit être conservée.
+    assert contenu.startswith("Voici la réponse.")
+
+    # En l'absence de source officielle, un avertissement est obligatoire.
+    assert "Je n'ai pas trouvé de source officielle fiable" in contenu
+
+    assert (
+        corps["modele"],
+        corps["duree_ms"],
+        corps["tronquee"],
+    ) == ("modele-test", 42, False)
+
+    historique = client.get(
+        f"/api/v1/conversations/{conversation_id}/messages",
+        headers=entetes,
+    ).json()
+
     assert [(m["role"], m["contenu"]) for m in historique] == [
         ("user", "Quels sont les frais ?"),
-        ("assistant", "Voici la réponse."),
+        ("assistant", contenu),
     ]
 
 def test_dialogue_multi_tours_le_modele_recoit_l_historique(client, entetes, conversation_id, llm_simule):

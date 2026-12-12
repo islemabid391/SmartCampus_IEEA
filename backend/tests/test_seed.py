@@ -26,14 +26,14 @@ def _comptes():
 
 
 def test_seed_est_idempotent():
-    main()
+    main([])
     premier = _comptes()
-    main()
+    main([])
     assert _comptes() == premier
 
 
 def test_donnees_attendues():
-    main()
+    main([])
     with SessionLocal() as db:
         responsables = db.scalar(
             select(func.count()).select_from(Utilisateur).where(Utilisateur.role == "responsable")

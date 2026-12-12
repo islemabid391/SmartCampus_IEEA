@@ -155,7 +155,7 @@ def test_passages_d_un_autre_modele_ignores(db_session, iit):
 
 def test_filtres_etablissement_type_et_formation(db_session, iit, isb):
     formation = Formation(etablissement_id=iit.etablissement_id, code="TEST_SA46", nom="Licence test",
-                          cycle="licence", duree_annees=3)
+                          cycle="licence", duree_annees=3, statut_publication="publie",)
     db_session.add(formation)
     db_session.flush()
     _doc(db_session, iit, "Frais de la licence test : 4500 TND par an.", "Licence", "tarifs", formation_id=formation.id)

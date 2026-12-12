@@ -555,7 +555,11 @@ class TestTextUtils(unittest.TestCase):
 # Ces tests ne sont PAS sautés : si Tesseract, l'arabe ou la police manquent
 # dans l'image Docker, ils échouent avec un message qui dit quoi installer.
 # =========================================================================
+# POLICE_DEJAVU = Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")
 POLICE_DEJAVU = Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")
+
+if not POLICE_DEJAVU.exists():
+    POLICE_DEJAVU = Path("C:/Windows/Fonts/arial.ttf")
 PHRASES_AR = [
     "المعهد الدولي للتكنولوجيا يقدم الإجازة في الإعلامية",
     "رسوم التسجيل خمسة آلاف وثمانمائة دينار",
