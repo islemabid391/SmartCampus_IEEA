@@ -1,4 +1,5 @@
 import pytest
+import json
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import update
@@ -22,16 +23,66 @@ def conversation_id(client, entetes):
     return client.post("/api/v1/conversations", headers=entetes).json()["id"]
 
 
+# @pytest.fixture
+# def llm_simule(monkeypatch):
+#     """Remplace l'appel au vrai LLM : aucune clé ni réseau nécessaires."""
+#     appels = []
+
+#     def faux(messages, http_client=None):
+#         appels.append(messages)
+#         return LLMReponse("Voici la réponse.", "modele-test", "stop", 10, 5, 42)
+
+#     monkeypatch.setattr(llm_service, "appeler_llm", faux)
+#     return appels
+
 @pytest.fixture
 def llm_simule(monkeypatch):
-    """Remplace l'appel au vrai LLM : aucune clé ni réseau nécessaires."""
-    appels = []
+    """Simule séparément la classification et la génération."""
+
+    class AppelsLLM(list):
+        def __init__(self):
+            super().__init__()
+            self.classifications = []
+
+    appels = AppelsLLM()
 
     def faux(messages, http_client=None):
+        systeme = messages[0]["content"]
+
+        # Appel du IntentClassifier.
+        if "Tu es le classificateur d'intentions de SmartCampus AI." in systeme:
+            appels.classifications.append(messages)
+
+            donnees = {
+                "intent": "incertain",
+                "confidence": 0.0,
+                "profile_patch": None,
+                "reformulation_fr": None,
+            }
+
+            return LLMReponse(
+                json.dumps(donnees),
+                "modele-test",
+                "stop",
+                10,
+                5,
+                5,
+            )
+
+        # Appel classique de génération de la réponse.
         appels.append(messages)
-        return LLMReponse("Voici la réponse.", "modele-test", "stop", 10, 5, 42)
+
+        return LLMReponse(
+            "Voici la réponse.",
+            "modele-test",
+            "stop",
+            10,
+            5,
+            42,
+        )
 
     monkeypatch.setattr(llm_service, "appeler_llm", faux)
+
     return appels
 
 
@@ -215,3 +266,67 @@ def test_ancien_chat_visiteur_ne_marche_plus_apres_rattachement(client, llm_simu
     _, visiteur, cid = _candidat_avec_conversation_rattachee(client, "chat.candidat5@example.com")
     # la session visiteur est « rattachée » : son ancien token est mort (401)
     assert client.post(url(cid), json={"contenu": "Salut"}, headers=visiteur).status_code == 401
+
+
+
+def test_supervision_agentique_integree_au_chat(
+    client,
+    entetes,
+    conversation_id,
+    llm_simule,
+):
+    response = client.post(
+        url(conversation_id),
+        json={"contenu": "Bonjour"},
+        headers=entetes,
+    )
+
+    assert response.status_code == 200
+
+    # Une salutation est reconnue par les règles Python :
+    # aucun appel LLM de classification n'est nécessaire.
+    assert llm_simule.classifications == []
+
+    # Le LLM de génération reçoit le routage.
+    systeme = llm_simule[0][0]["content"]
+
+    assert SYSTEM_PROMPT in systeme
+    assert '"intention": "salutation"' in systeme
+    assert '"workflow": "clarification"' in systeme
+    assert "SUPERVISION AGENTIQUE" in systeme
+
+
+def test_question_ambigue_utilise_classification_et_generation(
+    client,
+    entetes,
+    conversation_id,
+    llm_simule,
+):
+    response = client.post(
+        url(conversation_id),
+        json={
+            "contenu": "Je cherche un parcours adapté à mon profil."
+        },
+        headers=entetes,
+    )
+
+    assert response.status_code == 200
+
+    # Un appel pour classifier la demande.
+    assert len(llm_simule.classifications) == 1
+
+    # Un autre appel pour générer la réponse.
+    assert len(llm_simule) == 1
+
+    classification = llm_simule.classifications[0]
+
+    assert (
+        "classificateur d'intentions"
+        in classification[0]["content"]
+    )
+
+    generation = llm_simule[0]
+
+    assert SYSTEM_PROMPT in generation[0]["content"]
+    assert '"intention": "incertain"' in generation[0]["content"]
+    assert '"workflow": "clarification"' in generation[0]["content"]

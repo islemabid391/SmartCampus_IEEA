@@ -1,0 +1,169 @@
+
+import re
+import unicodedata
+
+from app.agents.selector.schemas import ToolPlan
+
+
+def normaliser(texte: str) -> str:
+    texte = unicodedata.normalize("NFKD", texte.lower())
+    texte = "".join(
+        c for c in texte
+        if not unicodedata.combining(c)
+    )
+    return " ".join(re.findall(r"[a-z0-9]+", texte))
+
+
+SALUTATIONS = {
+    "bonjour",
+    "bonsoir",
+    "salut",
+    "hello",
+    "salam",
+    "aslema",
+    "ahla",
+}
+
+MOTS_TARIFS = {
+    "tarif", "tarifs", "prix", "cout", "frais",
+    "paiement", "9adech", "ch7al", "flous",
+}
+
+MOTS_ADMISSION = {
+    "admission", "admis", "inscription",
+    "conditions", "chorout", "moyenne",
+    "bac", "concours",
+}
+
+MOTS_PASSERELLES = {
+    "passerelle", "passerelles", "equivalence",
+    "equivalences",
+}
+
+MOTS_FORMATIONS = {
+    "formation", "formations", "filiere",
+    "filieres", "specialite", "specialites",
+}
+
+# Mots sans valeur suffisante pour identifier une formation.
+
+MOTS_VIDES = {
+    "je", "veux", "voudrais", "souhaite",
+    "savoir", "connaitre", "connais",
+    "avoir", "voir", "donner", "donne",
+    "moi", "svp", "stp", "sil", "vous", "plait",
+    "quel", "quelle", "quels", "quelles",
+    "est", "ce", "que", "sont", "le", "la", "les",
+    "un", "une", "des", "du", "de", "d", "au", "aux",
+    "pour", "en", "dans", "sur", "et", "a", "depuis",
+    "combien", "comment", "quand",
+    "mta3", "ta3", "chniya", "chnowa",
+    "el", "fil", "l",
+    "possible", "possibles",
+    "changer", "change", "passer",
+    "filiere", "filieres", "parcours",
+}
+
+
+MOTS_INTENTION = (
+    MOTS_TARIFS
+    | MOTS_ADMISSION
+    | MOTS_PASSERELLES
+    | MOTS_FORMATIONS
+)
+
+
+def contient_mot(texte: str, mots: set[str]) -> bool:
+    tokens = set(texte.split())
+    return bool(tokens & mots)
+
+
+def contient_precision_formation(texte: str, mots_intention: set[str]) -> bool:
+    """
+    Détecte si la question contient des termes supplémentaires
+    susceptibles de désigner une formation.
+
+    La fonction ne cherche pas à identifier elle-même la formation :
+    cette extraction sera confiée au LLM.
+    """
+    tokens = set(texte.split())
+    tokens_significatifs = tokens - mots_intention - MOTS_VIDES
+
+    return bool(tokens_significatifs)
+
+
+def plan_clarification(raison: str, question: str) -> ToolPlan:
+    return ToolPlan(
+        decision="clarification",
+        raison=raison,
+        question_clarification=question,
+    )
+
+
+def selection_par_regles(question: str) -> ToolPlan | None:
+    """
+    Applique les règles déterministes lorsque la décision est fiable.
+
+    None signifie que le LLM doit analyser la demande.
+    """
+
+    texte = normaliser(question)
+
+    if not texte:
+        return None
+
+    # 1. Salutation simple
+    if texte in SALUTATIONS:
+        return ToolPlan(
+            decision="aucun",
+            raison="Salutation simple.",
+        )
+
+    # 2. Tarifs
+    if contient_mot(texte, MOTS_TARIFS):
+        if contient_precision_formation(texte, MOTS_TARIFS):
+            return None
+
+        return plan_clarification(
+            "Intention tarif détectée, formation non précisée.",
+            "Pour quelle formation souhaitez-vous connaître les tarifs ?",
+        )
+
+    # 3. Conditions d'admission
+    if contient_mot(texte, MOTS_ADMISSION):
+        if contient_precision_formation(texte, MOTS_ADMISSION):
+            return None
+
+        return plan_clarification(
+            "Intention admission détectée, formation non précisée.",
+            "Pour quelle formation souhaitez-vous connaître les conditions d'admission ?",
+        )
+
+    # 4. Passerelles et équivalences
+    demande_passerelle = (
+        contient_mot(texte, MOTS_PASSERELLES)
+        or "changer de filiere" in texte
+        or "changer de parcours" in texte
+        or bool(re.search(r"\bpasser de\b", texte))
+    )
+
+    if demande_passerelle:
+        if contient_precision_formation(texte, MOTS_PASSERELLES):
+            return None
+
+        return plan_clarification(
+            "Intention de passerelle détectée, formation d'origine non précisée.",
+            "Depuis quelle formation souhaitez-vous connaître les passerelles possibles ?",
+        )
+
+    # 5. Catalogue général
+    if contient_mot(texte, MOTS_FORMATIONS):
+        return ToolPlan(
+            decision="outil",
+            outil="lister_formations",
+            arguments={},
+            raison="Demande explicite du catalogue des formations.",
+        )
+
+    # 6. Demande non reconnue : délégation au LLM
+    return None

@@ -35,7 +35,10 @@ class Settings(BaseSettings):
     llm_temperature: float = 0.2
     llm_max_retries: int = 2                     # nouvelles tentatives (timeout, 5xx, réseau)
 
-    model_config = SettingsConfigDict(env_file=".env")
+    model_config = SettingsConfigDict(
+    env_file=".env",
+    extra="ignore"
+)
 
 
 settings = Settings()

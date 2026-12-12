@@ -11,10 +11,16 @@ from app.main import app
 from pydantic import SecretStr
 
 
+
 class _FauxLLMHandler(BaseHTTPRequestHandler):
     mode = "ok"
     delai_secondes = 0.0
+
+    # Appels utilisés pour générer les réponses conversationnelles.
     appels: list[list[dict[str, str]]] = []
+
+    # Appels destinés au classificateur d'intentions.
+    appels_classification: list[list[dict[str, str]]] = []
 
     def log_message(self, format, *args):
         pass
@@ -22,7 +28,21 @@ class _FauxLLMHandler(BaseHTTPRequestHandler):
     def do_POST(self):
         longueur = int(self.headers.get("Content-Length", "0"))
         corps = json.loads(self.rfile.read(longueur).decode("utf-8"))
-        type(self).appels.append(corps.get("messages", []))
+
+        messages = corps.get("messages", [])
+
+        systeme = messages[0].get("content", "") if messages else ""
+
+        est_classification = (
+            "Tu es le classificateur d'intentions de SmartCampus AI."
+            in systeme
+        )
+
+        # Séparer les appels de classification et de génération.
+        if est_classification:
+            type(self).appels_classification.append(messages)
+        else:
+            type(self).appels.append(messages)
 
         if type(self).delai_secondes > 0:
             time.sleep(type(self).delai_secondes)
@@ -31,13 +51,32 @@ class _FauxLLMHandler(BaseHTTPRequestHandler):
             self.send_response(503)
             self.send_header("Content-Type", "application/json")
             self.end_headers()
-            self.wfile.write(b'{"error": {"message": "Service temporairement indisponible"}}')
+            self.wfile.write(
+                b'{"error": {"message": "Service temporairement indisponible"}}'
+            )
             return
 
-        dernier_user = next(
-            (m["content"] for m in reversed(corps.get("messages", [])) if m.get("role") == "user"),
-            "",
-        )
+        if est_classification:
+            # Réponse structurée valide pour le IntentClassifier.
+            resultat = {
+                "intent": "incertain",
+                "confidence": 0.0,
+                "profile_patch": None,
+                "reformulation_fr": None,
+            }
+            contenu = json.dumps(resultat, ensure_ascii=False)
+
+        else:
+            dernier_user = next(
+                (
+                    m["content"]
+                    for m in reversed(messages)
+                    if m.get("role") == "user"
+                ),
+                "",
+            )
+            contenu = f"Reponse simulee a : {dernier_user}"
+
         reponse = {
             "id": "chatcmpl-test",
             "object": "chat.completion",
@@ -47,14 +86,20 @@ class _FauxLLMHandler(BaseHTTPRequestHandler):
                     "index": 0,
                     "message": {
                         "role": "assistant",
-                        "content": f"Reponse simulee a : {dernier_user}",
+                        "content": contenu,
                     },
                     "finish_reason": "stop",
                 }
             ],
-            "usage": {"prompt_tokens": 10, "completion_tokens": 10, "total_tokens": 20},
+            "usage": {
+                "prompt_tokens": 10,
+                "completion_tokens": 10,
+                "total_tokens": 20,
+            },
         }
+
         payload = json.dumps(reponse).encode("utf-8")
+
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(payload)))
@@ -62,22 +107,34 @@ class _FauxLLMHandler(BaseHTTPRequestHandler):
         self.wfile.write(payload)
 
 
+
+
 @pytest.fixture
 def faux_llm(monkeypatch):
     _FauxLLMHandler.mode = "ok"
     _FauxLLMHandler.delai_secondes = 0.0
     _FauxLLMHandler.appels = []
+    _FauxLLMHandler.appels_classification = []
 
     serveur = HTTPServer(("127.0.0.1", 0), _FauxLLMHandler)
     thread = threading.Thread(target=serveur.serve_forever, daemon=True)
     thread.start()
 
-    monkeypatch.setattr(settings, "llm_base_url", f"http://127.0.0.1:{serveur.server_port}/v1")
-    monkeypatch.setattr(settings, "llm_api_key", SecretStr("cle-test-factice"))
+    monkeypatch.setattr(
+        settings,
+        "llm_base_url",
+        f"http://127.0.0.1:{serveur.server_port}/v1",
+    )
+    monkeypatch.setattr(
+        settings,
+        "llm_api_key",
+        SecretStr("cle-test-factice"),
+    )
     monkeypatch.setattr(settings, "llm_max_retries", 0)
     monkeypatch.setattr(settings, "llm_timeout_secondes", 0.3)
 
     yield _FauxLLMHandler
+
     serveur.shutdown()
     serveur.server_close()
 
