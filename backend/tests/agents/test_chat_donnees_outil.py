@@ -70,8 +70,8 @@ def pipeline(monkeypatch):
     monkeypatch.setattr(chat_service, "mettre_a_jour_memoire", lambda *a, **kw: None)
     monkeypatch.setattr(chat_service, "ajouter_message",
                         lambda db, session, conversation, role, contenu, **kw: SimpleNamespace(role=role, contenu=contenu))
-    monkeypatch.setattr(chat_service, "construire_contexte_officiel", lambda db, q, max_chars=2400: CATALOGUE)
-    monkeypatch.setattr(chat_service, "rechercher_passages", lambda db, q: [])
+    monkeypatch.setattr(chat_service, "construire_contexte_officiel", lambda db, q, **kw: CATALOGUE)
+    monkeypatch.setattr(chat_service, "rechercher_passages", lambda db, q, **kw: [])
     monkeypatch.setattr(chat_service.llm_service, "appeler_llm", faux_llm)
     return appels
 

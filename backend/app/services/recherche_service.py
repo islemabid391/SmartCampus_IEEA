@@ -87,6 +87,7 @@ def rechercher_passages(
     type_document: str | None = None,
     score_min: float | None = None,
     http_client: httpx.Client | None = None,
+    types_documents: list[str] | None = None,
 ) -> list[PassageTrouve]:
     """Retourne jusqu'à `k` passages publiés, autorisés et dédupliqués, triés par pertinence.
 
@@ -94,7 +95,7 @@ def rechercher_passages(
     (sans formation) du même établissement.
     """
     question = (question or "").strip()
-    if not question:
+    if not question or types_documents == []:      # SA-67 : aucune source documentaire autorisée
         return []
 
     k = max(1, min(k or settings.rag_nb_resultats, 50))
@@ -130,6 +131,8 @@ def rechercher_passages(
     if type_document is not None:
         requete = requete.where(Document.type_document == type_document)
 
+    if types_documents is not None:                  # SA-67 : types autorisés pour l'agent
+        requete = requete.where(Document.type_document.in_(types_documents))
     requete = requete.order_by(distance).limit(candidats_sql)
     db.execute(text(f"SET LOCAL hnsw.ef_search = {max(40, candidats_sql * 4)}"))
 
