@@ -75,16 +75,16 @@ def _formater_sources(passages: list[PassageTrouve]) -> list[SourceReponse]:
 
 
 def _normaliser_reponse_sans_source(
-    db: Session, reponse, passages: list[PassageTrouve], donnees_officielles: bool = False
+    db: Session, reponse, passages: list[PassageTrouve], donnees_officielles: bool = False,
+    source_requise: bool = True,
 ) -> None:
     """Garantit une mention explicite d'absence de source vérifiée quand aucun passage n'est trouvé.
 
     SA-65 : rien à ajouter si la réponse s'appuie sur les données officielles d'un outil
     (formations, conditions, tarifs publiés).
     """
-    if passages or donnees_officielles:
+    if passages or donnees_officielles or not source_requise:
         return
-
     contenu = (reponse.contenu or "").strip()
     indices_absence = (
         "pas disponible",
@@ -116,7 +116,8 @@ def _repondre(db, conversation, data, session=None) -> ChatResponse:
         raise HTTPException(erreur.status_code, erreur.message)
 
     donnees_officielles = getattr(resultat, "donnees_officielles", False)
-    _normaliser_reponse_sans_source(db, reponse, passages, donnees_officielles)
+    source_requise = getattr(resultat, "source_requise", True)
+    _normaliser_reponse_sans_source(db, reponse, passages, donnees_officielles, source_requise)
     sources = _formater_sources(passages)
     return ChatResponse(
         reponse=reponse,

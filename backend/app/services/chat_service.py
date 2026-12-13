@@ -10,8 +10,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.agents.orchestrator import AgentOrchestrator, OrchestrationResult
-from app.agents.router import WorkflowId
+from app.agents.router import Intent, WorkflowId
 from app.agents.selector.selector import ToolSelector
+from app.agents.supervisor import profil_du_message
 from app.agents.supervisor import AgentSupervisor, SupervisionResult
 from app.agents.tools.base import ToolContext
 from app.agents.tools.builtin import ROLE_VISITEUR, construire_registre
@@ -26,7 +27,7 @@ from app.models.catalogue import (
     Tarif,
 )
 from app.models.utilisateur import Conversation, Message, SessionVisiteur
-from app.services import llm_service
+from app.services import llm_service, orientation_service
 from app.services.contexte_service import (
     construire_contexte_officiel as _construire_contexte_officiel_service,  # noqa: F401
     formater_passages_officiels,
@@ -108,7 +109,18 @@ def extraire_infos_memoire(texte: str) -> dict:
         infos["section_bac"] = "Sciences expérimentales"
     elif re.search(r"\bbac\s*(eco|éco|économie|gestion)\b", t):
         infos["section_bac"] = "Économie et gestion"
-
+    # SA-66 : niveau d'études actuel
+    if match_niveau := re.search(r"\bbac\s*\+\s*([1-8])\b", t):
+        infos["niveau_scolaire"] = f"Bac+{match_niveau.group(1)}"
+    elif re.search(r"\b(en|eleve de|élève de|nakra fi|9a3ed fi)\s+(terminale|bac|7[eè]me)\b", t):
+        infos["niveau_scolaire"] = "Terminale"
+    elif re.search(r"\b(j'ai|jai|3andi|aandi)\s+(eu\s+|obtenu\s+)?(le|mon)?\s*bac\b|\bbachelier|\bnouveau bachelier", t):
+        infos["niveau_scolaire"] = "Bac obtenu"
+    elif re.search(r"\b(en|fi)\s+(1[eè]re|premi[eè]re|2[eè]me|deuxi[eè]me)\s+ann[eé]e\s+(de\s+)?pr[eé]pa\b"
+                   r"|\bje suis en pr[eé]pa\b", t):
+        infos["niveau_scolaire"] = "Prépa (bac+1 à bac+2)"
+    elif re.search(r"\b(licenci[eé]|j'ai (une|ma) licence|licence (obtenue|en poche))\b", t):
+        infos["niveau_scolaire"] = "Bac+3 (licence)"
     if any(k in t for k in ("ingenieur", "ingénieur", "ingenierie", "ingénierie")):
         infos["objectif_professionnel"] = "Cycle ingénieur / Ingénierie"
     elif any(k in t for k in ("master", "mastère", "mastere")):
@@ -141,6 +153,10 @@ def extraire_infos_memoire(texte: str) -> dict:
         interets.append("Business / Gestion")
     if any(k in t for k in ("archi", "architecture")):
         interets.append("Architecture")
+    if any(k in t for k in ("génie civil", "genie civil", "batiment", "bâtiment")):
+        interets.append("Génie civil")
+    if any(k in t for k in ("energie", "énergie", "electrique", "électrique", "renouvelable")):
+        interets.append("Énergie / Électrique")        
     if interets:
         infos["centres_interet"] = interets
 
@@ -377,7 +393,21 @@ WORKFLOWS_AVEC_OUTILS = frozenset(
         WorkflowId.SUIVI,
     }
 )
+# Réponses qui n'affirment aucune information officielle : salutation, hors sujet, ou
+# question de profil posée par l'agent. Inutile d'y ajouter « pas de source officielle fiable ».
+INTENTIONS_SANS_SOURCE = frozenset({Intent.SALUTATION, Intent.HORS_SUJET})
+WORKFLOWS_SANS_SOURCE = frozenset({WorkflowId.PROFIL, WorkflowId.HORS_SUJET})
 
+
+def source_requise(supervision: SupervisionResult | None) -> bool:
+    """Faux si la réponse ne peut contenir aucune information officielle à vérifier."""
+    if supervision is None:
+        return True
+    return not (
+        supervision.intent.intent in INTENTIONS_SANS_SOURCE
+        or supervision.decision.workflow in WORKFLOWS_SANS_SOURCE
+    )
+    
 def _json_securise(donnees: object) -> str:
     """Sérialise les résultats sans bloquer sur les types non JSON natifs."""
     return json.dumps(
@@ -411,10 +441,12 @@ def construire_consigne_agentique(
         ),
         WorkflowId.ORIENTATION: (
             "La demande concerne l'orientation. "
-            "Tu peux aider à clarifier les objectifs et donner des "
-            "conseils généraux. Ne prétends pas avoir exécuté un scoring "
-            "ou généré une shortlist personnalisée. "
-            "N'invente aucune donnée officielle sur les formations."
+            "Si l'outil recommander_formations a renvoyé des recommandations, "
+            "explique-les dans l'ordre, avec leurs raisons, leurs prérequis et les "
+            "points à vérifier, sans changer les scores ni ajouter de formation. "
+            "Sinon, aide à clarifier les objectifs sans prétendre avoir calculé "
+            "une recommandation. Rappelle qu'une recommandation n'est pas une "
+            "décision d'admission. N'invente aucune donnée officielle sur les formations."
         ),
         WorkflowId.RAG: (
             "La demande concerne les informations sur les formations, "
@@ -460,6 +492,15 @@ def construire_consigne_agentique(
     }
 
     instruction = consignes[decision.workflow]
+    
+    # SA-66 : profil incomplet → une seule question, choisie par le code
+    if decision.workflow == WorkflowId.PROFIL and dossier.champs_profil_manquants:
+        question = orientation_service.QUESTIONS.get(dossier.champs_profil_manquants[0])
+        if question:
+            instruction += (
+                " Le profil est incomplet : remercie brièvement le candidat pour les "
+                f"informations données, puis pose UNE seule question : « {question} »"
+            )
 
     return (
         "\n\n"
@@ -742,6 +783,12 @@ def _repondre_interne(
 
     historique = get_historique(db, conversation)
     precedents = [m.contenu for m in historique if m.role == "user"][-2:]
+    
+    # SA-66 : les informations de profil données dans ce message comptent dès maintenant
+    # (sinon l'agent redemanderait ce que le candidat vient de dire).
+    infos_extraites = extraire_infos_memoire(question)
+    if infos_extraites:
+        mettre_a_jour_memoire(db, conversation, infos_extraites)
 
     supervision = None
     consigne_agent = None
@@ -754,7 +801,13 @@ def _repondre_interne(
         supervision = supervisor.traiter(
             question=question,
             utilisateur_id=conversation.utilisateur_id,
+            memoire=get_memoire(conversation),
         )
+        # SA-66 : les informations de profil extraites par le classificateur LLM
+        # sont retenues avant l'appel des outils (recommander_formations les lit).
+        profil_message = profil_du_message(supervision.intent)
+        if profil_message:
+            mettre_a_jour_memoire(db, conversation, profil_message)
         consigne_agent = construire_consigne_agentique(supervision)
     except Exception as erreur:
         logger.warning(
@@ -786,7 +839,7 @@ def _repondre_interne(
     # SA-65 : un outil a renvoyé des données officielles (avec sources) ; elles priment
     # sur le résumé général du catalogue, et la réponse s'en tient à la question posée.
     donnees_outil = bool(contexte_outil)
-    if donnees_outil and consigne_agent:
+    if donnees_outil and consigne_agent and '"recommander_formations"' not in contexte_outil:
         consigne_agent += (
             "\n\nRéponds uniquement à ce que le candidat demande, à partir des données "
             "de l'outil : ne donne pas de tarifs ni de conditions d'admission s'il ne les "
@@ -831,6 +884,7 @@ def _repondre_interne(
     # Une seule génération LLM.
     resultat = llm_service.appeler_llm(messages)
     resultat.donnees_officielles = donnees_outil
+    resultat.source_requise = source_requise(supervision)    
 
     # Une seule persistance de l'échange, uniquement après succès du LLM.
     ajouter_message(
@@ -849,9 +903,7 @@ def _repondre_interne(
         resultat.texte,
     )
 
-    infos_extraites = extraire_infos_memoire(question)
-    if infos_extraites:
-        mettre_a_jour_memoire(db, conversation, infos_extraites)
+   
 
     return reponse, resultat, passages
 

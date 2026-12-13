@@ -267,7 +267,7 @@ def test_repondre_transmet_resultat_outil_au_llm(monkeypatch):
         def __init__(self, db):
             pass
 
-        def traiter(self, question, utilisateur_id=None):
+        def traiter(self, question, utilisateur_id=None, memoire=None):
             return supervision
 
     orchestration = OrchestrationResult(

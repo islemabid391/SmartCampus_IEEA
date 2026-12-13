@@ -56,7 +56,7 @@ def pipeline(monkeypatch):
         def __init__(self, db):
             pass
 
-        def traiter(self, question, utilisateur_id=None):
+        def traiter(self, question, utilisateur_id=None, memoire=None):
             return _supervision()
 
     def faux_llm(messages):
@@ -114,3 +114,39 @@ def test_pas_de_mention_sans_source_si_donnees_officielles():
     assert reponse.contenu == "La Licence en Informatique dure 3 ans."
     chat_endpoint._normaliser_reponse_sans_source(db, reponse, [])            # ancien comportement
     assert chat_endpoint.MESSAGE_SANS_SOURCE_FIABLE in reponse.contenu
+    
+    
+
+
+def test_pas_de_mention_sans_source_pour_une_salutation():
+    reponse = SimpleNamespace(contenu="Bonjour ! Comment puis-je vous aider ?")
+    db = SimpleNamespace(flush=lambda: None)
+    chat_endpoint._normaliser_reponse_sans_source(db, reponse, [], source_requise=False)
+    assert reponse.contenu == "Bonjour ! Comment puis-je vous aider ?"
+
+
+@pytest.mark.parametrize("intention, workflow, requise", [
+    (Intent.SALUTATION, WorkflowId.CLARIFICATION, False),     # « Bonjour »
+    (Intent.HORS_SUJET, WorkflowId.HORS_SUJET, False),
+    (Intent.DONNER_INFO_PROFIL, WorkflowId.PROFIL, False),    # l'agent pose une question de profil
+    (Intent.INCERTAIN, WorkflowId.CLARIFICATION, True),       # question floue : prudence
+    (Intent.QUESTION_PROGRAMME, WorkflowId.RAG, True),        # information officielle
+])
+def test_source_requise_selon_le_workflow(pipeline, monkeypatch, intention, workflow, requise):
+    supervision = SupervisionResult(
+        intent=IntentResult(intent=intention, confidence=0.99),
+        dossier=DossierSnapshot(etape=EtapeDossier.PROFIL_OK),
+        decision=RouteDecision(workflow=workflow, raison="test"),
+    )
+
+    class Superviseur:
+        def __init__(self, db):
+            pass
+
+        def traiter(self, question, utilisateur_id=None, memoire=None):
+            return supervision
+
+    monkeypatch.setattr(chat_service, "AgentSupervisor", Superviseur)
+    monkeypatch.setattr(chat_service, "_executer_orchestration", lambda **kw: None)
+    _reponse, resultat, _passages = _repondre()
+    assert resultat.source_requise is requise    

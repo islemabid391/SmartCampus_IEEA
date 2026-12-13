@@ -1,4 +1,3 @@
-
 from unittest.mock import Mock, patch
 
 import pytest
@@ -57,7 +56,9 @@ class TestAgentSupervisor:
 
         assert resultat.decision.workflow == WorkflowId.PROFIL
         assert resultat.decision.raison == "profil_incomplet"
-        assert len(resultat.dossier.champs_profil_manquants) == 7
+        # SA-66 : diplôme, niveau, domaine et objectif
+        assert resultat.dossier.champs_profil_manquants == [
+            "niveau_scolaire", "section_bac", "centres_interet", "objectif_professionnel"]
 
     def test_candidat_authentifie_profil_incomplet(self):
         db = Mock()
@@ -96,6 +97,13 @@ class TestAgentSupervisor:
             resultat = AgentSupervisor(db, classifier).traiter(
                 "Je cherche une orientation.",
                 utilisateur_id=42,
+                # SA-66 : le profil vient de la conversation, pas du compte
+                memoire={
+                    "niveau_scolaire": "Terminale",
+                    "section_bac": "Mathématiques",
+                    "centres_interet": ["Informatique"],
+                    "objectif_professionnel": "Licence",
+                },
             )
 
         assert resultat.decision.workflow == WorkflowId.ORIENTATION

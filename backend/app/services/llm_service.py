@@ -73,7 +73,7 @@ class LLMReponse:
     duree_ms: int
     # SA-65 : vrai si la réponse s'appuie sur des données officielles renvoyées par un outil
     donnees_officielles: bool = False
-
+    source_requise: bool = True
     @property
     def tronquee(self) -> bool:
         """True si la réponse a été coupée par la limite max_tokens."""

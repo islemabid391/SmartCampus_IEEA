@@ -44,7 +44,16 @@ MOTS_FORMATIONS = {
     "formation", "formations", "filiere",
     "filieres", "specialite", "specialites",
 }
-
+# Demande de recommandation personnalisée (SA-66).
+MOTS_ORIENTATION = {
+    "conseille", "conseilles", "conseiller", "conseil", "recommande", "recommandes",
+    "recommander", "recommandation", "oriente", "orienter", "orientation",
+    "tensa7ni", "tensahni", "nensa7ni", "trecommendi",
+}
+PHRASES_ORIENTATION = (
+    "quelle formation me convient", "quel parcours choisir", "aide moi a choisir",
+    "je ne sais pas quoi choisir", "quoi choisir", "chnowa nakra", "chnoua nakra",
+)
 # Filtres du catalogue reconnus sans LLM (SA-65).
 ETABLISSEMENTS = {"iit", "isb", "isa"}
 
@@ -137,7 +146,17 @@ def selection_par_regles(question: str) -> ToolPlan | None:
             raison="Salutation simple.",
         )
 
-    # 2. Tarifs
+    # 2. Recommandation personnalisée (SA-66) : l'outil compare le profil aux
+    #    prérequis, ou renvoie la question à poser si le profil est incomplet.
+    if contient_mot(texte, MOTS_ORIENTATION) or any(p in texte for p in PHRASES_ORIENTATION):
+        return ToolPlan(
+            decision="outil",
+            outil="recommander_formations",
+            arguments={},
+            raison="Demande de recommandation personnalisée.",
+        )
+
+    # 3. Tarifs
     if contient_mot(texte, MOTS_TARIFS):
         if contient_precision_formation(texte, MOTS_TARIFS):
             return None

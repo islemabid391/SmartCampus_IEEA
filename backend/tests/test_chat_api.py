@@ -44,7 +44,8 @@ def llm_simule(monkeypatch):
     # celui-ci possède ses propres tests dans tests/agents/.
     supervision = SupervisionResult(
         intent=IntentResult(
-            intent=Intent.SALUTATION,
+            # vraie question (pas une salutation) : l'avertissement de source s'applique
+            intent=Intent.INCERTAIN,
             confidence=0.98,
         ),
         dossier=DossierSnapshot(
@@ -60,7 +61,7 @@ def llm_simule(monkeypatch):
         def __init__(self, db):
             self.db = db
 
-        def traiter(self, question, utilisateur_id=None):
+        def traiter(self, question, utilisateur_id=None, memoire=None):
             return supervision
 
     monkeypatch.setattr(
