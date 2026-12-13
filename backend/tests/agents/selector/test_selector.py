@@ -81,3 +81,21 @@ def test_changer_de_filiere_sans_precision():
 
     assert plan is not None
     assert plan.decision == "clarification"
+
+
+
+# --- SA-65 : filtres du catalogue reconnus sans LLM ------------------------------------
+
+def test_catalogue_avec_etablissement_et_cycle():
+    plan = selection_par_regles("Quelles formations proposez-vous à l'ISB ?")
+    assert plan.outil == "lister_formations" and plan.arguments == {"etablissement": "ISB"}
+    plan = selection_par_regles("les formations de licence à l'IIT")
+    assert plan.arguments == {"etablissement": "IIT", "cycle": "licence"}
+    plan = selection_par_regles("chnowa el formations elli 3andkom ?")
+    assert plan.outil == "lister_formations" and plan.arguments == {}
+
+
+def test_catalogue_avec_domaine_laisse_au_llm():
+    # le domaine (informatique, génie civil...) est extrait par le LLM dans « recherche »
+    assert selection_par_regles("Quelles formations en informatique ?") is None
+    assert selection_par_regles("formations en génie civil à l'ISA") is None
