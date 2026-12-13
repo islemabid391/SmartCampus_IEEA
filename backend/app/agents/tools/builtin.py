@@ -48,6 +48,7 @@ WF_SUIVI = "suivi"
 TIMEOUT_LECTURE_S = 5.0
 LONGUEUR_TEXTE_MAX = 800
 MAX_CANDIDATS_AMBIGUS = 5
+MAX_SPECIALITES = 6        # par formation dans une liste
 
 # --- Arguments -----------------------------------------------------------------------
 
@@ -61,8 +62,13 @@ class ArgsListeFormations(OutilEntree):
         default=None, description="Cycle d'études : licence, prepa, ingenieur ou autre"
     )
     etablissement: str | None = Field(
+        
         default=None, max_length=20,
         description="Code de l'établissement (par exemple IIT, ISB ou ISA)",
+    )
+    recherche: str | None = Field(
+        default=None, min_length=2, max_length=100,
+        description="Domaine cité par le candidat (ex. informatique, gestion, génie civil), sinon vide",
     )
 
 
@@ -166,19 +172,49 @@ NOM_PASSERELLES = "consulter_passerelles"
 NOM_ETAT = "lire_etat_dossier"
 
 
+def _fiches_liste(db: Any, lignes: list[tuple[Formation, Etablissement]],
+                  lien: str | None = None) -> list[dict[str, Any]]:
+    """Résumé de chaque formation + ses spécialités (sans tarif ni condition : SA-65)."""
+    specialites = catalogue_service.get_specialites_par_formation(db, [f.id for f, _ in lignes])
+    fiches = []
+    for f, e in lignes:
+        fiche = _resume_formation(f, e)
+        if specialites.get(f.id):                # pas de liste vide : le LLM écrirait « non spécifiées »
+            fiche["specialites"] = specialites[f.id][:MAX_SPECIALITES]
+        if lien:
+            fiche["lien_avec_le_domaine"] = lien
+        fiches.append(fiche)
+    return fiches
+
+
 def _lister_formations(ctx: ToolContext, args: ArgsListeFormations) -> ToolResult:
-    lignes = catalogue_service.lister_formations_publiees(
-        ctx.db, cycle=args.cycle, etablissement_code=args.etablissement
-    )
-    if not lignes:
-        return ToolResult.vide(NOM_LISTER, "Aucune formation publiée ne correspond à ces critères.")
-    return ToolResult.ok(
-        NOM_LISTER,
-        {"formations": [_resume_formation(f, e) for f, e in lignes], "nombre": len(lignes)},
-        [_source_formation(f) for f, _ in lignes],
-    )
-
-
+    if args.recherche:
+        principales, liees = catalogue_service.lister_formations_par_domaine(
+            ctx.db, args.recherche, cycle=args.cycle, etablissement_code=args.etablissement
+        )
+    else:
+        principales = catalogue_service.lister_formations_publiees(
+            ctx.db, cycle=args.cycle, etablissement_code=args.etablissement
+        )
+        liees = []
+    if not principales and not liees:
+        domaine = f" dans le domaine « {args.recherche} »" if args.recherche else ""
+        return ToolResult.vide(NOM_LISTER, f"Aucune formation publiée ne correspond à ces critères{domaine}.")
+    # Une seule liste : un petit modèle recopie une liste complète, mais ignore souvent
+    # un second groupe. Chaque fiche dit si le domaine est dans le nom ou seulement lié.
+    if args.recherche:
+        formations = (_fiches_liste(ctx.db, principales, "dans le nom de la formation")
+                      + _fiches_liste(ctx.db, liees, "formation liée (le domaine est dans sa description)"))
+    else:
+        formations = _fiches_liste(ctx.db, principales)
+    donnees: dict[str, Any] = {"formations": formations, "nombre": len(formations)}
+    if liees:
+        donnees["note"] = (
+            "Présenter TOUTES les formations de la liste : d'abord celles dont le nom cite le domaine, "
+            "puis les formations liées (ex. cycle préparatoire qui mène au cycle ingénieur)."
+        )
+    toutes = principales + liees
+    return ToolResult.ok(NOM_LISTER, donnees, [_source_formation(f) for f, _ in toutes])
 def _consulter_formation(ctx: ToolContext, args: ArgsFormation) -> ToolResult:
     res = _resoudre_formation(ctx.db, args)
     if (echec := _non_resolue(NOM_FORMATION, res)) is not None:
@@ -314,9 +350,10 @@ def _spec(nom, description, exemples, schema, workflows, handler) -> ToolSpec:
 OUTILS_LECTURE: tuple[ToolSpec, ...] = (
     _spec(
         NOM_LISTER,
-        "Liste les formations publiées (licence, prépa, ingénierie...) d'un établissement ou d'un "
-        "cycle. À utiliser quand le candidat demande ce qui existe, sans viser une formation précise.",
-        ("Quelles formations proposez-vous à l'ISB ?", "chnowa el formations elli 3andkom ?"),
+        "Liste les formations publiées d'un établissement, d'un cycle ou d'un domaine (ex. informatique). "
+        "À utiliser quand le candidat demande ce qui existe, sans viser une formation précise.",
+        ("Quelles formations proposez-vous à l'ISB ?", "chnowa el formations elli 3andkom ?",
+         "Quelles formations en informatique ?"),
         ArgsListeFormations,
         (WF_RAG, WF_ORIENTATION),
         _lister_formations,

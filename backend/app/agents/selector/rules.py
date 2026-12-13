@@ -45,6 +45,24 @@ MOTS_FORMATIONS = {
     "filieres", "specialite", "specialites",
 }
 
+# Filtres du catalogue reconnus sans LLM (SA-65).
+ETABLISSEMENTS = {"iit", "isb", "isa"}
+
+CYCLES = {
+    "licence": "licence", "licences": "licence",
+    "prepa": "prepa", "preparatoire": "prepa", "preparatoires": "prepa",
+    "ingenieur": "ingenieur", "ingenieurs": "ingenieur", "ingenierie": "ingenieur",
+    "master": "autre", "masters": "autre", "mastere": "autre", "masteres": "autre",
+}
+
+# Mots courants d'une demande de catalogue, sans information de domaine.
+MOTS_CATALOGUE_NEUTRES = {
+    "proposez", "propose", "proposes", "offrez", "offre", "avez", "disponible",
+    "disponibles", "existe", "existent", "liste", "lister", "toutes", "tous",
+    "votre", "vos", "chez", "ecole", "institut", "cycle", "cycles", "elli", "3andkom",
+    "andkom", "fama", "chniya", "ama", "ou", "a", "i",
+}
+
 # Mots sans valeur suffisante pour identifier une formation.
 
 MOTS_VIDES = {
@@ -156,14 +174,27 @@ def selection_par_regles(question: str) -> ToolPlan | None:
             "Depuis quelle formation souhaitez-vous connaître les passerelles possibles ?",
         )
 
-    # 5. Catalogue général
+    # 5. Catalogue général : établissement et cycle reconnus ici ; un domaine
+    #    (informatique, gestion...) est laissé au LLM, qui remplit « recherche ».
     if contient_mot(texte, MOTS_FORMATIONS):
+        tokens = texte.split()
+        arguments = {}
+        etablissement = next((t for t in tokens if t in ETABLISSEMENTS), None)
+        cycle = next((CYCLES[t] for t in tokens if t in CYCLES), None)
+        if etablissement:
+            arguments["etablissement"] = etablissement.upper()
+        if cycle:
+            arguments["cycle"] = cycle
+        reste = (set(tokens) - MOTS_FORMATIONS - MOTS_VIDES - MOTS_CATALOGUE_NEUTRES
+                 - ETABLISSEMENTS - set(CYCLES))
+        if reste:
+            return None
         return ToolPlan(
             decision="outil",
             outil="lister_formations",
-            arguments={},
+            arguments=arguments,
             raison="Demande explicite du catalogue des formations.",
         )
-
+        
     # 6. Demande non reconnue : délégation au LLM
     return None

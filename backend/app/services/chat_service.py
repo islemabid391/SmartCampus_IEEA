@@ -341,10 +341,17 @@ def rechercher_contexte_rag(
     question: str,
     precedents: list[str] | None = None,
     max_chars_catalogue: int = 2400,
+    inclure_catalogue: bool = True,
 ) -> tuple[str, list[PassageTrouve]]:
-    """Combine le contexte officiel du catalogue et les passages vectoriels retrouvés (SA-54)."""
-    contexte_catalogue = construire_contexte_officiel(
-        db, question, max_chars=max_chars_catalogue
+    """Combine le contexte officiel du catalogue et les passages vectoriels retrouvés (SA-54).
+
+    inclure_catalogue=False (SA-65) : un outil métier a déjà renvoyé les données exactes ;
+    le résumé général du catalogue (tous tarifs et conditions) ne ferait que noyer la réponse.
+    """
+    contexte_catalogue = (
+        construire_contexte_officiel(db, question, max_chars=max_chars_catalogue)
+        if inclure_catalogue
+        else ""
     )
 
     requete_rag = _requete_recherche_rag(question, precedents or [])
@@ -776,6 +783,22 @@ def _repondre_interne(
                 type(erreur).__name__,
             )
 
+    # SA-65 : un outil a renvoyé des données officielles (avec sources) ; elles priment
+    # sur le résumé général du catalogue, et la réponse s'en tient à la question posée.
+    donnees_outil = bool(contexte_outil)
+    if donnees_outil and consigne_agent:
+        consigne_agent += (
+            "\n\nRéponds uniquement à ce que le candidat demande, à partir des données "
+            "de l'outil : ne donne pas de tarifs ni de conditions d'admission s'il ne les "
+            "demande pas."
+        )
+        if '"lister_formations"' in contexte_outil:
+            consigne_agent += (
+                " Présente TOUTES les formations renvoyées par l'outil, chacune avec ses "
+                "spécialités ; celles marquées « formation liée » viennent à part, après les "
+                "autres (par exemple le cycle préparatoire qui donne accès au cycle ingénieur)."
+            )
+
     # Recherche RAG conservée dans le chemin utilisé par l'API.
     contexte_rag = ""
     passages: list[PassageTrouve] = []
@@ -786,6 +809,7 @@ def _repondre_interne(
             question,
             precedents,
             max_chars_catalogue=2400,
+            inclure_catalogue=not donnees_outil,
         )
 
     blocs_officiels = [
@@ -806,6 +830,7 @@ def _repondre_interne(
 
     # Une seule génération LLM.
     resultat = llm_service.appeler_llm(messages)
+    resultat.donnees_officielles = donnees_outil
 
     # Une seule persistance de l'échange, uniquement après succès du LLM.
     ajouter_message(

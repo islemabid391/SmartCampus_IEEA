@@ -117,6 +117,53 @@ def test_lister_refuse_cycle_inconnu(db):
         builtin.ArgsListeFormations(cycle="doctorat")
 
 
+
+# --- SA-65 : recherche par domaine -------------------------------------------------------
+
+def test_lister_par_domaine_avec_synonyme(db):
+    res = _appeler("lister_formations", db, {"recherche": "info"})          # « info » = informatique
+    assert res.statut is StatutOutil.OK
+    assert {f["code"] for f in res.donnees["formations"]} == {"LIC-INFO", "ING-INFO"}
+    res = _appeler("lister_formations", db, {"recherche": "gestion"})
+    assert [f["code"] for f in res.donnees["formations"]] == ["LIC-GES"]
+
+
+def test_lister_domaine_combine_aux_autres_filtres(db):
+    res = _appeler("lister_formations", db, {"recherche": "informatique", "cycle": "licence"})
+    assert [f["code"] for f in res.donnees["formations"]] == ["LIC-INFO"]
+    res = _appeler("lister_formations", db, {"recherche": "informatique", "etablissement": "ISB"})
+    assert res.statut is StatutOutil.VIDE
+
+def test_lister_avec_specialites_sans_tarif_ni_condition(db):
+    res = _appeler("lister_formations", db, {"recherche": "informatique"})
+    fiches = {f["code"]: f for f in res.donnees["formations"]}
+    assert fiches["ING-INFO"]["specialites"] == ["Génie logiciel"]
+    assert "specialites" not in fiches["LIC-INFO"]                       # aucune : champ absent
+    texte = str(res.donnees)
+    assert "5200" not in texte and "tarif" not in texte and "condition" not in texte
+
+
+def test_lister_domaine_formations_liees(db):
+    # la prépa ne cite pas l'informatique dans son nom, seulement dans sa description
+    db.get(builtin.Formation, 3).description = "Mathématiques, physique et informatique."
+    db.flush()
+    res = _appeler("lister_formations", db, {"recherche": "informatique"})
+    liens = {f["code"]: f["lien_avec_le_domaine"] for f in res.donnees["formations"]}
+    assert set(liens) == {"LIC-INFO", "ING-INFO", "PREPA-INT"}                 # une seule liste
+    assert [f["code"] for f in res.donnees["formations"]][-1] == "PREPA-INT"   # liée : en dernier
+    assert liens["PREPA-INT"].startswith("formation liée") and liens["LIC-INFO"] == "dans le nom de la formation"
+    assert res.donnees["nombre"] == 3 and "TOUTES" in res.donnees["note"] and len(res.sources) == 3
+    res = _appeler("lister_formations", db, {"etablissement": "IIT"})          # sans domaine : pas d'étiquette
+    assert "note" not in res.donnees
+    assert all("lien_avec_le_domaine" not in f for f in res.donnees["formations"])
+    
+    
+def test_lister_domaine_absent_ne_renvoie_rien(db):
+    res = _appeler("lister_formations", db, {"recherche": "médecine"})
+    assert res.statut is StatutOutil.VIDE and "médecine" in res.message
+    res = _appeler("lister_formations", db, {"recherche": "brouillon"})     # formation non publiée
+    assert res.statut is StatutOutil.VIDE
+
 # --- consulter_formation ---------------------------------------------------------------
 
 def test_formation_par_id_avec_specialites(db):

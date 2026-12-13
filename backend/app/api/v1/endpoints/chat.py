@@ -74,9 +74,15 @@ def _formater_sources(passages: list[PassageTrouve]) -> list[SourceReponse]:
     return sources
 
 
-def _normaliser_reponse_sans_source(db: Session, reponse, passages: list[PassageTrouve]) -> None:
-    """Garantit une mention explicite d'absence de source vérifiée quand aucun passage n'est trouvé."""
-    if passages:
+def _normaliser_reponse_sans_source(
+    db: Session, reponse, passages: list[PassageTrouve], donnees_officielles: bool = False
+) -> None:
+    """Garantit une mention explicite d'absence de source vérifiée quand aucun passage n'est trouvé.
+
+    SA-65 : rien à ajouter si la réponse s'appuie sur les données officielles d'un outil
+    (formations, conditions, tarifs publiés).
+    """
+    if passages or donnees_officielles:
         return
 
     contenu = (reponse.contenu or "").strip()
@@ -109,7 +115,8 @@ def _repondre(db, conversation, data, session=None) -> ChatResponse:
     except llm_service.LLMError as erreur:
         raise HTTPException(erreur.status_code, erreur.message)
 
-    _normaliser_reponse_sans_source(db, reponse, passages)
+    donnees_officielles = getattr(resultat, "donnees_officielles", False)
+    _normaliser_reponse_sans_source(db, reponse, passages, donnees_officielles)
     sources = _formater_sources(passages)
     return ChatResponse(
         reponse=reponse,
@@ -117,7 +124,7 @@ def _repondre(db, conversation, data, session=None) -> ChatResponse:
         duree_ms=resultat.duree_ms,
         tronquee=resultat.tronquee,
         sources=sources,
-        source_fiable_trouvee=len(sources) > 0,
+        source_fiable_trouvee=len(sources) > 0 or donnees_officielles,
     )
 
 

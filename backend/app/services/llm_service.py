@@ -71,6 +71,8 @@ class LLMReponse:
     tokens_entree: int | None
     tokens_sortie: int | None
     duree_ms: int
+    # SA-65 : vrai si la réponse s'appuie sur des données officielles renvoyées par un outil
+    donnees_officielles: bool = False
 
     @property
     def tronquee(self) -> bool:
