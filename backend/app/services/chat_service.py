@@ -28,6 +28,7 @@ from app.models.catalogue import (
 )
 from app.models.utilisateur import Conversation, Message, SessionVisiteur
 from app.services import llm_service, orientation_service
+from app.services.configuration_agent_service import Configuration, lire_configuration
 from app.services.contexte_service import (
     construire_contexte_officiel as _construire_contexte_officiel_service,  # noqa: F401
     formater_passages_officiels,
@@ -204,9 +205,18 @@ def _score_pertinence(formation: Formation, question_lower: str) -> int:
 
 
 def construire_contexte_officiel(
-    db: Session, question: str, max_chars: int = 2400
+    db: Session,
+    question: str,
+    max_chars: int = 2400,
+    inclure_tarifs: bool = True,
+    inclure_conditions: bool = True,
 ) -> str:
-    """Construit un bloc CONTEXTE OFFICIEL concis et priorisé à partir des données publiées."""
+    """Construit un bloc CONTEXTE OFFICIEL concis et priorisé à partir des données publiées.
+
+    SA-67 : inclure_tarifs / inclure_conditions sont faux quand le responsable a désactivé
+    l'outil consulter_tarifs / consulter_conditions_admission ; ces données ne sont alors
+    pas non plus données au modèle par ce résumé.
+    """
     q = (question or "").lower()
 
     stmt = (
@@ -258,6 +268,8 @@ def construire_contexte_officiel(
         )
         .scalars()
         .all()
+        if inclure_tarifs
+        else []
     )
     tarifs_par_formation: dict[int, list[Tarif]] = {}
     for tarif in tarifs_rows:
@@ -272,6 +284,8 @@ def construire_contexte_officiel(
         )
         .scalars()
         .all()
+        if inclure_conditions
+        else []
     )
     conditions_par_formation: dict[int, list[ConditionAdmission]] = {}
     for cond in conditions_rows:
@@ -300,7 +314,17 @@ def construire_contexte_officiel(
             " Priorité : 'genie info' / 'génie informatique' désigne le cycle ingénieur "
             "(IIT-ING-INFO) et non la licence (IIT-LIC-INFO)."
         )
-
+    if not inclure_tarifs:
+        en_tete += (
+            " L'assistant n'est pas autorisé à communiquer les tarifs : ne donne aucun "
+            "montant et invite à contacter l'administration de l'établissement."
+        )
+    if not inclure_conditions:
+        en_tete += (
+            " L'assistant n'est pas autorisé à communiquer les conditions d'admission : "
+            "invite à contacter l'administration de l'établissement."
+        )
+        
     blocs: list[str] = [en_tete]
     total_chars = len(en_tete)
 
@@ -358,21 +382,30 @@ def rechercher_contexte_rag(
     precedents: list[str] | None = None,
     max_chars_catalogue: int = 2400,
     inclure_catalogue: bool = True,
+    configuration: Configuration | None = None,
 ) -> tuple[str, list[PassageTrouve]]:
     """Combine le contexte officiel du catalogue et les passages vectoriels retrouvés (SA-54).
 
     inclure_catalogue=False (SA-65) : un outil métier a déjà renvoyé les données exactes ;
     le résumé général du catalogue (tous tarifs et conditions) ne ferait que noyer la réponse.
     """
+    # SA-67 : sources autorisées pour l'agent (catalogue officiel, types de documents)
+    configuration = configuration or lire_configuration(db)
     contexte_catalogue = (
-        construire_contexte_officiel(db, question, max_chars=max_chars_catalogue)
-        if inclure_catalogue
+        construire_contexte_officiel(
+            db,
+            question,
+            max_chars=max_chars_catalogue,
+            inclure_tarifs="consulter_tarifs" in configuration.outils_effectifs,
+            inclure_conditions="consulter_conditions_admission" in configuration.outils_effectifs,
+        )
+        if inclure_catalogue and configuration.catalogue_autorise
         else ""
     )
 
     requete_rag = _requete_recherche_rag(question, precedents or [])
     try:
-        passages = rechercher_passages(db, requete_rag)
+        passages = rechercher_passages(db, requete_rag, types_documents=configuration.types_documents)
     except EmbeddingError as exc:
         logger.warning(
             "Recherche RAG ignorée (service d'embedding indisponible) : %s", exc.message
@@ -550,8 +583,8 @@ def _executer_orchestration(
         trace_id=uuid4().hex,
     )
 
-    # Le registre constitue la source de vérité des outils disponibles.
-    registre = construire_registre()
+    # SA-67 : seuls les outils autorisés (et dont la source l'est aussi) sont disponibles.
+    registre = construire_registre(lire_configuration(db).outils_effectifs)
 
     selector = ToolSelector(registre)
     executor = ToolExecutor(registre)
@@ -717,7 +750,9 @@ def construire_messages(
         systeme += (
             "\n\nCONTEXTE OFFICIEL : Aucune source officielle trouvée pour cette demande. "
             "N'invente aucune information administrative et indique que les sources officielles "
-            "ne contiennent pas cette information."
+            "ne contiennent pas cette information. "
+            "Les messages précédents de la conversation ne sont pas une source officielle : "
+            "ne répète aucun montant, tarif, date ou condition d'admission qu'ils contiennent."
         )
 
     connu = texte_memoire(memoire or {})

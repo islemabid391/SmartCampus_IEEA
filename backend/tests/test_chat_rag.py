@@ -90,10 +90,10 @@ def test_repondre_avec_rag_transmet_passages_au_llm(monkeypatch):
     ]
 
     monkeypatch.setattr(
-        chat_service, "construire_contexte_officiel", lambda db, q, max_chars=2400: ""
+        chat_service, "construire_contexte_officiel", lambda db, q, **kw: ""
     )
     monkeypatch.setattr(
-        chat_service, "rechercher_passages", lambda db, q: passages_simules
+        chat_service, "rechercher_passages", lambda db, q, **kw: passages_simules
     )
     monkeypatch.setattr(
         chat_service,
@@ -134,10 +134,10 @@ def test_repondre_avec_rag_transmet_passages_au_llm(monkeypatch):
 def test_repondre_avec_rag_gere_panne_embedding(monkeypatch):
     """Si le service d'embedding est indisponible, le chat continue sans planter."""
     monkeypatch.setattr(
-        chat_service, "construire_contexte_officiel", lambda db, q, max_chars=2400: ""
+        chat_service, "construire_contexte_officiel", lambda db, q, **kw: ""
     )
 
-    def _panne(db, q):
+    def _panne(db, q, **kw):
         raise EmbeddingError("Ollama indisponible")
 
     monkeypatch.setattr(chat_service, "rechercher_passages", _panne)

@@ -15,6 +15,7 @@ from app.api.v1.endpoints import (
     recherche,
     synchronisation,
     preinscriptions,
+    configuration_agent,
 )
 
 # Routeur principal de l'API v1
@@ -62,6 +63,10 @@ api_router.include_router(synchronisation.router)
 
 # Demandes et confirmations de préinscription
 api_router.include_router(preinscriptions.router)
+
+
+# Outils métier et sources autorisés pour l'agent (SA-67)
+api_router.include_router(configuration_agent.router)
 
 # from fastapi import APIRouter
 # from app.api.v1.endpoints import auth

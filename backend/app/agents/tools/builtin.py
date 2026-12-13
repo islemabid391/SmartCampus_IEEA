@@ -475,9 +475,14 @@ OUTILS_LECTURE: tuple[ToolSpec, ...] = (
 )
 
 
-def construire_registre() -> ToolRegistry:
-    """Registre contenant les outils de lecture. Les outils d'écriture viendront avec SA-63."""
+def construire_registre(outils_autorises: frozenset[str] | set[str] | None = None) -> ToolRegistry:
+    """Registre contenant les outils de lecture. Les outils d'écriture viendront avec SA-63.
+
+    outils_autorises (SA-67) : seuls ces outils sont enregistrés ; un outil désactivé n'est
+    donc ni proposé au LLM ni exécutable. None = tous les outils.
+    """
     registre = ToolRegistry()
     for spec in OUTILS_LECTURE:
-        registre.enregistrer(spec)
+        if outils_autorises is None or spec.nom in outils_autorises:
+            registre.enregistrer(spec)
     return registre

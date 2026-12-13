@@ -82,7 +82,7 @@ def installer_outil_test(monkeypatch, contexte_capture):
     monkeypatch.setattr(
         chat_service,
         "construire_registre",
-        lambda: registre,
+        lambda *args: registre,
     )
     monkeypatch.setattr(
         chat_service,
