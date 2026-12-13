@@ -17,6 +17,7 @@ from typing import Any, Literal
 
 from pydantic import Field, model_validator
 
+
 from app.agents.tools.base import (
     NiveauAction,
     OutilEntree,
@@ -30,7 +31,7 @@ from app.agents.tools.registry import ToolRegistry
 from app.core.roles import Role
 from app.models.catalogue import Etablissement, Formation
 from app.models.utilisateur import Conversation
-from app.services import catalogue_service, memoire_service
+from app.services import catalogue_service, memoire_service, orientation_service
 from app.services.condition_admission_service import get_conditions_admission_officielles
 from app.services.tarif_service import get_tarifs_officiels
 
@@ -170,6 +171,7 @@ NOM_CONDITIONS = "consulter_conditions_admission"
 NOM_TARIFS = "consulter_tarifs"
 NOM_PASSERELLES = "consulter_passerelles"
 NOM_ETAT = "lire_etat_dossier"
+NOM_RECOMMANDER = "recommander_formations"
 
 
 def _fiches_liste(db: Any, lignes: list[tuple[Formation, Etablissement]],
@@ -319,7 +321,7 @@ def _lire_etat_dossier(ctx: ToolContext, args: ArgsAucun) -> ToolResult:
     conversation = ctx.db.get(Conversation, ctx.conversation_id) if ctx.conversation_id else None
     if conversation is None or not _conversation_appartient(conversation, ctx):
         return ToolResult.echec(NOM_ETAT, StatutOutil.REFUSE, "Conversation introuvable ou non autorisée.")
-    manquantes = memoire_service.infos_manquantes(conversation)
+    manquantes = orientation_service.champs_manquants(memoire_service.get_memoire(conversation))   # SA-66
     return ToolResult.ok(
         NOM_ETAT,
         {
@@ -329,6 +331,63 @@ def _lire_etat_dossier(ctx: ToolContext, args: ArgsAucun) -> ToolResult:
         },
     )
 
+def _profil_candidat(ctx: ToolContext, conversation: Any) -> dict:
+    """Profil utilisé pour l'orientation : UNIQUEMENT ce qui a été dit dans cette conversation.
+
+    Le profil enregistré sur le compte n'est jamais chargé : si quelqu'un discute depuis le
+    compte d'un autre étudiant, la conversation ne doit pas révéler ni utiliser ses informations.
+    """
+    return memoire_service.get_memoire(conversation)
+
+
+def _fiche_recommandation(ev: orientation_service.Evaluation) -> dict[str, Any]:
+    return {
+        **_resume_formation(ev.formation, ev.etablissement),
+        "score": ev.score,
+        "compatibilite": orientation_service.compatibilite(ev.score),
+        "raisons": ev.raisons,
+        "prerequis": ev.prerequis,
+        "a_verifier": ev.a_verifier,
+    }
+
+
+def _recommander_formations(ctx: ToolContext, args: ArgsAucun) -> ToolResult:
+    conversation = ctx.db.get(Conversation, ctx.conversation_id) if ctx.conversation_id else None
+    if conversation is None or not _conversation_appartient(conversation, ctx):
+        return ToolResult.echec(NOM_RECOMMANDER, StatutOutil.REFUSE, "Conversation introuvable ou non autorisée.")
+    profil = _profil_candidat(ctx, conversation)
+    resultat = orientation_service.recommander(ctx.db, profil)
+
+    if not resultat.complet:                      # SA-66 : profil incomplet → une question
+        return ToolResult(
+            outil=NOM_RECOMMANDER,
+            statut=StatutOutil.CLARIFICATION_REQUISE,
+            donnees={
+                "informations_manquantes": [orientation_service.LIBELLES[c] for c in resultat.champs_manquants],
+                "question_a_poser": resultat.question,
+            },
+            message=f"Profil incomplet : pose seulement cette question au candidat : {resultat.question}",
+        )
+    ecartees = [
+        {"nom": ev.formation.nom, "etablissement": ev.etablissement.code, "raison": ev.exclusion}
+        for ev in resultat.ecartees
+    ]
+    if not resultat.recommandations:
+        raisons = "; ".join(f"{e['nom']} : {e['raison']}" for e in ecartees)
+        return ToolResult.vide(
+            NOM_RECOMMANDER,
+            "Aucune formation publiée ne correspond à ce profil."
+            + (f" Formations du domaine écartées : {raisons}." if raisons else ""),
+        )
+    donnees = {
+        "profil_utilise": {c: profil.get(c) for c in (*orientation_service.CHAMPS_OBLIGATOIRES, "moyenne")},
+        "recommandations": [_fiche_recommandation(ev) for ev in resultat.recommandations],
+        "formations_ecartees": ecartees,
+        "regles": orientation_service.VERSION_REGLES,
+        "avertissement": "Une recommandation n'est pas une décision d'admission.",
+    }
+    sources = [_source_formation(ev.formation) for ev in resultat.recommandations]
+    return ToolResult.ok(NOM_RECOMMANDER, donnees, sources)
 
 # --- Déclarations --------------------------------------------------------------------
 
@@ -402,6 +461,16 @@ OUTILS_LECTURE: tuple[ToolSpec, ...] = (
         ArgsAucun,
         (WF_PROFIL, WF_ORIENTATION, WF_ADMISSION, WF_SUIVI),
         _lire_etat_dossier,
+    ),
+        _spec(
+        NOM_RECOMMANDER,
+        "Recommande 2 à 3 formations publiées selon le profil du candidat (diplôme, niveau, domaine, "
+        "objectif), avec les raisons et les prérequis. Demande l'information manquante si le profil "
+        "est incomplet. À utiliser pour « quelle formation me conseilles-tu ? ».",
+        ("Quelle formation me conseilles-tu ?", "tensa7ni b chnowa nakra ?", "aide-moi à choisir une formation"),
+        ArgsAucun,
+        (WF_ORIENTATION, WF_PROFIL),
+        _recommander_formations,
     ),
 )
 

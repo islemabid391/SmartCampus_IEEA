@@ -42,11 +42,17 @@ class ToolSelector:
         plan = selection_par_regles(question)
 
         if plan is not None:
-            return self._valider_plan(
-                plan=plan,
-                role=role,
-                workflow=workflow,
-            )
+            try:
+                return self._valider_plan(
+                    plan=plan,
+                    role=role,
+                    workflow=workflow,
+                )
+            except SelectionInvalide:
+                # SA-66 : l'outil de la règle n'est pas autorisé dans ce workflow
+                # (ex. recommandation demandée pendant une question de programme) :
+                # le LLM choisit parmi les outils autorisés.
+                pass
 
         # 2. Récupérer les outils autorisés
         catalogue = self.registre.catalogue_pour_llm(
