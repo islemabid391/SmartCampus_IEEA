@@ -98,6 +98,75 @@ def _tesseract(image: Image.Image, commande: str, langues: str, config: ConfigEx
     return cp.stdout.decode("utf-8", errors="replace")
 
 
+def _corriger_chiffres_second_passage(
+    image: Image.Image,
+    mots: list[dict],
+    commande: str,
+    langues: str,
+    config: ConfigExtraction,
+) -> None:
+    """Corrige les chiffres ambigus sans modifier les mots arabes."""
+    parties = langues.split("+")
+    if "ara" not in parties or "eng" not in parties:
+        return
+    if parties.index("ara") > parties.index("eng"):
+        return
+
+    # La seconde passe privil?gie le fran?ais et l'anglais.
+    secondaires = [l for l in parties if l != "ara"]
+    secondaires.append("ara")
+    langues_secondaires = "+".join(secondaires)
+
+    try:
+        tsv = _tesseract(
+            image, commande, langues_secondaires, config, psm=3
+        )
+        candidats, _ = _mots_tsv(tsv, config)
+    except (OSError, RuntimeError, subprocess.SubprocessError):
+        return
+
+    for mot in mots:
+        texte = mot["text"]
+
+        # Seuls les chiffres isol?s ou les tokens num?riques sont concern?s.
+        if not texte.isdigit():
+            continue
+
+        meilleur = None
+        meilleur_recouvrement = 0.0
+
+        for candidat in candidats:
+            autre = candidat["text"]
+            if not autre.isdigit() or len(autre) <= len(texte):
+                continue
+
+            intersection_x = max(
+                0,
+                min(mot["x1"], candidat["x1"])
+                - max(mot["x0"], candidat["x0"]),
+            )
+            intersection_y = max(
+                0,
+                min(mot["bottom"], candidat["bottom"])
+                - max(mot["top"], candidat["top"]),
+            )
+            intersection = intersection_x * intersection_y
+
+            aire = max(
+                1,
+                (mot["x1"] - mot["x0"])
+                * (mot["bottom"] - mot["top"]),
+            )
+            recouvrement = intersection / aire
+
+            if recouvrement > meilleur_recouvrement:
+                meilleur = candidat
+                meilleur_recouvrement = recouvrement
+
+        if meilleur is not None and meilleur_recouvrement >= 0.5:
+            mot["text"] = meilleur["text"]
+
+
 def ocr_image(
     img,
     commande: str,
@@ -123,6 +192,11 @@ def ocr_image(
         # ou lues avec une confiance trop faible (selon la version de Tesseract)
         recuperes = _recuperer(image, mots, commande, langues, config)
         confiances += [m["conf"] for m in recuperes]   
+    if recuperer and psm == 3:
+        _corriger_chiffres_second_passage(
+            image, mots, commande, langues, config
+        )
+
     return _resultat(mots + recuperes, confiances, config, decalage_y_px)
 
 

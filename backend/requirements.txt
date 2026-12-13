@@ -13,7 +13,7 @@ python-docx>=1.1,<2.0        # SA-44 : extraction DOCX
 reportlab>=4.0,<5.0          # SA-44 : génère des PDF pour les tests uniquement
 pgvector>=0.3,<1.0           # SA-46 : type vector pour SQLAlchemy
 numpy>=1.26,<3.0             # SA-46 : utilisé par pgvector pour lire les vecteurs
-
+Pillow==13.0.0
 # fastapi[standard]
 # pydantic-settings
 # pytest
@@ -43,3 +43,4 @@ numpy>=1.26,<3.0             # SA-46 : utilisé par pgvector pour lire les vecte
 #     - À coordonner avec l'équipe (SA-28) pour s'assurer que le module de vérification 
 #       de l'authentification utilise la même méthode de hachage pour les comptes de démo.
 # """
+

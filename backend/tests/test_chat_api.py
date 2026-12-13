@@ -22,16 +22,70 @@ def conversation_id(client, entetes):
     return client.post("/api/v1/conversations", headers=entetes).json()["id"]
 
 
+
 @pytest.fixture
 def llm_simule(monkeypatch):
-    """Remplace l'appel au vrai LLM : aucune clé ni réseau nécessaires."""
+    """Simule uniquement la génération finale du chat."""
+
+    from app.agents.router import (
+        DossierSnapshot,
+        EtapeDossier,
+        Intent,
+        IntentResult,
+        RouteDecision,
+        WorkflowId,
+    )
+    from app.agents.supervisor import SupervisionResult
+    from app.services import chat_service
+
     appels = []
+
+    # Les tests API ne testent pas le classificateur :
+    # celui-ci possède ses propres tests dans tests/agents/.
+    supervision = SupervisionResult(
+        intent=IntentResult(
+            intent=Intent.SALUTATION,
+            confidence=0.98,
+        ),
+        dossier=DossierSnapshot(
+            etape=EtapeDossier.PROFIL_INCOMPLET,
+        ),
+        decision=RouteDecision(
+            workflow=WorkflowId.CLARIFICATION,
+            raison="supervision_simulee_test_api",
+        ),
+    )
+
+    class FauxSupervisor:
+        def __init__(self, db):
+            self.db = db
+
+        def traiter(self, question, utilisateur_id=None):
+            return supervision
+
+    monkeypatch.setattr(
+        chat_service,
+        "AgentSupervisor",
+        FauxSupervisor,
+    )
 
     def faux(messages, http_client=None):
         appels.append(messages)
-        return LLMReponse("Voici la réponse.", "modele-test", "stop", 10, 5, 42)
+        return LLMReponse(
+            "Voici la réponse.",
+            "modele-test",
+            "stop",
+            10,
+            5,
+            42,
+        )
 
-    monkeypatch.setattr(llm_service, "appeler_llm", faux)
+    monkeypatch.setattr(
+        llm_service,
+        "appeler_llm",
+        faux,
+    )
+
     return appels
 
 
