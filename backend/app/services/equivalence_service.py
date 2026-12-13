@@ -1,9 +1,8 @@
 """Service métier de gestion des dossiers, documents et matières d'équivalence (SA-70)."""
 
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 import hashlib
 from pathlib import Path
-import re
 import uuid
 
 from fastapi import HTTPException, UploadFile, status
@@ -14,6 +13,8 @@ from app.models.catalogue import Formation
 from app.models.equivalence import DocumentEquivalence, MatiereCandidat
 from app.models.utilisateur import DemandeEquivalence, Utilisateur
 from app.services.extraction.service import extraire_document
+from app.services.extraction_matieres import PROMPT_EXTRACTION, valider_matieres
+from app.services.llm_service import appeler_llm
 
 EXTENSIONS_AUTORISEES: dict[str, str] = {
     ".pdf": "application/pdf",
@@ -21,6 +22,8 @@ EXTENSIONS_AUTORISEES: dict[str, str] = {
 }
 TAILLE_MAX_OCTETS = 10 * 1024 * 1024  # 10 Mo
 DOSSIER_STOCKAGE_PRIVE = Path("/app/storage/equivalences")
+MAX_CARACTERES_SOURCE = 12_000
+SEUIL_CARACTERES_LISIBLES = 30
 
 
 def _verifier_formation_eligible(db: Session, formation_id: int) -> Formation:
@@ -149,7 +152,7 @@ def _valider_et_lire_fichier(fichier: UploadFile) -> tuple[bytes, str, str]:
 
 
 def _extraire_texte_fichier(contenu: bytes, nom_fichier: str) -> tuple[str, list[str]]:
-    """Appelle extraire_document de app.services.extraction.service."""
+    """Appelle extraire_document du service d'extraction (SA-44)."""
     avertissements: list[str] = []
     doc_extrait = extraire_document(contenu, nom_fichier=nom_fichier)
 
@@ -172,67 +175,18 @@ def _extraire_texte_fichier(contenu: bytes, nom_fichier: str) -> tuple[str, list
     return "\n".join(morceaux), avertissements
 
 
-def _parser_matieres_depuis_texte(texte: str) -> list[dict]:
-    """Extrait des propositions structurées de matières depuis le texte extrait."""
-    propositions: list[dict] = []
-    lignes = [l.strip(" \t-•*") for l in (texte or "").splitlines() if l.strip()]
-
-    for ligne in lignes:
-        if len(ligne) < 3:
-            continue
-        if re.fullmatch(r"(page\s+\d+(\s*/\s*\d+)?|relev[ée]\s+de\s+notes?)", ligne.lower()):
-            continue
-
-        parties = [p.strip() for p in re.split(r"\s+\|\s+|\s+;\s+", ligne) if p.strip()]
-        intitule = parties[0][:255]
-
-        credits: Decimal | None = None
-        volume_horaire: Decimal | None = None
-        note: Decimal | None = None
-        description_parts: list[str] = []
-
-        for part in parties[1:]:
-            m_cred = re.search(r"(\d+(?:[.,]\d+)?)\s*(?:ects|cr[ée]dits?)", part.lower())
-            m_vol = re.search(r"(\d+(?:[.,]\d+)?)\s*h", part.lower())
-            m_note = re.search(r"(?:note\s*[:=]?\s*)?(\d+(?:[.,]\d+)?)\s*/\s*20", part.lower())
-
-            if m_cred and credits is None:
-                try:
-                    credits = Decimal(m_cred.group(1).replace(",", "."))
-                except InvalidOperation:
-                    pass
-            elif m_vol and volume_horaire is None:
-                try:
-                    volume_horaire = Decimal(m_vol.group(1).replace(",", "."))
-                except InvalidOperation:
-                    pass
-            elif m_note and note is None:
-                try:
-                    val_note = Decimal(m_note.group(1).replace(",", "."))
-                    if Decimal("0") <= val_note <= Decimal("20"):
-                        note = val_note
-                except InvalidOperation:
-                    pass
-            else:
-                description_parts.append(part)
-
-        confiance = (
-            "haute"
-            if (credits is not None or volume_horaire is not None or note is not None)
-            else "faible"
-        )
-        propositions.append(
-            {
-                "intitule": intitule,
-                "description": " - ".join(description_parts) if description_parts else None,
-                "credits": credits,
-                "volume_horaire": volume_horaire,
-                "note": note,
-                "confiance": confiance,
-            }
-        )
-
-    return propositions
+def _appeler_llm_extraction(texte_tronque: str, llm_fn=None) -> str:
+    messages = [
+        {"role": "system", "content": PROMPT_EXTRACTION},
+        {"role": "user", "content": texte_tronque},
+    ]
+    caller = llm_fn if callable(llm_fn) else appeler_llm
+    reponse = caller(messages)
+    if isinstance(reponse, str):
+        return reponse
+    if isinstance(reponse, dict):
+        return str(reponse.get("texte") or reponse.get("content") or "")
+    return str(getattr(reponse, "texte", "") or "")
 
 
 def deposer_document_equivalence(
@@ -241,6 +195,7 @@ def deposer_document_equivalence(
     utilisateur: Utilisateur,
     fichier: UploadFile,
     type_document: str,
+    llm_fn=None,
 ) -> tuple[DocumentEquivalence, list[MatiereCandidat], list[str]]:
     if not utilisateur.consentement_rgpd:
         raise HTTPException(
@@ -258,6 +213,7 @@ def deposer_document_equivalence(
     contenu, ext, mime_type = _valider_et_lire_fichier(fichier)
     empreinte = hashlib.sha256(contenu).hexdigest()
 
+    # 1. Enregistrer le fichier (nom UUID) et la ligne document_equivalence
     repertoire_cible = DOSSIER_STOCKAGE_PRIVE / str(demande.id)
     repertoire_cible.mkdir(parents=True, exist_ok=True)
     nom_stockage = f"{uuid.uuid4().hex}{ext}"
@@ -280,38 +236,76 @@ def deposer_document_equivalence(
     db.add(document)
     db.flush()
 
+    # 2. Extraire le texte avec le service de SA-44
     texte_extrait, avertissements = _extraire_texte_fichier(contenu, nom_affichage)
-    propositions = _parser_matieres_depuis_texte(texte_extrait)
+    texte_nettoye = (texte_extrait or "").strip()
 
-    if not texte_extrait.strip():
+    if len(texte_nettoye) < SEUIL_CARACTERES_LISIBLES:
         document.statut_extraction = "illisible"
-        document.message_extraction = "Aucun texte exploitable n'a pu être extrait du fichier."
-        avertissements.append(document.message_extraction)
-    elif not propositions:
-        document.statut_extraction = "partielle"
-        document.message_extraction = (
-            "Texte extrait mais aucune matière structurée n'a été détectée automatiquement."
+        msg = (
+            "Le document contient peu ou pas de texte exploitable : "
+            "veuillez saisir vos matières manuellement."
         )
-        avertissements.append(document.message_extraction)
-    else:
-        document.statut_extraction = "ok"
-        document.message_extraction = f"{len(propositions)} matière(s) extraite(s) automatiquement."
+        document.message_extraction = msg
+        avertissements.append(msg)
+        db.commit()
+        db.refresh(document)
+        return document, [], avertissements
 
+    # 3. Appeler le LLM avec PROMPT_EXTRACTION et le texte tronqué
+    texte_source = texte_nettoye[:MAX_CARACTERES_SOURCE]
+    if len(texte_nettoye) > MAX_CARACTERES_SOURCE:
+        avertissements.append(
+            f"Texte tronqué à {MAX_CARACTERES_SOURCE} caractères pour l'analyse automatique."
+        )
+
+    try:
+        reponse_llm = _appeler_llm_extraction(texte_source, llm_fn=llm_fn)
+        # 4. Passer la réponse par valider_matieres(reponse_llm, texte_source)
+        matieres_validees = valider_matieres(reponse_llm, texte_source)
+    except Exception as exc:
+        # Résilience : garder le fichier, passer en 'partielle' sans faire échouer le dépôt
+        document.statut_extraction = "partielle"
+        msg = (
+            "Extraction automatique indisponible : "
+            "le document est conservé, vous pouvez saisir vos matières manuellement."
+        )
+        document.message_extraction = msg
+        avertissements.append(f"{msg} ({exc})")
+        db.commit()
+        db.refresh(document)
+        return document, [], avertissements
+
+    # 5. Enregistrer les matiere_candidat avec leur confiance
     matieres_creees: list[MatiereCandidat] = []
-    for prop in propositions:
+    for item in matieres_validees:
         matiere = MatiereCandidat(
             demande_id=demande.id,
             document_id=document.id,
-            intitule=prop["intitule"],
-            description=prop["description"],
-            credits=prop["credits"],
-            volume_horaire=prop["volume_horaire"],
-            note=prop["note"],
+            intitule=item["intitule"],
+            description=item["description"],
+            credits=item["credits"],
+            volume_horaire=item["volume_horaire"],
+            note=item["note"],
             origine="extraite",
-            confiance=prop["confiance"],
+            confiance=item["confiance"],
         )
         db.add(matiere)
         matieres_creees.append(matiere)
+
+    if matieres_creees:
+        document.statut_extraction = "ok"
+        document.message_extraction = (
+            f"{len(matieres_creees)} matière(s) extraite(s) et validée(s)."
+        )
+    else:
+        document.statut_extraction = "partielle"
+        msg = (
+            "Aucune matière validée automatiquement : "
+            "vous pouvez saisir ou corriger vos matières manuellement."
+        )
+        document.message_extraction = msg
+        avertissements.append(msg)
 
     db.commit()
     db.refresh(document)
