@@ -123,22 +123,43 @@ def test_historique_transmis_au_llm(faux_llm):
         r1 = client.post(
             f"/api/v1/conversations/{cid}/chat",
             headers={"x-session-token": token},
-            json={"contenu": "Mon prenom est Salma.", "langue": "fr"},
+            json={
+                "contenu": "Mon prenom est Salma.",
+                "langue": "fr",
+            },
         )
         assert r1.status_code == 200
 
         r2 = client.post(
             f"/api/v1/conversations/{cid}/chat",
             headers={"x-session-token": token},
-            json={"contenu": "Quel est mon prenom ?", "langue": "fr"},
+            json={
+                "contenu": "Quel est mon prenom ?",
+                "langue": "fr",
+            },
         )
         assert r2.status_code == 200
 
-        assert len(faux_llm.appels) == 2
-        contenus_appel_2 = " ".join(m["content"] for m in faux_llm.appels[1])
-        assert "Mon prenom est Salma." in contenus_appel_2
-        assert "Quel est mon prenom ?" in contenus_appel_2
+        # Le classificateur et l'assistant peuvent chacun appeler le LLM.
+        assert len(faux_llm.appels) >= 2
 
+        # Vérifier qu'au moins un appel contient les deux messages.
+        appels_avec_historique = [
+            appel
+            for appel in faux_llm.appels
+            if (
+                "Mon prenom est Salma."
+                in " ".join(m.get("content", "") for m in appel)
+                and
+                "Quel est mon prenom ?"
+                in " ".join(m.get("content", "") for m in appel)
+            )
+        ]
+
+        assert appels_avec_historique, (
+            "L'historique de la conversation n'a pas été transmis "
+            "au LLM lors du deuxième échange."
+        )
 
 def test_sessions_isolees(faux_llm):
     with TestClient(app) as client:

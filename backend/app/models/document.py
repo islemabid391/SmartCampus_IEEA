@@ -145,13 +145,26 @@ class HistoriqueDocument(Base):
     """
     __tablename__ = "historique_document"
     __table_args__ = (
-        CheckConstraint("objet IN ('document','version')", name="objet"),
-        CheckConstraint(
-            "type_operation IN ('ajout','modification','suppression')", name="type_operation",
-        ),
-    )
+    CheckConstraint(
+        "objet IN ('document','version')",
+        name="objet",
+    ),
+    CheckConstraint(
+        "type_operation IN ('ajout','modification','suppression')",
+        name="type_operation",
+    ),
+    Index(
+        "ix_historique_document_document",
+        "document_id",
+        text("date_changement DESC"),
+    ),
+    Index(
+        "ix_historique_document_tache",
+        "tache_id",
+    ),
+)
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    document_id: Mapped[int] = mapped_column(Integer, index=True)
+    document_id: Mapped[int] = mapped_column(Integer)
     version_id: Mapped[int | None] = mapped_column(Integer)
     objet: Mapped[str] = mapped_column(String(20))
     type_operation: Mapped[str] = mapped_column(String(20))
@@ -160,6 +173,6 @@ class HistoriqueDocument(Base):
     )
     details: Mapped[dict] = mapped_column(JSONB, server_default=text("'{}'::jsonb"))
     tache_id: Mapped[int | None] = mapped_column(
-        ForeignKey("tache_synchronisation.id", ondelete="SET NULL"), index=True
-    )
+    ForeignKey("tache_synchronisation.id", ondelete="SET NULL")
+     )
     date_changement: Mapped[datetime] = mapped_column(TZ, server_default=func.now())
