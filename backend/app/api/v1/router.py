@@ -68,6 +68,11 @@ api_router.include_router(preinscriptions.router)
 # Outils métier et sources autorisés pour l'agent (SA-67)
 api_router.include_router(configuration_agent.router)
 
+
+# Demandes d'équivalence (SA-70)
+from app.api.v1.endpoints import equivalences
+api_router.include_router(equivalences.router)
+
 # from fastapi import APIRouter
 # from app.api.v1.endpoints import auth
 # from app.api.v1.endpoints import preinscriptions
