@@ -8,6 +8,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Numeric,
+    SmallInteger,
     String,
     Text,
 )
@@ -107,17 +108,15 @@ class ProgrammeMatiere(Base):
     __tablename__ = "programme_matiere"
 
     programme_id: Mapped[int] = mapped_column(
-        ForeignKey("programme.id", ondelete="CASCADE"),
-        primary_key=True,
+        ForeignKey("programme.id", ondelete="CASCADE"), primary_key=True
     )
     matiere_id: Mapped[int] = mapped_column(
-        ForeignKey("matiere.id", ondelete="CASCADE"),
-        primary_key=True,
-        index=True,
+        ForeignKey("matiere.id", ondelete="CASCADE"), primary_key=True
     )
-    semestre: Mapped[int | None]
-    credits: Mapped[Decimal | None] = mapped_column(Numeric(4, 1))
-    coefficient: Mapped[Decimal | None] = mapped_column(Numeric(4, 2))
+    semestre: Mapped[int | None] = mapped_column(SmallInteger, nullable=True)
+    credits: Mapped[Decimal | None] = mapped_column(Numeric(5, 2), nullable=True)
+    coefficient: Mapped[Decimal | None] = mapped_column(Numeric(5, 2), nullable=True)
+    volume_horaire: Mapped[Decimal | None] = mapped_column(Numeric(6, 1), nullable=True)
 
 
 class ConditionAdmission(Base):
