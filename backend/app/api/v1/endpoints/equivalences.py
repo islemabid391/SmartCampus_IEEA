@@ -16,6 +16,26 @@ from app.schemas.equivalence import (
 )
 from app.services import equivalence_service
 
+from fastapi import APIRouter, Depends, Path, Query, status
+from sqlalchemy.orm import Session
+
+from app.api.deps import get_db, require_candidat, require_roles
+from app.models.utilisateur import Utilisateur
+from app.schemas.rapport_equivalence import (
+    MENTION_INDICATIVE,
+    DecisionEquivalenceRequest,
+    RapportEquivalenceResponse,
+    RapportSommaireResponse,
+)
+from app.services import equivalence_service, rapport_service
+
+responsable_router = APIRouter(
+    prefix="/responsable/equivalences",
+    tags=["Équivalences (Responsable)"],
+)
+require_responsable = require_roles("responsable")
+
+
 router = APIRouter(prefix="/me/equivalences", tags=["Équivalences (Candidat)"])
 
 
@@ -197,3 +217,138 @@ def supprimer_matiere(
         matiere_id=matiere_id,
     )
     return None
+
+
+def _assembler_rapport_response(rapport, correspondances) -> RapportEquivalenceResponse:
+    return RapportEquivalenceResponse(
+        id=rapport.id,
+        demande_id=rapport.demande_id,
+        version=rapport.version,
+        formation_cible_id=rapport.formation_cible_id,
+        taux_indicatif=rapport.taux_indicatif,
+        methode=rapport.methode,
+        avertissements=list(rapport.avertissements or []),
+        statut=rapport.statut,
+        decide_par_id=rapport.decide_par_id,
+        date_decision=rapport.date_decision,
+        commentaire_decision=rapport.commentaire_decision,
+        date_generation=rapport.date_generation,
+        mention_legale=MENTION_INDICATIVE,
+        correspondances=correspondances,
+    )
+
+
+@router.post(
+    "/{demande_id}/analyse",
+    response_model=RapportEquivalenceResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Générer le rapport d'analyse d'équivalence (estimation indicative)",
+)
+def lancer_analyse_candidat(
+    demande_id: int = Path(gt=0),
+    utilisateur: Utilisateur = Depends(require_candidat),
+    db: Session = Depends(get_db),
+):
+    equivalence_service.get_demande_candidat_ou_404(
+        db=db,
+        demande_id=demande_id,
+        utilisateur_id=utilisateur.id,
+    )
+    rapport, correspondances = rapport_service.generer_rapport(db=db, demande_id=demande_id)
+    return _assembler_rapport_response(rapport, correspondances)
+
+
+@router.get(
+    "/{demande_id}/rapport",
+    response_model=RapportEquivalenceResponse,
+    summary="Consulter mon rapport d'équivalence (estimation indicative, non officielle)",
+)
+def consulter_rapport_candidat(
+    demande_id: int = Path(gt=0),
+    utilisateur: Utilisateur = Depends(require_candidat),
+    db: Session = Depends(get_db),
+):
+    equivalence_service.get_demande_candidat_ou_404(
+        db=db,
+        demande_id=demande_id,
+        utilisateur_id=utilisateur.id,
+    )
+    rapport, correspondances = rapport_service.consulter_dernier_rapport(
+        db=db,
+        demande_id=demande_id,
+    )
+    return _assembler_rapport_response(rapport, correspondances)
+
+
+@responsable_router.get(
+    "",
+    response_model=list[RapportSommaireResponse],
+    summary="Lister les rapports d'équivalence de mon établissement",
+)
+def lister_rapports_a_examiner(
+    statut: str = Query(default="a_examiner"),
+    responsable: Utilisateur = Depends(require_responsable),
+    db: Session = Depends(get_db),
+):
+    rapports = rapport_service.lister_rapports_responsable(
+        db=db,
+        responsable=responsable,
+        statut=statut,
+    )
+    return [
+        RapportSommaireResponse(
+            id=r.id,
+            demande_id=r.demande_id,
+            version=r.version,
+            formation_cible_id=r.formation_cible_id,
+            taux_indicatif=r.taux_indicatif,
+            statut=r.statut,
+            date_generation=r.date_generation,
+            mention_legale=MENTION_INDICATIVE,
+        )
+        for r in rapports
+    ]
+
+
+@responsable_router.get(
+    "/{demande_id}/rapport",
+    response_model=RapportEquivalenceResponse,
+    summary="Consulter le détail complet d'un rapport d'équivalence",
+)
+def consulter_rapport_responsable(
+    demande_id: int = Path(gt=0),
+    responsable: Utilisateur = Depends(require_responsable),
+    db: Session = Depends(get_db),
+):
+    rapport, correspondances = rapport_service.consulter_dernier_rapport(
+        db=db,
+        demande_id=demande_id,
+    )
+    rapport_service._verifier_etablissement_responsable(
+        db=db,
+        responsable=responsable,
+        formation_id=rapport.formation_cible_id,
+    )
+    return _assembler_rapport_response(rapport, correspondances)
+
+
+@responsable_router.post(
+    "/{demande_id}/decision",
+    response_model=RapportEquivalenceResponse,
+    summary="Valider ou refuser un rapport d'équivalence",
+)
+def decider_rapport_responsable(
+    payload: DecisionEquivalenceRequest,
+    demande_id: int = Path(gt=0),
+    responsable: Utilisateur = Depends(require_responsable),
+    db: Session = Depends(get_db),
+):
+    rapport, correspondances = rapport_service.decider_rapport(
+        db=db,
+        demande_id=demande_id,
+        responsable=responsable,
+        decision=payload.decision,
+        commentaire=payload.commentaire,
+    )
+    return _assembler_rapport_response(rapport, correspondances)
+

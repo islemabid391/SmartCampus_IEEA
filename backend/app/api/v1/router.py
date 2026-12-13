@@ -73,6 +73,11 @@ api_router.include_router(configuration_agent.router)
 from app.api.v1.endpoints import equivalences
 api_router.include_router(equivalences.router)
 
+# Responsables : consultation et décision sur les rapports d'équivalence (SA-72)
+api_router.include_router(equivalences.router)
+api_router.include_router(equivalences.responsable_router)
+
+
 # from fastapi import APIRouter
 # from app.api.v1.endpoints import auth
 # from app.api.v1.endpoints import preinscriptions
