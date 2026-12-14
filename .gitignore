@@ -18,3 +18,7 @@ backend/.env
 frontend/.env.local
 evaluation/llm/.env
 backend/storage/
+# Sauvegardes locales et fichiers de travail (ne jamais commiter)
+backups/
+*.dump
+*.patch

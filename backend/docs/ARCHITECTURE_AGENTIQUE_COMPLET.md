@@ -1,7 +1,9 @@
 # Architecture agentique — SmartCampus AI
 
 > **Document de référence (SA-61).** Emplacement conseillé dans le dépôt : `backend/docs/ARCHITECTURE_AGENTIQUE.md`.
-> **Statut :** proposé · **Dernière mise à jour :** 2026-12-10
+> **Statut :** révision 3 : Router + boucle ReAct bornée + vérification de fraîcheur · **Dernière mise à jour :** 2026-12-14
+> **Révision 3 :** les documents indexés pouvant être obsolètes, une **vérification de fraîcheur** en deux couches est ajoutée : veille planifiée des sites officiels (§12.5) et vérification ciblée des informations volatiles dans le chat (§7.5). La comparaison est déterministe ; aucun agent LLM supplémentaire n’est introduit.
+> **Révision 2 :** suite à la recommandation de l’encadrant, le superviseur devient un **router à deux niveaux** (workflow, puis mode d’exécution) et une **boucle ReAct bornée** est ajoutée pour les demandes complexes (§5.4 et §5.5). Le cœur de la révision 1 (workflows, règles métier, actions contrôlées) est inchangé.
 > **Périmètre :** orchestration de l’assistant d’orientation (conversation, profil, orientation, RAG, préinscription et QCM, suivi).
 > Les blocs de code sont des **squelettes de contrat** à adapter, pas du code testé.
 
@@ -11,7 +13,7 @@
 2. [Vue d’ensemble](#2-vue-densemble)
 3. [Structure du code](#3-structure-du-code)
 4. [Contrat d’état : `AgentState`](#4-contrat-détat--agentstate)
-5. [Superviseur](#5-superviseur)
+5. [Superviseur, Router et boucle ReAct bornée](#5-superviseur-router-et-boucle-react-bornée)
 6. [Workflows spécialisés](#6-workflows-spécialisés)
 7. [Workflow RAG](#7-workflow-rag)
 8. [Actions métier et `interrupt()`](#8-actions-métier-et-interrupt)
@@ -32,16 +34,18 @@
 
 | # | Principe | Conséquence concrète |
 |---|---|---|
-| P1 | **Le code pilote, le LLM assiste.** | Le LLM comprend, extrait, explique et rédige. Il ne choisit ni les étapes du processus ni les actions. |
+| P1 | **Le code pilote, le LLM assiste.** | Le LLM comprend, extrait, explique et rédige. Il ne choisit ni les étapes du processus ni les actions officielles. Dans la boucle ReAct, il peut seulement **proposer** l’outil de lecture suivant ; le code valide chaque proposition (§5.5). |
 | P2 | **Aucune transition métier décidée par le LLM.** | `WorkflowRouter` est une fonction Python pure, testable exhaustivement. |
 | P3 | **Trois mémoires séparées.** | Checkpointer (exécution), PostgreSQL (métier), pgvector (documents). |
 | P4 | **Toute action officielle se fait en trois temps.** | Préparer, confirmer (`interrupt`), exécuter. Aucun effet de bord avant `interrupt`. |
 | P5 | **L’identité ne vient jamais du LLM.** | `candidat_id`, rôle et cibles viennent du JWT et de la base. |
 | P6 | **Garde-fous en code, indépendants du prompt.** | Citations, chiffres, promesses et permissions sont vérifiés après génération. |
-| P7 | **Budget : 2 appels LLM par message typique (3 maximum).** | Règles en Python, LLM seulement pour comprendre, extraire, générer. |
+| P7 | **Budget : 2 appels LLM par message typique, 3 maximum en mode direct, 5 maximum en mode ReAct.** | Règles en Python, LLM seulement pour comprendre, extraire, proposer un outil et générer. La boucle ReAct est limitée à 3 étapes. |
 | P8 | **Indépendant du fournisseur de modèle.** | Réutiliser `llm_service` (API compatible OpenAI : Ollama local ou Groq). |
 | P9 | **Dégradation gracieuse.** | Si le graphe échoue, repli sur le chat simple existant avec message honnête. |
 | P10 | **Tout est mesuré.** | Trace par tour, latence par nœud et par workflow, métriques d’évaluation en CI. |
+| P11 | **Autonomie bornée.** | ReAct uniquement quand le router le décide, uniquement avec des outils de niveau 0 (lecture), avec un nombre d’étapes, un temps et des outils limités. |
+| P12 | **Fraîcheur vérifiée, comparaison en code.** | Les informations volatiles (tarifs, dates, conditions) issues d’une source ancienne sont comparées au site officiel ; la comparaison est faite en Python, jamais par le LLM ; une divergence est signalée et validée par un humain. |
 
 ---
 
@@ -53,12 +57,16 @@ flowchart TD
     API --> PRE["Prétraitement : STT + normalisation"]
     PRE --> IC["IntentClassifier"]
     IC --> BSM["BusinessStateManager"]
-    BSM --> WR["WorkflowRouter"]
+    BSM --> WR["WorkflowRouter<br/>niveau 1 : workflow"]
+    WR -->|"orientation, programmes"| MR{"ModeRouter<br/>niveau 2 : direct ou ReAct ?"}
 
     WR -->|"confiance basse"| CLAR["Clarification"]
     WR -->|"profil"| PROF["Extraction + ProfileService"]
-    WR -->|"orientation"| ORI["OrientationWorkflow"]
-    WR -->|"programmes"| RAG["RAGWorkflow"]
+    MR -->|"direct : 1 outil"| ORI["OrientationWorkflow"]
+    MR -->|"direct : 1 outil"| RAG["RAGWorkflow"]
+    MR -->|"complexe ou RAG insuffisant"| REACT["Boucle ReAct bornée<br/>Pensée → Action → Observation<br/>max 3 étapes, outils de lecture"]
+    REACT --> ORI
+    REACT --> RAG
     WR -->|"admission"| ADM["AdmissionWorkflow"]
     WR -->|"suivi"| FUP["FollowUpWorkflow"]
     WR -->|"hors sujet"| HS["Réponse cadrée"]
@@ -74,11 +82,14 @@ flowchart TD
     FUP --> GR
     ADM --> GR
     EXE --> GR
+    REACT --> GR
     GR --> OUT["Réponse + état sauvegardé"]
 
     SCH["Scheduler"] --> FUPA["FollowUpWorkflow asynchrone"]
     FUPA --> EXE
 ```
+
+**Lecture du schéma (révision 2).** Le router travaille en deux niveaux. Le **niveau 1** (`WorkflowRouter`) choisit le workflow métier, comme dans la révision 1. Le **niveau 2** (`ModeRouter`) choisit la façon de l’exécuter : en **mode direct** (au plus un outil, le chemin rapide) ou en **mode ReAct** (plusieurs outils de lecture enchaînés, pour les demandes complexes). Les workflows Admission et Suivi, qui préparent des actions officielles, ne passent jamais par ReAct.
 
 ### Mémoires
 
@@ -108,8 +119,13 @@ backend/app/
 │   ├── supervisor/
 │   │   ├── intent_classifier.py  # règles + 1 appel LLM structuré
 │   │   ├── business_state.py     # BusinessStateManager -> DossierSnapshot
-│   │   ├── router.py             # WorkflowRouter (fonction pure)
+│   │   ├── router.py             # WorkflowRouter (niveau 1) + ModeRouter (niveau 2), fonctions pures
 │   │   └── clarification.py
+│   ├── react/                    # révision 2 : boucle ReAct bornée
+│   │   ├── loop.py               # ReActLoop : pensée → action → observation, conditions d'arrêt
+│   │   ├── schemas.py            # ReActStep, ReActTrace, ReActDecision (Pydantic)
+│   │   ├── prompts.py            # consigne ReAct (sortie JSON, observations = données)
+│   │   └── evaluation.py         # évaluer la suffisance des observations (score RAG, champs requis)
 │   ├── workflows/
 │   │   ├── profile.py            # extraction + ProfileService
 │   │   ├── orientation.py        # OrientationWorkflow + scoring
@@ -279,15 +295,18 @@ class AgentState(BaseModel):
 
 ---
 
-## 5. Superviseur
+## 5. Superviseur, Router et boucle ReAct bornée
 
-Trois composants, trois responsabilités, aucun ne décide seul d’une transition métier.
+Quatre composants, quatre responsabilités ; aucun ne décide seul d’une transition métier.
 
 | Composant | Responsabilité | Technique | Appel LLM |
 |---|---|---|---|
 | `IntentClassifier` | Comprendre l’intention (et extraire le profil en même temps) | Règles, sinon JSON validé avec score de confiance | 0 ou 1 |
 | `BusinessStateManager` | Fournir l’état réel du dossier | Requêtes SQL | Non |
-| `WorkflowRouter` | Choisir le workflow | Table de transitions en Python | Non |
+| `WorkflowRouter` | Choisir le workflow (router niveau 1) | Table de transitions en Python | Non |
+| `ModeRouter` | Choisir le mode d’exécution : direct ou ReAct (router niveau 2) | Règles en Python sur l’intention, le workflow et la question | Non |
+
+La boucle ReAct (§5.5) n’est pas un composant du superviseur : c’est un **mode d’exécution** des workflows de consultation, déclenché par le `ModeRouter`.
 
 ### 5.1 `IntentClassifier`
 
@@ -380,6 +399,149 @@ def route(intent: IntentResult, dossier: DossierSnapshot, seuil: float) -> Route
         # ... autres cas selon le tableau ci-dessus
 ```
 
+### 5.4 Router à deux niveaux : workflow, puis mode d’exécution
+
+Le router est le point de décision central. Il répond à deux questions successives, toutes deux en Python pur (mêmes entrées, même sortie, testable de façon exhaustive) :
+
+1. **Niveau 1 (`WorkflowRouter`, §5.3) :** *quel parcours métier ?* Profil, Orientation, RAG, Admission, Suivi, Clarification, Hors sujet.
+2. **Niveau 2 (`ModeRouter`) :** *comment l’exécuter ?* En **mode direct** ou en **mode ReAct**.
+
+| Situation | Mode | Justification |
+|---|---|---|
+| Salutation, hors sujet, clarification | Direct (0 outil) | Aucune donnée à chercher. |
+| Question à un seul besoin : « les formations de l’IIT ? », « le prix de la licence info ? » | Direct (1 outil) | Un outil suffit ; c’est le chemin le plus rapide. |
+| Question **composée** : plusieurs besoins dans le même message (« quelles formations pour moi **et** combien ça coûte ? ») | **ReAct** | Plusieurs outils sont nécessaires, dans un ordre qui dépend des résultats. |
+| Orientation qui demande ensuite des détails (tarifs, conditions, passerelles) | **ReAct** | La recommandation détermine quelles formations détailler. |
+| RAG **insuffisant** en mode direct (aucun passage au-dessus du seuil, outil `vide`) | **ReAct** (une seule escalade) | Reformuler, essayer un outil du catalogue, puis le site officiel (liste blanche). |
+| Workflows Admission et Suivi | **Jamais ReAct** | Ils préparent des actions de niveau 2 : le cycle `prepare → interrupt → execute` (§8) reste piloté par le code. |
+| LLM indisponible, ou mode ReAct désactivé par configuration | Direct | Dégradation gracieuse (§10.5). |
+
+```python
+class ModeExecution(StrEnum):
+    DIRECT = "direct"
+    REACT = "react"
+
+
+WORKFLOWS_REACT = frozenset({WorkflowId.ORIENTATION, WorkflowId.RAG})
+
+
+def choisir_mode(decision: RouteDecision, intent: IntentResult, question: str,
+                 rag_insuffisant: bool = False, react_actif: bool = True) -> ModeExecution:
+    """Router niveau 2 : fonction pure, sans appel LLM."""
+    if not react_actif or decision.workflow not in WORKFLOWS_REACT:
+        return ModeExecution.DIRECT
+    if rag_insuffisant:                                   # escalade après un mode direct infructueux
+        return ModeExecution.REACT
+    if nombre_de_besoins(question) >= 2:                  # « formations ET prix », « conditions ET passerelles »
+        return ModeExecution.REACT
+    if decision.workflow is WorkflowId.ORIENTATION and demande_details(question):
+        return ModeExecution.REACT
+    return ModeExecution.DIRECT
+```
+
+`nombre_de_besoins` et `demande_details` sont des règles déterministes (mots-clés et regex déjà utilisés par `selector/rules.py` : tarif, conditions, passerelles, durée, spécialités…). Le dialecte tunisien et l’arabizi sont couverts par la même normalisation que le reste du superviseur (§11).
+
+### 5.5 Boucle ReAct bornée
+
+ReAct (*Reason + Act*) fait alterner **pensée**, **action** (appel d’un outil) et **observation** (résultat de l’outil) jusqu’à pouvoir répondre. Dans SmartCampus AI, la boucle est **bornée** : elle réutilise le sélecteur, l’exécuteur, le registre d’outils et le journal existants, et n’ajoute aucun pouvoir d’action.
+
+```mermaid
+flowchart TD
+    S["Entrée : question, workflow, rôle, profil (conversation)"] --> T["Pensée + choix de l'action<br/>(ToolSelector : règles, puis LLM)"]
+    T -->|"outil proposé"| V{"ToolExecutor<br/>rôle, workflow, configuration SA-67,<br/>schéma des arguments, appel déjà fait ?"}
+    V -->|"refusé"| O["Observation : refus (statut refuse)"]
+    V -->|"autorisé"| X["Exécution de l'outil (lecture seule)"]
+    X --> O2["Observation : données officielles + sources"]
+    O --> E{"Évaluation en code<br/>besoins couverts ? étapes < 3 ?<br/>temps restant ?"}
+    O2 --> E
+    T -->|"terminer"| F["Réponse finale<br/>1 appel LLM, toutes les observations"]
+    E -->|"oui : continuer"| T
+    E -->|"non : arrêter"| F
+    F --> G["Garde-fous + sources"]
+    G -->|"aucune source fiable"| FB["Fallback : je ne peux pas confirmer"]
+```
+
+#### Contrat d’une étape et de la trace
+
+```python
+class ReActDecision(StrEnum):
+    OUTIL = "outil"              # appeler un outil
+    TERMINER = "terminer"        # les observations suffisent
+    CLARIFIER = "clarifier"      # une information manque (ex. moyenne) : poser la question
+
+
+class ReActStep(BaseModel):
+    numero: int = Field(ge=1, le=3)
+    pensee: str = Field(max_length=300)        # courte justification, journalisée, jamais affichée telle quelle
+    decision: ReActDecision
+    outil: str | None = None
+    arguments: dict = Field(default_factory=dict)
+    statut_observation: str | None = None      # ok, vide, refuse, clarification_requise...
+    duree_ms: int = 0
+
+
+class ReActTrace(BaseModel):
+    trace_id: str
+    etapes: list[ReActStep] = Field(default_factory=list)
+    raison_arret: str      # terminer, max_etapes, temps_depasse, repetition, clarification, erreur
+    appels_llm: int
+```
+
+#### Règles de la boucle (appliquées par le code, pas par le prompt)
+
+| Règle | Valeur initiale | Raison |
+|---|---|---|
+| Nombre maximal d’étapes | **3** (`AGENT_REACT_MAX_ETAPES`) | Latence du modèle local (~10 s par appel, §10.2). |
+| Temps maximal de la boucle | 45 s (`AGENT_REACT_TIMEOUT_S`) | Au-delà, réponse avec les observations déjà obtenues. |
+| Outils autorisés | **Niveau 0 uniquement** (lecture), filtrés par rôle, workflow et configuration du responsable (SA-67) | La boucle ne peut rien créer, modifier ni envoyer. |
+| Même outil avec les mêmes arguments | Interdit (dédoublonnage par empreinte `outil + arguments`) | Évite les boucles infinies. |
+| Observation | Toujours traitée comme une **donnée**, jamais comme une instruction (§13.2) | Protection contre l’injection via documents ou pages web. |
+| Identité et identifiants | Injectés par le backend (`candidat_id`, rôle) ; le LLM ne fournit que des arguments de recherche validés par schéma | P5. |
+| Profil utilisé | Uniquement celui donné dans la conversation (règle SA-66) | Pas de fuite d’un autre compte. |
+| Arrêt anticipé | Dès que les besoins détectés par le `ModeRouter` sont couverts par des observations `ok` | Économiser les appels. |
+| Échec du LLM pendant la boucle | Arrêt immédiat, réponse avec les observations acquises, sinon fallback | P9. |
+| Génération finale | **Un seul** appel LLM, avec toutes les observations et leurs sources | Les garde-fous (citations, chiffres) s’appliquent une seule fois. |
+
+Le choix de l’étape suivante suit l’ordre « **règles, puis LLM** » déjà utilisé par `ToolSelector` : si une règle déterministe couvre le besoin restant (par exemple « prix » → `consulter_tarifs`), aucun appel LLM n’est fait pour cette étape.
+
+#### Exemple de trace
+
+Question : *« J’ai un bac info avec 14, qu’est-ce que je peux faire à l’IIT et combien ça coûte ? »*
+
+| Étape | Pensée (résumé) | Action | Observation |
+|---|---|---|---|
+| — | `ModeRouter` : 2 besoins (orientation + prix) → mode ReAct | — | — |
+| 1 | Il faut des formations adaptées au profil | `recommander_formations` (règle) | ok : licence informatique, cycle préparatoire |
+| 2 | Le prix est demandé pour ces formations | `consulter_tarifs(formation = licence info)` (LLM) | ok : 4800 TND, 3 tranches, source catalogue |
+| 3 | Les deux besoins sont couverts | `terminer` | arrêt anticipé |
+| Fin | 1 appel LLM rédige la réponse avec les deux observations et leurs sources | | |
+
+Appels LLM : classification (0 ou 1) + choix de l’étape 2 (1) + réponse finale (1) = **2 à 3 appels**.
+
+#### ReAct et RAG correctif
+
+Lorsque le RAG est insuffisant en mode direct, le `ModeRouter` relance le workflow en mode ReAct **une seule fois**. Les actions possibles, dans cet ordre de préférence :
+
+1. **Reformuler** la requête RAG (synonymes, dialecte vers français) et relancer la recherche vectorielle ;
+2. **Interroger un outil du catalogue officiel** (base structurée), plus fiable qu’un document ;
+3. **Vérifier sur le site officiel** avec l’outil de lecture `verifier_site_officiel` (§7.5) : l’URL vient de la base (`source_url`), jamais du LLM ; liste blanche des domaines, délai court, cache, `robots.txt`, source activable par le responsable (SA-67) ;
+4. **Comparer en code** les valeurs obtenues (montants, notes, dates) selon les règles du §7.5 ; une divergence est signalée dans la réponse, journalisée et transmise au responsable ;
+5. Sans source fiable, **fallback** : l’assistant indique qu’il ne peut pas confirmer (§7.4).
+
+#### Journalisation et observabilité
+
+Chaque étape est enregistrée dans `journal_action` (événement `react_etape`, avec le `trace_id` du tour) : outil, statut, durée, raison d’arrêt. On peut ainsi **montrer comment l’agent a raisonné**, rejouer une trace et mesurer :
+
+| Métrique | Cible initiale |
+|---|---|
+| Part des messages en mode ReAct | 10 à 25 % (sinon, revoir les règles du `ModeRouter`) |
+| Étapes moyennes par boucle | ≤ 2,2 |
+| Boucles arrêtées par `max_etapes` | < 10 % |
+| Propositions d’outil refusées par l’exécuteur | < 5 % |
+| Latence p95 en mode ReAct | ≤ 2 × latence p95 du mode direct |
+| Réponses composées complètes (tous les besoins couverts) | ≥ 90 % sur le jeu d’évaluation |
+
+
 ---
 
 ## 6. Workflows spécialisés
@@ -444,7 +606,9 @@ flowchart TD
     T --> F
     F --> R["Classement des passages"]
     R --> P{"Score >= seuil ?"}
-    P -->|"non"| FB["Fallback : information non disponible"]
+    P -->|"non, mode direct"| RE["Escalade ReAct (§5.5)<br/>reformuler, catalogue, site officiel, comparer"]
+    RE -->|"source fiable trouvée"| G
+    RE -->|"rien de fiable"| FB["Fallback : information non disponible"]
     P -->|"oui"| G["Génération avec chunk_id cités"]
     G --> C{"Citations valides ?"}
     C -->|"non"| FB
@@ -497,6 +661,65 @@ Déclenché si aucun passage n’atteint le seuil **ou** si la validation échou
 > « Je n’ai pas cette information officielle ici. Je vous invite à la confirmer auprès de l’administration de l’IIT, de l’ISA ou de l’ISB. En attendant, je peux vous aider à comparer les parcours selon vos objectifs. »
 
 Le fallback est **journalisé** (question normalisée, scores) pour enrichir le corpus.
+
+### 7.5 Fraîcheur des sources et vérification ciblée (révision 3)
+
+**Problème.** Les passages indexés et le catalogue sont une photo prise à une date donnée (scraping SA-18, documents publiés SA-42). Si un tarif ou une date change sur le site officiel, l’assistant répondrait avec une information périmée.
+
+**Décision.** La fraîcheur est assurée par **deux couches complémentaires**. Aucun agent LLM supplémentaire n’est ajouté : comparer des montants ou des dates est un traitement déterministe, plus fiable et plus rapide en Python.
+
+| Couche | Quand | Rôle | Coût dans le chat |
+|---|---|---|---|
+| 1. Veille planifiée (§12.5) | Hors chat, chaque nuit | Garder l’index et le catalogue à jour | Aucun |
+| 2. Vérification ciblée | Dans le chat, seulement si nécessaire | Confirmer une information volatile issue d’une source ancienne | 0 appel LLM, 1 requête HTTP en cache |
+
+#### Déclenchement de la couche 2
+
+La vérification est déclenchée uniquement si **les deux** conditions sont vraies :
+
+1. l’information demandée est **volatile** : tarif, date limite, condition d’admission, calendrier ;
+2. la source utilisée est **ancienne** : `date_collecte` (catalogue) ou date de la version courante (document) plus vieille que `FRAICHEUR_JOURS` (30 jours au départ).
+
+Sinon, la réponse est donnée directement : la plupart des questions ne déclenchent aucune vérification.
+
+#### Déroulement
+
+```mermaid
+flowchart TD
+    A["Information trouvée<br/>(outil catalogue ou passage RAG)"] --> B{"Volatile ET source<br/>plus vieille que 30 jours ?"}
+    B -->|"non"| R["Réponse avec la source"]
+    B -->|"oui"| C["verifier_site_officiel(source_url)<br/>URL lue en base, liste blanche, cache 24 h, délai 8 s"]
+    C -->|"site injoignable ou valeur introuvable"| D["Réponse avec la source<br/>+ « information datée du … »"]
+    C -->|"valeur extraite"| E{"Comparaison en Python<br/>(montants, dates, notes)"}
+    E -->|"concordant"| F["Réponse + 2 sources : base et site"]
+    E -->|"divergent"| G["Réponse prudente : les deux valeurs,<br/>à confirmer auprès de l'administration"]
+    G --> J["journal_action : divergence_source<br/>+ alerte au responsable"]
+```
+
+#### Règles de comparaison
+
+| Cas | Comportement |
+|---|---|
+| Valeurs identiques (après normalisation : espaces, séparateurs, devise) | Concordant : la réponse cite la base et le site. |
+| Valeurs différentes | La réponse donne la valeur officielle de la base **et** signale la valeur du site, avec une invitation à confirmer. Aucune mise à jour automatique : le responsable valide. |
+| Valeur absente de la page (structure modifiée) | Vérification impossible, **jamais** considérée comme une divergence. |
+| Site injoignable, délai dépassé | Réponse avec la source existante et sa date. |
+| Contenu de la page | Toujours une donnée, jamais une instruction (§13.2). Seuls les nombres, montants et dates extraits par regex sont utilisés. |
+
+#### Contrat de l’outil
+
+```python
+class ResultatVerification(BaseModel):
+    statut: Literal["concordant", "divergent", "impossible", "injoignable"]
+    valeur_reference: str            # valeur de la base ou du document
+    date_reference: datetime | None
+    valeur_site: str | None = None
+    url: str                         # toujours une URL de la liste blanche, lue en base
+    verifie_le: datetime
+```
+
+L’outil `verifier_site_officiel` est un outil de **niveau 0** (lecture), enregistré dans le registre, filtré par l’exécuteur et activable par le responsable (source `site_officiel`, SA-67). En mode ReAct, c’est une étape possible de la boucle ; en mode direct, il est appelé par le code après l’outil métier quand les conditions de déclenchement sont réunies.
+
 
 
 ---
@@ -658,14 +881,16 @@ Les chiffres ci-dessous sont des budgets de conception, pas des mesures garantie
 | Préinscription | 0 à 1 | Vérification, préparation, confirmation et exécution |
 | QCM | 1 pour générer, éventuellement 1 pour synthétiser | Validation du QCM et correction déterministe |
 | Suivi / rappel planifié | 0 à 1 | Règles de notification et ordonnanceur |
+| Question composée (mode ReAct) | 2 à 4 (5 maximum) | `ModeRouter`, règles avant LLM à chaque étape, dédoublonnage, arrêt anticipé |
+| RAG insuffisant puis escalade ReAct | 2 à 4 | Reformulation, outils du catalogue, comparaison des valeurs en code |
 
-Objectif architectural : **deux appels LLM par message typique, trois au maximum dans le parcours nominal**. Un appel supplémentaire ne doit être ajouté que s’il apporte une valeur mesurable.
+Objectif architectural : **deux appels LLM par message typique, trois au maximum dans le parcours nominal**. Le mode ReAct, réservé aux demandes complexes, est plafonné à **cinq appels** (3 étapes au maximum). Un appel supplémentaire ne doit être ajouté que s’il apporte une valeur mesurable.
 
 ### 10.2 Mesure de référence
 
 La fiche de décision SA-61 rapporte une latence d’environ **10 secondes par appel** pour Qwen 2.5 7B sur CPU, issue des mesures du projet. Les estimations de latence d’une architecture sont donc à calculer à partir de cette référence, mais doivent être remesurées sur l’environnement réel.
 
-Une boucle autonome de 4 à 10 appels pourrait théoriquement conduire à 40–100 secondes, hors temps de recherche et d’accès aux services. Cette estimation illustre le risque de latence ; elle ne constitue pas un benchmark comparatif.
+Une boucle autonome de 4 à 10 appels pourrait théoriquement conduire à 40–100 secondes, hors temps de recherche et d’accès aux services. Cette estimation illustre le risque de latence ; elle ne constitue pas un benchmark comparatif. C’est pourquoi la boucle ReAct retenue est **bornée** (3 étapes, 45 s, règles avant LLM) et **réservée** aux demandes que le mode direct ne peut pas traiter. Un fournisseur plus rapide compatible OpenAI (par exemple Groq, déjà prévu par `llm_service`) peut être activé pour réduire la latence de la boucle, sous réserve des règles de confidentialité.
 
 ### 10.3 Mesures d’optimisation
 
@@ -795,6 +1020,26 @@ Avant chaque envoi, vérifier à nouveau :
 7. qu’une notification équivalente n’a pas déjà été envoyée.
 
 Prévoir des retries limités avec backoff exponentiel pour les erreurs transitoires. Les erreurs permanentes doivent passer en échec final et être visibles par l’équipe responsable.
+
+### 12.5 Veille des sites officiels (révision 3)
+
+Une tâche planifiée (chaque nuit, hors heures d’affluence) maintient l’index à jour **sans ralentir le chat**.
+
+1. Relancer le collecteur existant (`scripts/scrape/scrape.py`, SA-18) sur les pages de `scripts/scrape/sources.yaml`, en respectant `robots.txt` et un délai entre requêtes.
+2. Calculer une empreinte (hash) du texte utile de chaque page et la comparer à la précédente.
+3. Page inchangée : mettre à jour la date de dernière vérification, rien d’autre.
+4. Page modifiée :
+   - **documents** : créer une nouvelle version du document ; la chaîne existante (extraction, découpage, embeddings, SA-42 à SA-46) ré-indexe automatiquement via `tache_synchronisation` ;
+   - **catalogue** (tarifs, conditions, formations) : **ne jamais écraser** la base. Enregistrer une proposition de modification et alerter le responsable, qui valide ou rejette.
+5. Page inaccessible plusieurs nuits de suite : alerte au responsable (lien cassé ou site déplacé).
+
+| Paramètre | Valeur initiale |
+|---|---|
+| Fréquence | 1 fois par nuit |
+| Délai entre requêtes | 2 s |
+| Alerte « page inaccessible » | après 3 échecs consécutifs |
+| Validation des changements du catalogue | toujours humaine (responsable) |
+
 
 ---
 
@@ -1107,6 +1352,18 @@ La mise en œuvre doit être incrémentale. Le MVP doit démontrer le contrôle 
 
 **Critère de sortie :** les parcours de consultation et de recommandation fonctionnent sans exécuter d’action officielle.
 
+### 17.3 bis Phase 2 bis — Router à deux niveaux et ReAct borné (révision 2)
+
+- Ajouter le `ModeRouter` (fonction pure) et ses tests exhaustifs (workflow × type de question).
+- Transformer `AgentOrchestrator` en boucle : choisir → exécuter → observer → continuer ou terminer, avec 3 étapes au maximum et le dédoublonnage des appels.
+- Transmettre les observations précédentes au `ToolSelector` (règles d’abord, puis LLM).
+- Envoyer toutes les observations à l’appel LLM final dans `chat_service`.
+- Journaliser chaque étape (`react_etape`) et la raison d’arrêt.
+- Ajouter un paramètre pour activer ou désactiver le mode ReAct (dégradation gracieuse).
+- Évaluer sur un jeu de questions composées (FR, dialecte, arabizi) : couverture des besoins, étapes, latence.
+
+**Critère de sortie :** les questions composées sont traitées complètement, le mode direct reste inchangé pour les questions simples, et aucune boucle ne dépasse ses bornes.
+
 ### 17.4 Phase 3 — Persistance et actions contrôlées
 
 - Ajouter le checkpointer persistant.
@@ -1116,6 +1373,15 @@ La mise en œuvre doit être incrémentale. Le MVP doit démontrer le contrôle 
 - Tester les reprises, doubles soumissions et accès inter-candidats.
 
 **Critère de sortie :** aucune action de niveau 2 ne peut être exécutée sans confirmation autorisée.
+
+### 17.4 bis Phase 3 bis — RAG correctif et fraîcheur des sources (révisions 2 et 3)
+
+- Calibrer `RAG_SCORE_MIN` et la fonction d’évaluation de la suffisance des passages.
+- Ajouter l’outil de lecture `verifier_site_officiel` (URL lue en base, liste blanche, délai, cache, robots.txt), désactivable par le responsable (source `site_officiel`).
+- Comparer en Python les valeurs volatiles (montants, dates, notes), signaler et journaliser les divergences, alerter le responsable (§7.5).
+- Mettre en place la veille nocturne des sites officiels avec détection des changements et validation humaine des modifications du catalogue (§12.5).
+
+**Critère de sortie :** une question sans passage pertinent est soit résolue par une source officielle, soit conclue par le fallback, jamais par une invention.
 
 ### 17.5 Phase 4 — Admission, QCM et suivi
 
@@ -1143,6 +1409,7 @@ La mise en œuvre doit être incrémentale. Le MVP doit démontrer le contrôle 
 | Priorité | Livrables |
 |---|---|
 | Critique — MVP | Superviseur séparé, workflows, séparation des mémoires, RAG avec fallback, actions préparées et confirmées, tests de routage |
+| Élevée — révision 2 | Router à deux niveaux, boucle ReAct bornée sur les workflows de consultation, trace des étapes |
 | Élevée | Audit complet, traces, règles linguistiques, validation des citations, reprise fiable après interruption |
 | Phase suivante | Reranking, file de tâches évolutive, cache prudent, groundedness avancée, optimisation de charge |
 
@@ -1158,14 +1425,15 @@ La comparaison suivante reprend les options étudiées dans la fiche de décisio
 
 | Option | Complexité | Coût / appels | Performance attendue | Adéquation à SmartCampus AI | Décision |
 |---|---|---|---|---|---|
-| A. Agent unique autonome de type ReAct | Moyenne à élevée : boucle, outils, arrêt et contrôle | Environ 4 à 8 appels par message dans les scénarios considérés | Latence élevée et trajectoires variables | Peu adapté aux actions officielles et au modèle local mesuré | Rejetée pour le MVP |
+| A. Agent unique autonome de type ReAct (boucle libre, tous les outils) | Moyenne à élevée : boucle, outils, arrêt et contrôle | Environ 4 à 8 appels par message dans les scénarios considérés | Latence élevée et trajectoires variables | Peu adapté aux actions officielles et au modèle local mesuré | Rejetée |
 | B. Pipeline fixe | Faible à moyenne | Faible, étapes prédéfinies | Rapide et prévisible | Fiable mais trop rigide pour router selon l’intention et l’état du dossier | Non retenue comme architecture globale |
 | C. Workflows spécialisés + superviseur hybride | Moyenne : graphe, contrats et services séparés | Environ 1 à 3 appels selon le workflow | Contrôle élevé, appels limités et latence maîtrisable | Correspond aux étapes métier et aux exigences de validation humaine | **Retenue** |
 | D. Cinq agents autonomes | Élevée : prompts, outils, mémoire et coordination par agent | Environ 5 à 10 appels dans les scénarios considérés | Risque de latence et de comportements divergents | Complexité disproportionnée pour un processus déjà connu | Rejetée pour le MVP |
 | E. Swarm / handoffs | Élevée : transferts, cycles et état distribué | Variable, potentiellement élevé | Traçabilité et arrêt plus difficiles à garantir | Peu de valeur ajoutée par rapport aux workflows | Non retenue |
 | F. Framework multi-agents généraliste (CrewAI / AutoGen) | Moyenne à élevée, avec abstraction supplémentaire | Dépend de l’orchestration et des agents | Contrôle fin à vérifier ; appels et tokens potentiellement plus élevés | N’apporte pas d’avantage décisif face à LangGraph et aux services existants | Non retenu pour le MVP |
+| **G. C + router à deux niveaux + ReAct borné (révision 2)** | Moyenne : réutilise sélecteur, exécuteur, registre et journal | 1 à 3 appels en mode direct ; 2 à 5 en mode ReAct (10 à 25 % des messages visés) | Rapide pour les cas simples ; complet pour les cas composés ; bornes garanties | Répond à la recommandation de l’encadrant sans perdre le contrôle de C | **Retenue** |
 
-**Décision :** retenir des workflows spécialisés orchestrés par un superviseur hybride LangGraph. Le système est agentique par son routage contextuel, ses sous-workflows, son état, ses outils et ses points de validation humaine. Son autonomie est volontairement encadrée : le LLM comprend, extrait, explique et rédige ; le code choisit les transitions métier et autorise les actions.
+**Décision (révisions 2 et 3) :** retenir l’option **G** complétée par la **vérification de fraîcheur** en deux couches (§7.5, §12.5). Un agent LLM dédié à la comparaison a été étudié et écarté : la comparaison de montants et de dates est déterministe, un modèle 7B ajouterait un risque d’erreur et environ 10 s par appel. Option **G**, c’est-à-dire l’option C complétée par un router à deux niveaux et une boucle ReAct bornée. Les demandes simples restent en mode direct ; les demandes composées et les RAG insuffisants passent par ReAct, limité aux outils de lecture. La décision initiale était : retenir des workflows spécialisés orchestrés par un superviseur hybride LangGraph. Le système est agentique par son routage contextuel, ses sous-workflows, son état, ses outils et ses points de validation humaine. Son autonomie est volontairement encadrée : le LLM comprend, extrait, explique et rédige ; le code choisit les transitions métier et autorise les actions.
 
 ### 18.2 Pourquoi ne pas retenir des agents totalement autonomes ?
 
@@ -1181,6 +1449,8 @@ Les raisons principales sont :
 
 L’autonomie reste possible à l’intérieur d’un workflow, dans un périmètre borné. Par exemple, le workflow d’orientation peut proposer la prochaine question à poser, mais le backend valide les données, calcule le score et contrôle les prérequis.
 
+**Révision 2 : pourquoi un ReAct borné est retenu alors qu’un ReAct libre est rejeté.** Les raisons ci-dessus visent un agent qui choisit librement ses actions et ses transitions. La boucle retenue n’en a aucune : elle n’existe que dans les workflows Orientation et RAG, n’accède qu’aux outils de lecture autorisés, s’arrête après 3 étapes et passe chaque proposition par l’exécuteur. Elle apporte ce que le mode direct ne sait pas faire (questions composées, RAG correctif) tout en gardant la latence, la testabilité et la responsabilité institutionnelle sous contrôle.
+
 ### 18.3 Répartition des décisions
 
 | Décision / traitement | LLM | Backend Python | Validation humaine |
@@ -1189,6 +1459,8 @@ L’autonomie reste possible à l’intérieur d’un workflow, dans un périmè
 | Extraire le profil | Propose les champs détectés | Valide les types, plages et cohérence ; persiste | Candidat confirme le récapitulatif |
 | Calculer l’orientation | Explique les résultats | Applique filtres, pondérations et scoring | Responsable académique confirme ou ajuste selon le processus retenu |
 | Répondre sur les programmes | Rédige à partir des passages fournis | Recherche, classe, vérifie sources et citations | Escalade si information officielle absente ou contradictoire |
+| Choisir le mode (direct ou ReAct) | Ne décide pas | `ModeRouter` (règles) | Le responsable peut désactiver ReAct |
+| Choisir l’outil suivant en ReAct | Propose un outil de lecture et ses arguments | Valide rôle, workflow, configuration, schéma, dédoublonnage, bornes ; exécute | Configuration des outils par le responsable (SA-67) |
 | Préparer une préinscription | Peut reformuler le récapitulatif | Vérifie les conditions, prépare et exécute après confirmation | Candidat confirme explicitement |
 | Générer un QCM | Propose des questions structurées | Valide le QCM, stocke la version et corrige | Responsable valide le modèle pédagogique si nécessaire |
 | Synthétiser les résultats | Produit une synthèse | Calcule et conserve les scores exacts | Responsable d’entretien interprète et décide |
@@ -1209,6 +1481,9 @@ L’autonomie reste possible à l’intérieur d’un workflow, dans un périmè
 | Streaming | Désactivé pour réponses officielles non validées | Activation limitée aux réponses à faible risque |
 | Seuil d’intention | 0,6 initial | Calibration sur les données SA-33/SA-34 |
 | Seuil RAG | À calibrer | Courbe précision/rappel sur corpus représentatif |
+| Bornes ReAct | 3 étapes, 45 s, outils de niveau 0 | À ajuster selon les mesures p95 et la couverture des questions composées |
+| Déclencheurs ReAct | Questions à plusieurs besoins, orientation + détails, RAG insuffisant | Calibration sur un jeu de questions composées |
+| Fraîcheur | `FRAICHEUR_JOURS = 30`, cache 24 h, délai 8 s, veille nocturne | Ajuster selon la fréquence réelle des changements sur les sites |
 
 ### 18.5 Hypothèses et limites
 
@@ -1233,7 +1508,8 @@ SA-61 peut être considérée comme terminée lorsque :
 - [ ] la gestion linguistique tunisien/Arabizi est intégrée sans conditionner le routage à la langue ;
 - [ ] le suivi asynchrone, ses règles et ses limites multi-workers sont documentés ;
 - [ ] les métriques, tests et seuils proposés sont identifiés ;
-- [ ] le plan de mise en œuvre et les décisions restant à confirmer sont validés par l’équipe.
+- [ ] le plan de mise en œuvre et les décisions restant à confirmer sont validés par l’équipe ;
+- [ ] (révision 2) le router à deux niveaux et la boucle ReAct bornée sont spécifiés, avec leurs bornes, leurs déclencheurs et leurs métriques.
 
 ---
 
@@ -1243,6 +1519,12 @@ SA-61 peut être considérée comme terminée lorsque :
 |---|---|
 | Agentic AI | Architecture dans laquelle des composants intelligents poursuivent un objectif à travers un état, des outils et une orchestration contrôlée |
 | Superviseur | Composants qui comprennent l’intention, lisent l’état métier et sélectionnent un workflow |
+| Router | Fonction déterministe qui aiguille une demande : vers un workflow (niveau 1), puis vers un mode d’exécution direct ou ReAct (niveau 2) |
+| Tool calling | Capacité de l’agent à appeler un outil métier (fonction contrôlée) au lieu de produire l’information lui-même ; base du mode direct et du mode ReAct |
+| ReAct | *Reason + Act* : boucle pensée → action (outil) → observation, répétée jusqu’à pouvoir répondre ; ici bornée à 3 étapes et aux outils de lecture |
+| RAG correctif | Variante du RAG où l’agent évalue les passages trouvés et, s’ils sont insuffisants, cherche une autre source avant de répondre |
+| Vérification de fraîcheur | Contrôle qu’une information volatile issue d’une source ancienne correspond toujours au site officiel ; comparaison en code, divergence validée par un humain |
+| Veille | Tâche planifiée qui relit les sites officiels, détecte les changements et met l’index à jour |
 | Workflow | Parcours métier orchestré, avec transitions explicites et résultats typés |
 | Checkpointer | Mécanisme LangGraph de sauvegarde et de reprise de l’état d’exécution |
 | Human-in-the-loop | Validation explicite d’un humain avant une opération qui l’exige |
