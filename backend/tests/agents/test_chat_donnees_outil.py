@@ -73,6 +73,8 @@ def pipeline(monkeypatch):
     monkeypatch.setattr(chat_service, "construire_contexte_officiel", lambda db, q, **kw: CATALOGUE)
     monkeypatch.setattr(chat_service, "rechercher_passages", lambda db, q, **kw: [])
     monkeypatch.setattr(chat_service.llm_service, "appeler_llm", faux_llm)
+    # Ces tests portent sur SA-65 : le RAG correctif a ses propres tests (test_rag_correctif.py).
+    monkeypatch.setattr(chat_service.settings, "rag_correctif_actif", False)
     return appels
 
 

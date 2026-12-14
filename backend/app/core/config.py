@@ -59,6 +59,9 @@ class Settings(BaseSettings):
     agent_react_max_etapes: int = 3            # étapes maximales de la boucle
     agent_react_timeout_s: float = 45          # au-delà, réponse avec les observations obtenues
 
+    # --- RAG correctif (architecture §5.5) : seuil calibré par l'évaluation SA-58 ---
+    rag_correctif_actif: bool = True           # False : RAG classique, sans correction
+    rag_seuil_suffisance: float = 0.45         # meilleur passage sous ce score = RAG insuffisant
     # --- Traitement automatique en arrière-plan (SA-49) ---
     sync_auto_active: bool = False             # True : le serveur traite les tâches tout seul
     sync_intervalle_secondes: float = 10       # pause entre deux passages du worker
