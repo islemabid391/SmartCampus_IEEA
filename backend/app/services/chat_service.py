@@ -704,6 +704,15 @@ def executer_agent(
     )
     return (*preparer_contextes_orchestration(orchestration), ModeExecution.DIRECT.value)
 
+# RAG correctif sans résultat : le modèle ne doit pas « compléter » avec des généralités.
+CONSIGNE_AUCUNE_SOURCE = (
+    "\n\nAUCUNE SOURCE OFFICIELLE ne couvre cette question (recherche corrigée sans résultat). "
+    "Réponds en deux phrases au maximum : dis que cette information n'est pas disponible "
+    "dans les sources officielles et invite à contacter l'administration de l'établissement. "
+    "Ne donne AUCUN exemple, AUCUN chiffre, AUCUN pourcentage et AUCUNE règle générale "
+    "« courante » : ce serait présenté au candidat comme une information."
+)
+
 @dataclass
 class ResultatRAG:
     """Contexte RAG final après une éventuelle correction (architecture §5.5)."""
@@ -1120,6 +1129,8 @@ def _repondre_interne(
                     donnees_outil = True
                 if correction.observation_outil:
                     observation_outil = correction.observation_outil
+                if correction.correction == "aucune_source_fiable" and consigne_agent:
+                    consigne_agent += CONSIGNE_AUCUNE_SOURCE
             except Exception as erreur:
                 logger.warning(
                     "RAG correctif indisponible (%s). Poursuite avec le RAG classique.",

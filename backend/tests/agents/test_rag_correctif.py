@@ -139,3 +139,38 @@ def test_panne_de_l_agent_pendant_l_escalade(chat, monkeypatch):
                         lambda **kw: (_ for _ in ()).throw(RuntimeError("LLM arrêté")))
     resultat = corriger("Le règlement des absences ?", [passage(0.2)])
     assert resultat.correction == "aucune_source_fiable"
+    
+# ----------------------------------------------------------------------------- consigne finale
+
+def test_aucune_source_fiable_interdit_les_generalites(monkeypatch):
+    """Sans source après correction, le prompt interdit exemples, chiffres et règles « courantes »."""
+    from app.services.llm_service import LLMReponse
+
+    prompts = []
+
+    class Superviseur:
+        def __init__(self, db):
+            pass
+
+        def traiter(self, question, utilisateur_id=None, memoire=None):
+            return supervision()
+
+    monkeypatch.setattr(chat_service, "AgentSupervisor", Superviseur)
+    monkeypatch.setattr(chat_service, "get_historique", lambda db, conversation: [])
+    monkeypatch.setattr(chat_service, "get_memoire", lambda conversation: {})
+    monkeypatch.setattr(chat_service, "mettre_a_jour_memoire", lambda *a, **kw: None)
+    monkeypatch.setattr(chat_service, "ajouter_message",
+                        lambda db, session, conversation, role, contenu, **kw: SimpleNamespace(contenu=contenu))
+    monkeypatch.setattr(chat_service, "executer_agent", lambda **kw: (None, None, "direct"))
+    monkeypatch.setattr(chat_service, "rechercher_contexte_rag", lambda db, q, precedents=None, **kw: ("", []))
+    monkeypatch.setattr(chat_service, "journaliser", lambda db, **kw: None)
+    monkeypatch.setattr(chat_service.llm_service, "appeler_llm",
+                        lambda messages: prompts.append(messages) or LLMReponse(
+                            texte="Information non disponible.", modele="m", finish_reason="stop",
+                            tokens_entree=1, tokens_sortie=1, duree_ms=1))
+
+    chat_service.repondre_avec_rag(db=None, conversation=SimpleNamespace(id=1, utilisateur_id=None),
+                                   question="Quel est le règlement des absences ?", session=None)
+
+    systeme = prompts[-1][0]["content"]
+    assert "AUCUNE SOURCE OFFICIELLE" in systeme and "AUCUN exemple" in systeme   
