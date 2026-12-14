@@ -22,6 +22,7 @@ from app.services.audit_service import journaliser
 
 SOURCE_CATALOGUE = "catalogue_officiel"
 PREFIXE_DOCUMENTS = "documents_"
+SOURCE_SITE_OFFICIEL = "site_officiel"
 
 SOURCES: dict[str, str] = {
     SOURCE_CATALOGUE: "Catalogue officiel publié : formations, spécialités, passerelles, conditions et tarifs",
@@ -29,7 +30,8 @@ SOURCES: dict[str, str] = {
     "documents_faq": "Documents officiels publiés : FAQ",
     "documents_reglement": "Documents officiels publiés : règlements",
     "documents_tarifs": "Documents officiels publiés : grilles tarifaires",
-    "documents_autre": "Documents officiels publiés : autres documents",
+    "documents_autre": "Documents officiels publiés : autres documents",\
+    SOURCE_SITE_OFFICIEL: "Sites officiels des établissements : vérification de fraîcheur des tarifs",
 }
 
 # Source lue par chaque outil (None : l'outil ne lit que la conversation en cours).
@@ -69,7 +71,9 @@ class Configuration:
             nom for nom in self.outils
             if SOURCE_DES_OUTILS.get(nom) is None or SOURCE_DES_OUTILS[nom] in self.sources
         )
-
+    @property
+    def site_officiel_autorise(self) -> bool:
+        return SOURCE_SITE_OFFICIEL in self.sources
     @property
     def catalogue_autorise(self) -> bool:
         return SOURCE_CATALOGUE in self.sources

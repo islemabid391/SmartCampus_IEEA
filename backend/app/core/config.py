@@ -62,6 +62,13 @@ class Settings(BaseSettings):
     # --- RAG correctif (architecture §5.5) : seuil calibré par l'évaluation SA-58 ---
     rag_correctif_actif: bool = True           # False : RAG classique, sans correction
     rag_seuil_suffisance: float = 0.45         # meilleur passage sous ce score = RAG insuffisant
+    
+    # --- Vérification de fraîcheur des tarifs (architecture révision 3, §7.5) ---
+    fraicheur_active: bool = True              # False : aucune lecture des sites officiels
+    fraicheur_jours: int = 30                  # tarif collecté depuis plus longtemps = à revérifier
+    fraicheur_timeout_s: float = 8             # délai maximal de lecture d'une page
+    fraicheur_cache_heures: int = 24           # une page n'est relue qu'une fois par jour
+    fraicheur_domaines: list[str] = ["iit.tn", "isb.tn", "isa.tn"]   # liste blanche
     # --- Traitement automatique en arrière-plan (SA-49) ---
     sync_auto_active: bool = False             # True : le serveur traite les tâches tout seul
     sync_intervalle_secondes: float = 10       # pause entre deux passages du worker

@@ -2,6 +2,7 @@
 
 import json
 from dataclasses import dataclass
+from decimal import Decimal
 import logging
 import re
 from typing import Iterable, Protocol
@@ -30,7 +31,7 @@ from app.models.catalogue import (
     Tarif,
 )
 from app.models.utilisateur import Conversation, Message, SessionVisiteur
-from app.services import llm_service, orientation_service
+from app.services import fraicheur_service, llm_service, orientation_service
 from app.services.configuration_agent_service import Configuration, lire_configuration
 from app.services.audit_service import journaliser
 from app.services.contexte_service import (
@@ -704,6 +705,64 @@ def executer_agent(
     )
     return (*preparer_contextes_orchestration(orchestration), ModeExecution.DIRECT.value)
 
+MAX_VERIFICATIONS_FRAICHEUR = 3   # pages officielles lues au plus par message
+
+
+def verifier_fraicheur_tarifs(
+    db: Session,
+    conversation: Conversation,
+    contexte_outil: str | None,
+) -> tuple[str | None, str]:
+    """Vérification de fraîcheur (architecture §7.5) des tarifs renvoyés par consulter_tarifs.
+
+    Retour : (bloc JSON à ajouter au contexte officiel, consigne pour le LLM).
+    La comparaison est faite en Python par fraicheur_service ; chaque vérification est journalisée.
+    """
+    if not contexte_outil:
+        return None, ""
+
+    tarifs: list[tuple[int, object, str]] = []
+    for bloc in contexte_outil.split("\n\n"):
+        try:
+            donnees_bloc = json.loads(bloc)
+        except (json.JSONDecodeError, TypeError):
+            continue
+        if not isinstance(donnees_bloc, dict) or donnees_bloc.get("outil") != "consulter_tarifs":
+            continue
+        donnees = donnees_bloc.get("donnees") or {}
+        formation = donnees.get("formation") or {}
+        for tarif in donnees.get("tarifs") or []:
+            if formation.get("id") and tarif.get("frais_scolarite") is not None:
+                tarifs.append((formation["id"], tarif["frais_scolarite"], tarif.get("devise") or "TND"))
+
+    resultats = []
+    for formation_id, montant, devise in tarifs[:MAX_VERIFICATIONS_FRAICHEUR]:
+        formation = db.get(Formation, formation_id)
+        if formation is None:
+            continue
+        resultat = fraicheur_service.verifier_tarif(formation, Decimal(str(montant)), devise)
+        if resultat is None:          # donnée récente ou pas d'URL officielle : rien à vérifier
+            continue
+        resultats.append(resultat)
+        journaliser(
+            db,
+            trace_id=uuid4().hex,
+            evenement="verification_fraicheur",
+            statut=resultat.statut,
+            utilisateur_id=conversation.utilisateur_id,
+            conversation_id=conversation.id,
+            details=resultat.en_dict(),
+        )
+
+    if not resultats:
+        return None, ""
+    bloc = _json_securise({
+        "outil": "verification_site_officiel",
+        "donnees": [r.en_dict() for r in resultats],
+    })
+    return bloc, fraicheur_service.consigne_verification(resultats)
+
+
 # RAG correctif sans résultat : le modèle ne doit pas « compléter » avec des généralités.
 CONSIGNE_AUCUNE_SOURCE = (
     "\n\nAUCUNE SOURCE OFFICIELLE ne couvre cette question (recherche corrigée sans résultat). "
@@ -1137,6 +1196,24 @@ def _repondre_interne(
                     type(erreur).__name__,
                 )
 
+    
+        # Vérification de fraîcheur (§7.5) : tarif ancien → comparaison avec le site officiel.
+    if settings.fraicheur_active and contexte_outil and supervision is not None:
+        try:
+            if lire_configuration(db).site_officiel_autorise:
+                bloc_verification, consigne_verification = verifier_fraicheur_tarifs(
+                    db, conversation, contexte_outil
+                )
+                if bloc_verification:
+                    contexte_outil += "\n\n" + bloc_verification
+                    if consigne_agent:
+                        consigne_agent += consigne_verification
+        except Exception as erreur:
+            logger.warning(
+                "Vérification de fraîcheur indisponible (%s). Réponse avec les données de la base.",
+                type(erreur).__name__,
+            )
+            
     blocs_officiels = [
         bloc.strip()
         for bloc in (contexte_rag, contexte_outil)
