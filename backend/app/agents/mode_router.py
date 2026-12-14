@@ -61,7 +61,7 @@ MOTS_BESOIN_CATALOGUE = {
 }
 
 MOTS_BESOIN_DETAILS = {
-    "duree", "programme", "programmes", "matieres", "modules",
+      "duree", "dure", "durent", "programme", "programmes", "matieres", "modules",
     "debouches", "debouche", "metiers",
 }
 

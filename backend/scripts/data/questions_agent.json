@@ -1,0 +1,38 @@
+{
+  "description": "Jeu d'évaluation du router niveau 2 (mode direct ou ReAct). Le workflow est celui attendu du router niveau 1 ; besoins et mode sont les réponses attendues.",
+  "questions": [
+    {"id": "RAG-01", "langue": "fr", "workflow": "rag", "question": "Combien coûte la licence informatique à l'IIT ?", "besoins": ["tarifs"], "mode": "direct"},
+    {"id": "RAG-02", "langue": "fr", "workflow": "rag", "question": "Quelles sont les conditions d'admission en prépa ?", "besoins": ["admission"], "mode": "direct"},
+    {"id": "RAG-03", "langue": "fr", "workflow": "rag", "question": "Quelles formations proposez-vous à l'ISB ?", "besoins": ["catalogue"], "mode": "direct"},
+    {"id": "RAG-04", "langue": "fr", "workflow": "rag", "question": "Quelle est la durée du cycle ingénieur en génie civil ?", "besoins": ["details_formation"], "mode": "direct"},
+    {"id": "RAG-05", "langue": "fr", "workflow": "rag", "question": "Quelles passerelles après la licence informatique ?", "besoins": ["passerelles"], "mode": "direct"},
+    {"id": "RAG-06", "langue": "arabizi", "workflow": "rag", "question": "ch7al flous el licence info ?", "besoins": ["tarifs"], "mode": "direct"},
+    {"id": "RAG-07", "langue": "arabizi", "workflow": "rag", "question": "chniya chorout el prepa ?", "besoins": ["admission"], "mode": "direct"},
+    {"id": "RAG-08", "langue": "arabizi", "workflow": "rag", "question": "9adech el ingenieur genie info ?", "besoins": ["tarifs"], "mode": "direct"},
+    {"id": "RAG-09", "langue": "fr", "workflow": "rag", "question": "Quel est le programme de la licence big data ?", "besoins": ["details_formation"], "mode": "direct"},
+    {"id": "RAG-10", "langue": "fr", "workflow": "rag", "question": "Quels sont les débouchés du génie logiciel ?", "besoins": ["details_formation"], "mode": "direct"},
+    {"id": "RAG-11", "langue": "fr", "workflow": "rag", "question": "Quel est le règlement des absences à l'IIT ?", "besoins": [], "mode": "direct"},
+    {"id": "RAG-12", "langue": "fr", "workflow": "rag", "question": "Quand sont les examens de rattrapage ?", "besoins": [], "mode": "direct"},
+
+    {"id": "CMP-01", "langue": "fr", "workflow": "rag", "question": "Quelles sont les conditions d'admission et les frais de la licence informatique ?", "besoins": ["admission", "tarifs"], "mode": "react"},
+    {"id": "CMP-02", "langue": "fr", "workflow": "rag", "question": "Quelles formations proposez-vous et quels sont leurs prix ?", "besoins": ["catalogue", "tarifs"], "mode": "react"},
+    {"id": "CMP-03", "langue": "fr", "workflow": "rag", "question": "Combien dure la licence mécatronique et combien elle coûte ?", "besoins": ["details_formation", "tarifs"], "mode": "react"},
+    {"id": "CMP-04", "langue": "fr", "workflow": "rag", "question": "Les conditions d'admission et les passerelles du cycle préparatoire ?", "besoins": ["admission", "passerelles"], "mode": "react"},
+    {"id": "CMP-05", "langue": "mixte", "workflow": "rag", "question": "chniya chorout w ch7al flous el licence info ?", "besoins": ["admission", "tarifs"], "mode": "react"},
+    {"id": "CMP-06", "langue": "arabizi", "workflow": "rag", "question": "9adech el prepa w chniya el chorout ?", "besoins": ["admission", "tarifs"], "mode": "react"},
+    {"id": "CMP-07", "langue": "fr", "workflow": "rag", "question": "Quelles spécialités en génie informatique et quelles sont les conditions ?", "besoins": ["admission", "catalogue"], "mode": "react"},
+    {"id": "CMP-08", "langue": "fr", "workflow": "rag", "question": "Prix et durée du master digital marketing ?", "besoins": ["details_formation", "tarifs"], "mode": "react"},
+
+    {"id": "ORI-01", "langue": "fr", "workflow": "orientation", "question": "Quelle formation me convient ?", "besoins": ["orientation"], "mode": "direct"},
+    {"id": "ORI-02", "langue": "fr", "workflow": "orientation", "question": "J'ai un bac info avec 14, qu'est-ce que je peux faire à l'IIT et combien ça coûte ?", "besoins": ["orientation", "tarifs"], "mode": "react"},
+    {"id": "ORI-03", "langue": "fr", "workflow": "orientation", "question": "J'ai un bac math avec 13, et les frais ?", "besoins": ["orientation", "tarifs"], "mode": "react"},
+    {"id": "ORI-04", "langue": "tunisien", "workflow": "orientation", "question": "tensa7ni b chnowa nakra ?", "besoins": ["orientation"], "mode": "direct"},
+    {"id": "ORI-05", "langue": "fr", "workflow": "orientation", "question": "Conseille-moi une formation et donne-moi ses conditions d'admission", "besoins": ["admission", "orientation"], "mode": "react"},
+
+    {"id": "SUR-01", "langue": "fr", "workflow": "profil", "question": "J'ai un bac math avec une moyenne de 13", "besoins": [], "mode": "direct"},
+    {"id": "SUR-02", "langue": "fr", "workflow": "admission", "question": "Je veux me préinscrire en licence informatique, combien ça coûte ?", "besoins": ["tarifs"], "mode": "direct"},
+    {"id": "SUR-03", "langue": "fr", "workflow": "suivi", "question": "Je veux un rendez-vous et connaître les frais et les conditions", "besoins": ["admission", "tarifs"], "mode": "direct"},
+    {"id": "SUR-04", "langue": "fr", "workflow": "clarification", "question": "Bonjour", "besoins": [], "mode": "direct"},
+    {"id": "SUR-05", "langue": "fr", "workflow": "hors_sujet", "question": "Quelle est la météo demain ?", "besoins": [], "mode": "direct"}
+  ]
+}

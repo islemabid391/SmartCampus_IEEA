@@ -54,6 +54,10 @@ def test_le_profil_ne_compte_pas_comme_demande_d_admission():
 def test_formation_au_singulier_n_est_pas_une_demande_de_catalogue():
     assert detecter_besoins("Le prix de la formation licence info ?") == {BESOIN_TARIFS}
 
+def test_verbe_durer_compte_comme_detail_de_formation():
+    # Trouvé par l'évaluation (CMP-03) : « combien dure » doit être reconnu comme « durée ».
+    assert detecter_besoins("Combien dure la licence mécatronique et combien elle coûte ?") == {
+        "details_formation", BESOIN_TARIFS}
 
 def test_question_vide():
     assert detecter_besoins("") == frozenset()
