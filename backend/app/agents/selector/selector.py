@@ -5,7 +5,7 @@ from pydantic import ValidationError
 
 from app.agents.selector.schemas import ToolPlan
 from app.agents.selector.rules import selection_par_regles
-from app.agents.selector.prompts import SYSTEM_PROMPT_SELECTOR
+from app.agents.selector.prompts import SYSTEM_PROMPT_REACT, SYSTEM_PROMPT_SELECTOR
 
 from app.agents.tools.registry import ToolRegistry
 from app.services import llm_service
@@ -104,6 +104,47 @@ class ToolSelector:
             workflow=workflow,
         )
 
+    
+    def selectionner_suivant(
+        self,
+        question: str,
+        role: str,
+        workflow: str,
+        observations: list[dict],
+        besoins_restants: list[str],
+    ) -> ToolPlan:
+        """Boucle ReAct : choisit l'action suivante à partir des observations déjà obtenues.
+
+        "aucun" signifie que les informations suffisent (fin de la boucle).
+        """
+        catalogue = self.registre.catalogue_pour_llm(role=role, workflow=workflow)
+        message = {
+            "role": "user",
+            "content": json.dumps(
+                {
+                    "question": question.strip(),
+                    "role": role,
+                    "workflow": workflow,
+                    "outils_disponibles": catalogue,
+                    "informations_deja_obtenues": observations,
+                    "besoins_restants": besoins_restants,
+                },
+                ensure_ascii=False,
+                default=str,
+            ),
+        }
+        reponse = llm_service.appeler_llm(
+            [{"role": "system", "content": SYSTEM_PROMPT_REACT}, message]
+        )
+        if reponse.tronquee:
+            raise SelectionInvalide("La réponse du LLM est tronquée.")
+        try:
+            plan = ToolPlan.model_validate(json.loads(reponse.texte))
+        except (json.JSONDecodeError, ValidationError, TypeError) as erreur:
+            raise SelectionInvalide("Le LLM a produit un plan JSON invalide.") from erreur
+
+        return self._valider_plan(plan=plan, role=role, workflow=workflow)
+    
     def _valider_plan(
         self,
         plan: ToolPlan,

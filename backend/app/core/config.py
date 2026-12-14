@@ -54,6 +54,10 @@ class Settings(BaseSettings):
     rag_score_min: float = 0.0                 # similarité minimale (0 à 1) ; 0 = pas de seuil
     rag_max_caracteres: int = 2200             # SA-58 : taille maximale des extraits mis dans le prompt
     indexation_max_tentatives: int = 3         # une tâche en échec est retentée jusqu'à ce nombre
+    # --- Agent : router niveau 2 et boucle ReAct bornée (architecture révision 2) ---
+    agent_react_actif: bool = True             # False : toujours le mode direct (1 outil)
+    agent_react_max_etapes: int = 3            # étapes maximales de la boucle
+    agent_react_timeout_s: float = 45          # au-delà, réponse avec les observations obtenues
 
     # --- Traitement automatique en arrière-plan (SA-49) ---
     sync_auto_active: bool = False             # True : le serveur traite les tâches tout seul
