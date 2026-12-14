@@ -69,6 +69,12 @@ class Settings(BaseSettings):
     fraicheur_timeout_s: float = 8             # délai maximal de lecture d'une page
     fraicheur_cache_heures: int = 24           # une page n'est relue qu'une fois par jour
     fraicheur_domaines: list[str] = ["iit.tn", "isb.tn", "isa.tn"]   # liste blanche
+    
+    # --- Veille des sites officiels (architecture révision 3, §12.5) ---
+    veille_auto_active: bool = False           # True : le serveur lance la veille tout seul
+    veille_intervalle_heures: float = 24       # une veille par jour
+    veille_delai_requetes_s: float = 2         # politesse : pause entre deux pages
+    veille_seuil_alerte_echecs: int = 3        # page inaccessible N fois de suite : alerte
     # --- Traitement automatique en arrière-plan (SA-49) ---
     sync_auto_active: bool = False             # True : le serveur traite les tâches tout seul
     sync_intervalle_secondes: float = 10       # pause entre deux passages du worker

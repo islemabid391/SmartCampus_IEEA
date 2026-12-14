@@ -6,15 +6,18 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.v1.router import api_router
 from app.core.config import settings
 from app.services.sync_worker import worker
-
+from app.services.veille_worker import veille_worker
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     """Démarre le traitement automatique de synchronisation (SA-49) si SYNC_AUTO_ACTIVE=true."""
     if settings.sync_auto_active:
         worker.demarrer()
+    if settings.veille_auto_active:          # veille des sites officiels (révision 3, §12.5)
+        veille_worker.demarrer()
     yield
     worker.arreter()
+    veille_worker.arreter()
 
 
 app = FastAPI(title=settings.app_name, version="0.1.0", lifespan=lifespan)

@@ -16,6 +16,7 @@ from app.api.v1.endpoints import (
     synchronisation,
     preinscriptions,
     configuration_agent,
+    veille,
 )
 
 # Routeur principal de l'API v1
@@ -68,7 +69,7 @@ api_router.include_router(preinscriptions.router)
 # Outils métier et sources autorisés pour l'agent (SA-67)
 api_router.include_router(configuration_agent.router)
 
-
+api_router.include_router(veille.router)
 # Demandes d'équivalence (SA-70)
 from app.api.v1.endpoints import equivalences
 api_router.include_router(equivalences.router)

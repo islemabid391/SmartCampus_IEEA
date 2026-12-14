@@ -9,3 +9,4 @@ from app.models import document  # noqa: F401
 from app.models import confirmation_preinscription  # noqa: F401
 from app.models import journal_action  # noqa: F401
 from app.models import configuration_agent  # noqa: F401
+from app.models import veille  # noqa: F401
