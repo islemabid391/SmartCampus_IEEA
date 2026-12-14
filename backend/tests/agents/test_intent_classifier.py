@@ -32,6 +32,15 @@ from app.services import llm_service
             "Quel est le programme de génie logiciel ?",
             Intent.QUESTION_PROGRAMME,
         ),
+                # Vie académique (règlement, absences, examens) : information officielle, pas hors sujet.
+        (
+            "Quel est le règlement des absences à l'IIT ?",
+            Intent.QUESTION_PROGRAMME,
+        ),
+        (
+            "Quand sont les examens de rattrapage ?",
+            Intent.QUESTION_PROGRAMME,
+        ),
     ],
 )
 def test_intentions_deterministes(question, intention):

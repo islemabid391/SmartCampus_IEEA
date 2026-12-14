@@ -1,6 +1,7 @@
 """Construction de la conversation envoyée au LLM (dialogue multi-tours)."""
 
 import json
+from dataclasses import dataclass
 import logging
 import re
 from typing import Iterable, Protocol
@@ -8,8 +9,10 @@ from uuid import uuid4
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-
+from app.agents.mode_router import ModeExecution, choisir_mode
 from app.agents.orchestrator import AgentOrchestrator, OrchestrationResult
+from app.agents.rag_correctif import evaluer_passages, reformulation_utile
+from app.agents.react import ReActLoop, ReActResultat
 from app.agents.router import Intent, WorkflowId
 from app.agents.selector.selector import ToolSelector
 from app.agents.supervisor import profil_du_message
@@ -29,6 +32,7 @@ from app.models.catalogue import (
 from app.models.utilisateur import Conversation, Message, SessionVisiteur
 from app.services import llm_service, orientation_service
 from app.services.configuration_agent_service import Configuration, lire_configuration
+from app.services.audit_service import journaliser
 from app.services.contexte_service import (
     construire_contexte_officiel as _construire_contexte_officiel_service,  # noqa: F401
     formater_passages_officiels,
@@ -383,6 +387,7 @@ def rechercher_contexte_rag(
     max_chars_catalogue: int = 2400,
     inclure_catalogue: bool = True,
     configuration: Configuration | None = None,
+        score_min: float | None = None,
 ) -> tuple[str, list[PassageTrouve]]:
     """Combine le contexte officiel du catalogue et les passages vectoriels retrouvés (SA-54).
 
@@ -405,7 +410,9 @@ def rechercher_contexte_rag(
 
     requete_rag = _requete_recherche_rag(question, precedents or [])
     try:
-        passages = rechercher_passages(db, requete_rag, types_documents=configuration.types_documents)
+        passages = rechercher_passages(
+            db, requete_rag, types_documents=configuration.types_documents, score_min=score_min
+        )
     except EmbeddingError as exc:
         logger.warning(
             "Recherche RAG ignorée (service d'embedding indisponible) : %s", exc.message
@@ -549,6 +556,7 @@ def construire_consigne_agentique(
         "Consigne applicable :\n"
         f"{instruction}"
     )
+    
 
 def _executer_orchestration(
     *,
@@ -558,7 +566,7 @@ def _executer_orchestration(
     session: SessionVisiteur | None,
     supervision: SupervisionResult,
 ) -> OrchestrationResult | None:
-    """Sélectionne et exécute un outil dans le contexte authentifié."""
+    """Mode direct : sélectionne et exécute au plus un outil dans le contexte authentifié."""
 
     workflow = supervision.decision.workflow
 
@@ -566,11 +574,31 @@ def _executer_orchestration(
     if workflow not in WORKFLOWS_AVEC_OUTILS:
         return None
 
+    contexte, registre = _contexte_et_registre(db, conversation, session, workflow)
+
+    selector = ToolSelector(registre)
+    executor = ToolExecutor(registre)
+
+    orchestrateur = AgentOrchestrator(
+        selector=selector,
+        executor=executor,
+    )
+
+    return orchestrateur.traiter(
+        question=question,
+        contexte=contexte,
+    )
+
+
+def _contexte_et_registre(
+    db: Session,
+    conversation: Conversation,
+    session: SessionVisiteur | None,
+    workflow: WorkflowId,
+):
+    """Contexte d'exécution des outils et registre autorisé (communs aux deux modes)."""
     # L'identité vient exclusivement de la conversation authentifiée.
-    if conversation.utilisateur_id is not None:
-        role = "candidat"
-    else:
-        role = ROLE_VISITEUR
+    role = "candidat" if conversation.utilisateur_id is not None else ROLE_VISITEUR
 
     contexte = ToolContext(
         db=db,
@@ -585,19 +613,192 @@ def _executer_orchestration(
 
     # SA-67 : seuls les outils autorisés (et dont la source l'est aussi) sont disponibles.
     registre = construire_registre(lire_configuration(db).outils_effectifs)
+    return contexte, registre
 
-    selector = ToolSelector(registre)
-    executor = ToolExecutor(registre)
 
-    orchestrateur = AgentOrchestrator(
-        selector=selector,
-        executor=executor,
+def _executer_react(
+    *,
+    question: str,
+    db: Session,
+    conversation: Conversation,
+    session: SessionVisiteur | None,
+    supervision: SupervisionResult,
+    besoins: frozenset[str],
+) -> ReActResultat:
+    """Mode ReAct : boucle bornée sur les outils de lecture (architecture §5.5)."""
+    contexte, registre = _contexte_et_registre(
+        db, conversation, session, supervision.decision.workflow
     )
+    boucle = ReActLoop(
+        selector=ToolSelector(registre),
+        executor=ToolExecutor(registre),
+        max_etapes=settings.agent_react_max_etapes,
+        timeout_s=settings.agent_react_timeout_s,
+    )
+    trace = boucle.executer(question, contexte, besoins=besoins)
 
-    return orchestrateur.traiter(
+    # Une ligne de journal par boucle (chaque outil est déjà journalisé par l'exécuteur,
+    # avec le même trace_id) : on peut rejouer le raisonnement de l'agent.
+    journaliser(
+        db,
+        trace_id=contexte.trace_id,
+        evenement="react_boucle",
+        statut=trace.raison_arret,
+        utilisateur_id=conversation.utilisateur_id,
+        conversation_id=conversation.id,
+        details=trace.journal(),
+    )
+    return trace
+
+
+def preparer_contextes_react(trace: ReActResultat) -> tuple[str | None, str | None]:
+    """Regroupe les contextes de toutes les étapes ReAct (même format que le mode direct)."""
+    officiels: list[str] = []
+    observations: list[str] = []
+    for orchestration in trace.orchestrations():
+        contexte, observation = preparer_contextes_orchestration(orchestration)
+        if contexte:
+            officiels.append(contexte)
+        if observation:
+            observations.append(observation)
+    return "\n\n".join(officiels) or None, "\n\n".join(observations) or None
+
+
+def executer_agent(
+    *,
+    question: str,
+    db: Session,
+    conversation: Conversation,
+    session: SessionVisiteur | None,
+    supervision: SupervisionResult,
+    rag_insuffisant: bool = False,
+) -> tuple[str | None, str | None, str]:
+    """Router niveau 2 puis exécution : mode direct (1 outil) ou boucle ReAct.
+
+    rag_insuffisant : escalade du RAG correctif (le RAG n'a rien trouvé de pertinent).
+    Retour : (contexte_officiel, observation_outil, mode).
+    """
+    mode = choisir_mode(
+        supervision.decision,
+        question,
+        rag_insuffisant=rag_insuffisant,
+        react_actif=settings.agent_react_actif,
+    )
+    if mode.mode is ModeExecution.REACT:
+        trace = _executer_react(
+            question=question,
+            db=db,
+            conversation=conversation,
+            session=session,
+            supervision=supervision,
+            besoins=mode.besoins,
+        )
+        return (*preparer_contextes_react(trace), ModeExecution.REACT.value)
+
+    orchestration = _executer_orchestration(
         question=question,
-        contexte=contexte,
+        db=db,
+        conversation=conversation,
+        session=session,
+        supervision=supervision,
     )
+    return (*preparer_contextes_orchestration(orchestration), ModeExecution.DIRECT.value)
+
+# RAG correctif sans résultat : le modèle ne doit pas « compléter » avec des généralités.
+CONSIGNE_AUCUNE_SOURCE = (
+    "\n\nAUCUNE SOURCE OFFICIELLE ne couvre cette question (recherche corrigée sans résultat). "
+    "Réponds en deux phrases au maximum : dis que cette information n'est pas disponible "
+    "dans les sources officielles et invite à contacter l'administration de l'établissement. "
+    "Ne donne AUCUN exemple, AUCUN chiffre, AUCUN pourcentage et AUCUNE règle générale "
+    "« courante » : ce serait présenté au candidat comme une information."
+)
+
+@dataclass
+class ResultatRAG:
+    """Contexte RAG final après une éventuelle correction (architecture §5.5)."""
+
+    contexte_rag: str
+    passages: list[PassageTrouve]
+    contexte_outil: str | None = None
+    observation_outil: str | None = None
+    correction: str | None = None      # None : aucune correction nécessaire
+
+
+def corriger_rag(
+    *,
+    db: Session,
+    conversation: Conversation,
+    session: SessionVisiteur | None,
+    supervision: SupervisionResult,
+    question: str,
+    precedents: list[str],
+    contexte_rag: str,
+    passages: list[PassageTrouve],
+) -> ResultatRAG:
+    """RAG correctif : évaluer les passages, puis corriger s'ils sont insuffisants.
+
+    1. évaluer : au moins un passage au-dessus du seuil (SA-58) ?
+    2. sinon, reformuler : relancer la recherche avec la reformulation du classificateur ;
+    3. sinon, escalader en boucle ReAct (rag_insuffisant) vers les outils du catalogue ;
+    4. sinon, ne garder que les passages pertinents : sans source fiable, le chat
+       l'indique (MESSAGE_SANS_SOURCE_FIABLE) au lieu de s'appuyer sur des passages sans rapport.
+    """
+    seuil = settings.rag_seuil_suffisance
+    evaluation = evaluer_passages(passages, seuil)
+    if evaluation.suffisant:
+        return ResultatRAG(contexte_rag, passages)
+
+    actions: list[str] = []
+    resultat: ResultatRAG | None = None
+
+    # 2. Reformulation (dialecte, arabizi, question courte) : une seule nouvelle recherche.
+    reformulation = getattr(supervision.intent, "reformulation_fr", None)
+    if reformulation_utile(question, reformulation):
+        actions.append("reformulation")
+        contexte_2, passages_2 = rechercher_contexte_rag(db, reformulation, precedents)
+        if evaluer_passages(passages_2, seuil).suffisant:
+            resultat = ResultatRAG(contexte_2, passages_2, correction="reformulation")
+
+    # 3. Escalade ReAct : les outils du catalogue officiel peuvent répondre.
+    if resultat is None:
+        actions.append("escalade_react")
+        try:
+            contexte_outil, observation_outil, _mode = executer_agent(
+                question=question,
+                db=db,
+                conversation=conversation,
+                session=session,
+                supervision=supervision,
+                rag_insuffisant=True,
+            )
+        except Exception as erreur:
+            logger.warning("RAG correctif : escalade impossible (%s).", type(erreur).__name__)
+            contexte_outil, observation_outil = None, None
+        if contexte_outil:
+            # Données officielles obtenues : le résumé du catalogue est inutile, et seuls
+            # les passages pertinents restent.
+            contexte_3, passages_3 = rechercher_contexte_rag(
+                db, question, precedents, inclure_catalogue=False, score_min=seuil
+            )
+            resultat = ResultatRAG(contexte_3, passages_3, contexte_outil, observation_outil,
+                                   correction="escalade_react")
+        else:
+            # 4. Rien de fiable : on retire les passages sans rapport.
+            contexte_4, passages_4 = rechercher_contexte_rag(db, question, precedents, score_min=seuil)
+            resultat = ResultatRAG(contexte_4, passages_4, None, observation_outil,
+                                   correction="aucune_source_fiable")
+
+    journaliser(
+        db,
+        trace_id=uuid4().hex,
+        evenement="rag_correctif",
+        statut=resultat.correction,
+        utilisateur_id=conversation.utilisateur_id,
+        conversation_id=conversation.id,
+        details={**evaluation.journal(), "actions": actions},
+    )
+    return resultat
+
 
 def preparer_contextes_orchestration(
     orchestration: OrchestrationResult | None,
@@ -854,16 +1055,20 @@ def _repondre_interne(
     # Sélection et exécution des outils uniquement dans les workflows autorisés.
     if supervision is not None:
         try:
-            orchestration = _executer_orchestration(
+                       # Router niveau 2 : mode direct (1 outil) ou boucle ReAct bornée.
+            contexte_outil, observation_outil, mode_agent = executer_agent(
                 question=question,
                 db=db,
                 conversation=conversation,
                 session=session,
                 supervision=supervision,
             )
-            contexte_outil, observation_outil = (
-                preparer_contextes_orchestration(orchestration)
-            )
+            if mode_agent == ModeExecution.REACT.value and consigne_agent:
+                consigne_agent += (
+                    "\n\nPlusieurs outils ont été consultés pour cette question. Réponds à "
+                    "CHAQUE partie de la demande à partir de leurs données, dans l'ordre de la "
+                    "question ; si une partie n'a pas de donnée, dis-le sans inventer."
+                )
         except Exception as erreur:
             logger.warning(
                 "Orchestration des outils indisponible (%s). "
@@ -899,6 +1104,38 @@ def _repondre_interne(
             max_chars_catalogue=2400,
             inclure_catalogue=not donnees_outil,
         )
+        # RAG correctif : seulement pour une question d'information (workflow RAG)
+        # à laquelle aucun outil n'a déjà apporté de données officielles.
+        if (
+            settings.rag_correctif_actif
+            and supervision is not None
+            and supervision.decision.workflow is WorkflowId.RAG
+            and not donnees_outil
+        ):
+            try:
+                correction = corriger_rag(
+                    db=db,
+                    conversation=conversation,
+                    session=session,
+                    supervision=supervision,
+                    question=question,
+                    precedents=precedents,
+                    contexte_rag=contexte_rag,
+                    passages=passages,
+                )
+                contexte_rag, passages = correction.contexte_rag, correction.passages
+                if correction.contexte_outil:
+                    contexte_outil = correction.contexte_outil
+                    donnees_outil = True
+                if correction.observation_outil:
+                    observation_outil = correction.observation_outil
+                if correction.correction == "aucune_source_fiable" and consigne_agent:
+                    consigne_agent += CONSIGNE_AUCUNE_SOURCE
+            except Exception as erreur:
+                logger.warning(
+                    "RAG correctif indisponible (%s). Poursuite avec le RAG classique.",
+                    type(erreur).__name__,
+                )
 
     blocs_officiels = [
         bloc.strip()

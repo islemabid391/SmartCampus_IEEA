@@ -143,6 +143,15 @@ MOTS_INFOS_OFFICIELLES = {
     "equivalence",
     "equivalences",
     "inscription",
+    # Vie académique : couverte par les documents officiels (type « reglement », « faq »).
+    "reglement",
+    "reglements",
+    "absence",
+    "absences",
+    "examen",
+    "examens",
+    "rattrapage",
+    "calendrier",
 }
 
 MOTS_COMPARAISON = {
