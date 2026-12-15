@@ -87,6 +87,8 @@ api_router.include_router(equivalences.router)
 api_router.include_router(equivalences.router)
 api_router.include_router(equivalences.responsable_router)
 
+from app.api.v1.endpoints import banque_entretien
+api_router.include_router(banque_entretien.router)
 
 # from fastapi import APIRouter
 # from app.api.v1.endpoints import auth
