@@ -65,6 +65,10 @@ api_router.include_router(synchronisation.router)
 # Demandes et confirmations de préinscription
 api_router.include_router(preinscriptions.router)
 
+# Préinscription du candidat : brouillon, modification, soumission (SA-74)
+from app.api.v1.endpoints import mes_preinscriptions
+api_router.include_router(mes_preinscriptions.router)
+
 
 # Outils métier et sources autorisés pour l'agent (SA-67)
 api_router.include_router(configuration_agent.router)

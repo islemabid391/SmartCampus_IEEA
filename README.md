@@ -189,3 +189,22 @@ Il est **désactivé par défaut** ; pour l'activer, mettre `SYNC_AUTO_ACTIVE=tr
 - **Erreurs** : le worker retente un échec après `SYNC_DELAI_REPRISE_SECONDES` (30 s par défaut, doublé à chaque échec), jusqu'à `INDEXATION_MAX_TENTATIVES`.
 - **Relance manuelle** (responsables) : `POST /api/v1/synchronisation/taches/{id}/relancer` ou `POST /api/v1/synchronisation/relancer-echecs`. La même tâche repasse `en_attente` (compteur remis à zéro).
 - **Pas de doublons** : la relance réutilise la ligne existante, est refusée (409) si une autre tâche attend déjà pour le document, et les passages sont remplacés (contrainte unique `version_id, ordre`), jamais ajoutés.
+
+
+## Préinscription du candidat : brouillon et soumission (SA-74)
+
+API réservée aux candidats connectés (`Authorization: Bearer …`), sur la table `preinscription` (un dossier par candidat et par formation).
+Les brouillons créés par l'agent (SA-63, confirmation dans le chat) apparaissent ici et peuvent être complétés.
+
+| Méthode | Route | Rôle |
+|---|---|---|
+| `POST` | `/api/v1/me/preinscriptions` | crée un brouillon (`formation_id` + informations déjà connues) ; 409 si un dossier existe déjà pour cette formation |
+| `GET` | `/api/v1/me/preinscriptions` / `/{id}` | liste / détail (avec `champs_manquants`) |
+| `PUT` | `/api/v1/me/preinscriptions/{id}` | sauvegarde le brouillon (mise à jour partielle ; `null` efface un champ) |
+| `POST` | `/api/v1/me/preinscriptions/{id}/soumettre` | soumet : `{"consentement": true}` obligatoire, 422 + liste `champs_manquants` si le dossier est incomplet |
+| `DELETE` | `/api/v1/me/preinscriptions/{id}` | abandonne un brouillon |
+
+- Champs obligatoires à la soumission : téléphone (repris du profil par défaut), date de naissance, nationalité, niveau d'études, diplôme obtenu, établissement d'origine, année d'obtention, moyenne. Facultatifs : ville, motivation.
+- Contrôles : moyenne de 0 à 20, année d'obtention entre 1980 et l'an prochain, âge de 14 à 80 ans, téléphone valide, niveau parmi `bac, bac+1, bac+2, licence, master, autre`.
+- Une demande soumise n'est plus modifiable ni supprimable ; un candidat ne voit jamais le dossier d'un autre (404).
+- Migration : `alembic upgrade head`. Tests : `python -m pytest tests/test_mes_preinscriptions.py`.

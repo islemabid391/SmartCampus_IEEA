@@ -1,8 +1,8 @@
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 
 from sqlalchemy import (
-    Boolean, CheckConstraint, DateTime, ForeignKey, Numeric,
+    Boolean, CheckConstraint, Date, DateTime, ForeignKey, Integer, Numeric,
     String, Text, UniqueConstraint, func, text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
@@ -130,6 +130,19 @@ class Preinscription(Base):
     statut: Mapped[str] = mapped_column(String(20), server_default="brouillon")
     consentement: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
     date_creation: Mapped[datetime] = mapped_column(TZ, server_default=func.now())
+    # Informations du candidat (SA-74) : toutes facultatives en brouillon, contrôlées à la soumission
+    telephone: Mapped[str | None] = mapped_column(String(30))
+    date_naissance: Mapped[date | None] = mapped_column(Date)
+    nationalite: Mapped[str | None] = mapped_column(String(80))
+    ville: Mapped[str | None] = mapped_column(String(100))
+    niveau_etudes: Mapped[str | None] = mapped_column(String(30))
+    diplome_obtenu: Mapped[str | None] = mapped_column(String(200))
+    etablissement_origine: Mapped[str | None] = mapped_column(String(200))
+    annee_obtention: Mapped[int | None] = mapped_column(Integer)
+    moyenne: Mapped[Decimal | None] = mapped_column(Numeric(4, 2))
+    motivation: Mapped[str | None] = mapped_column(Text)
+    date_modification: Mapped[datetime | None] = mapped_column(TZ)
+    date_soumission: Mapped[datetime | None] = mapped_column(TZ)
 
 
 class DemandeEquivalence(Base):
