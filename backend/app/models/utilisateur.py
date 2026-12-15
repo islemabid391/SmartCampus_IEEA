@@ -2,7 +2,7 @@ from datetime import date, datetime
 from decimal import Decimal
 
 from sqlalchemy import (
-    Boolean, CheckConstraint, Date, DateTime, ForeignKey, Integer, Numeric,
+    Boolean, CheckConstraint, Date, DateTime, ForeignKey, Index, Integer, Numeric,
     String, Text, UniqueConstraint, func, text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
@@ -166,12 +166,34 @@ class DemandeEquivalence(Base):
     date_creation: Mapped[datetime] = mapped_column(TZ, server_default=func.now())
 
 
+class CreneauRendezVous(Base):
+    """Plage horaire proposée par un responsable ; réservable par un seul candidat à la fois (SA-75)."""
+    __tablename__ = "creneau_rendez_vous"
+    __table_args__ = (
+        CheckConstraint("fin > debut", name="fin_apres_debut"),
+        UniqueConstraint("responsable_id", "debut", name="responsable_debut"),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    responsable_id: Mapped[int] = mapped_column(
+        ForeignKey("utilisateur.id", ondelete="CASCADE"), index=True
+    )
+    debut: Mapped[datetime] = mapped_column(TZ, index=True)
+    fin: Mapped[datetime] = mapped_column(TZ)
+    lieu_ou_lien: Mapped[str | None] = mapped_column(String(255))
+    date_creation: Mapped[datetime] = mapped_column(TZ, server_default=func.now())
+
+
 class RendezVous(Base):
     __tablename__ = "rendez_vous"
     __table_args__ = (
         CheckConstraint(
             "statut IN ('propose','confirme','annule','realise')",
             name="statut",
+        ),
+        # Garde-fou en base : un créneau ne peut avoir qu'un seul rendez-vous actif (SA-75).
+        Index(
+            "uq_rendez_vous_creneau_actif", "creneau_id", unique=True,
+            postgresql_where=text("statut IN ('propose','confirme','realise')"),
         ),
     )
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -184,6 +206,11 @@ class RendezVous(Base):
     date_heure: Mapped[datetime] = mapped_column(TZ)
     statut: Mapped[str] = mapped_column(String(20), server_default="propose")
     lieu_ou_lien: Mapped[str | None] = mapped_column(String(255))
+    creneau_id: Mapped[int | None] = mapped_column(
+        ForeignKey("creneau_rendez_vous.id", ondelete="SET NULL")
+    )
+    date_creation: Mapped[datetime | None] = mapped_column(TZ, server_default=func.now())
+    date_modification: Mapped[datetime | None] = mapped_column(TZ)
 
 
 class Entretien(Base):
