@@ -75,6 +75,11 @@ class Settings(BaseSettings):
     veille_intervalle_heures: float = 24       # une veille par jour
     veille_delai_requetes_s: float = 2         # politesse : pause entre deux pages
     veille_seuil_alerte_echecs: int = 3        # page inaccessible N fois de suite : alerte
+    
+    # --- Entretien intelligent (SA-79) ---
+    entretien_nb_questions: int = 6            # questions posées par entretien
+    entretien_generation_active: bool = True   # l'IA complète la banque si une difficulté manque
+    
     # --- Traitement automatique en arrière-plan (SA-49) ---
     sync_auto_active: bool = False             # True : le serveur traite les tâches tout seul
     sync_intervalle_secondes: float = 10       # pause entre deux passages du worker
