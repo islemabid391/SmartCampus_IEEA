@@ -83,9 +83,10 @@ def test_noms_inconnus_refuses_sans_rien_enregistrer(db_session, responsable):
 
 def test_source_desactivee_desactive_ses_outils(db_session, responsable):
     configuration = service.modifier_configuration(db_session, responsable, TOUS_LES_OUTILS, ["documents_faq"])
-    assert configuration.outils_effectifs == {"lire_etat_dossier"}        # seul outil sans catalogue
+    sans_catalogue = {"lire_etat_dossier", "preparer_preinscription", "preparer_rendez_vous"}   # SA-76
+    assert configuration.outils_effectifs == sans_catalogue
     assert not configuration.catalogue_autorise
-    assert construire_registre(configuration.outils_effectifs).noms() == ["lire_etat_dossier"]
+    assert construire_registre(configuration.outils_effectifs).noms() == sorted(sans_catalogue)
 
 
 # ----------------------------------------------------------------------------- application au chat

@@ -8,7 +8,7 @@ from app.api.deps import get_current_session, get_db, require_candidat
 from app.core.config import settings
 from app.models.utilisateur import Conversation, SessionVisiteur, Utilisateur
 from app.schemas.conversation import ChatRequest, ChatResponse, SourceReponse
-from app.services import llm_service
+from app.services import action_agent_service, llm_service
 from app.services.chat_service import repondre_avec_rag
 from app.services.memoire_service import get_conversation_de_session
 from app.services.quota_service import verifier_quota_candidat
@@ -106,6 +106,21 @@ def _normaliser_reponse_sans_source(
         db.flush()
 
 
+def _action_en_attente(db: Session, conversation: Conversation) -> dict | None:
+    """SA-76 : démarche dont le récapitulatif attend la confirmation du candidat (jamais bloquant)."""
+    utilisateur_id = getattr(conversation, "utilisateur_id", None)
+    if utilisateur_id is None:
+        return None
+    try:
+        a = action_agent_service.action_a_confirmer(db, utilisateur_id, conversation.id)
+        if a is None:
+            return None
+        return {"action_id": a.id, "type_action": a.type_action, "expire_le": a.date_expiration.isoformat(),
+                "confirmer": f"/api/v1/me/actions/{a.id}/confirmer", "annuler": f"/api/v1/me/actions/{a.id}/annuler"}
+    except Exception:
+        return None
+
+
 def _repondre(db, conversation, data, session=None) -> ChatResponse:
     """Appelle le LLM avec contexte RAG et renvoie la réponse accompagnée de ses sources."""
     try:
@@ -126,6 +141,7 @@ def _repondre(db, conversation, data, session=None) -> ChatResponse:
         tronquee=resultat.tronquee,
         sources=sources,
         source_fiable_trouvee=len(sources) > 0 or donnees_officielles,
+        action_en_attente=_action_en_attente(db, conversation),
     )
 
 

@@ -104,8 +104,9 @@ def test_preinscription_sans_formation_choisie():
         creer_dossier(EtapeDossier.SHORTLIST_PRETE),
     )
 
-    assert resultat.workflow == WorkflowId.ORIENTATION
-    assert resultat.raison == "formation_non_choisie"
+    # SA-76 : la préinscription est accompagnée en admission ; l'outil demande la formation si besoin.
+    assert resultat.workflow == WorkflowId.ADMISSION
+    assert resultat.raison == "preinscription"
 
 
 def test_preinscription_avec_formation_choisie():

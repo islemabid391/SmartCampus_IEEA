@@ -43,6 +43,9 @@ SOURCE_DES_OUTILS: dict[str, str | None] = {
     "consulter_passerelles": SOURCE_CATALOGUE,
     "recommander_formations": SOURCE_CATALOGUE,
     "lire_etat_dossier": None,
+    # SA-76 : préparation de démarches, sur les données du candidat connecté (pas de source publique)
+    "preparer_preinscription": None,
+    "preparer_rendez_vous": None,
 }
 
 

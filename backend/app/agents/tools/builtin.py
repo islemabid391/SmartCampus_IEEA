@@ -481,8 +481,10 @@ def construire_registre(outils_autorises: frozenset[str] | set[str] | None = Non
     outils_autorises (SA-67) : seuls ces outils sont enregistrés ; un outil désactivé n'est
     donc ni proposé au LLM ni exécutable. None = tous les outils.
     """
+    from app.agents.tools.demarches import OUTILS_DEMARCHES   # SA-76 (import tardif : évite un cycle)
+
     registre = ToolRegistry()
-    for spec in OUTILS_LECTURE:
+    for spec in (*OUTILS_LECTURE, *OUTILS_DEMARCHES):
         if outils_autorises is None or spec.nom in outils_autorises:
             registre.enregistrer(spec)
     return registre

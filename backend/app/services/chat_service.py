@@ -14,12 +14,13 @@ from app.agents.mode_router import ModeExecution, choisir_mode
 from app.agents.orchestrator import AgentOrchestrator, OrchestrationResult
 from app.agents.rag_correctif import evaluer_passages, reformulation_utile
 from app.agents.react import ReActLoop, ReActResultat
-from app.agents.router import Intent, WorkflowId
+from app.agents.router import DossierSnapshot, Intent, WorkflowId, route
 from app.agents.selector.selector import ToolSelector
 from app.agents.supervisor import profil_du_message
 from app.agents.supervisor import AgentSupervisor, SupervisionResult
 from app.agents.tools.base import ToolContext
 from app.agents.tools.builtin import ROLE_VISITEUR, construire_registre
+from app.agents.tools.demarches import NOMS_DEMARCHES
 from app.agents.tools.executor import ToolExecutor
 from app.core.config import settings
 from app.core.prompts import SYSTEM_PROMPT
@@ -31,6 +32,7 @@ from app.models.catalogue import (
     Tarif,
 )
 from app.models.utilisateur import Conversation, Message, SessionVisiteur
+from app.services import action_agent_service
 from app.services import fraicheur_service, llm_service, orientation_service
 from app.services.configuration_agent_service import Configuration, lire_configuration
 from app.services.audit_service import journaliser
@@ -438,6 +440,7 @@ WORKFLOWS_AVEC_OUTILS = frozenset(
 # question de profil posée par l'agent. Inutile d'y ajouter « pas de source officielle fiable ».
 INTENTIONS_SANS_SOURCE = frozenset({Intent.SALUTATION, Intent.HORS_SUJET})
 WORKFLOWS_SANS_SOURCE = frozenset({WorkflowId.PROFIL, WorkflowId.HORS_SUJET})
+RAISONS_DEMARCHE = frozenset({"demarche_en_cours", "preinscription"})
 
 
 def source_requise(supervision: SupervisionResult | None) -> bool:
@@ -447,6 +450,7 @@ def source_requise(supervision: SupervisionResult | None) -> bool:
     return not (
         supervision.intent.intent in INTENTIONS_SANS_SOURCE
         or supervision.decision.workflow in WORKFLOWS_SANS_SOURCE
+        or supervision.decision.raison in RAISONS_DEMARCHE      # SA-76 : collecte, aucun fait officiel affirmé
     )
     
 def _json_securise(donnees: object) -> str:
@@ -496,11 +500,13 @@ def construire_consigne_agentique(
             "disponibles. N'invente aucune information officielle."
         ),
         WorkflowId.ADMISSION: (
-            "La demande concerne l'admission, la préinscription "
-            "ou le QCM. Tu peux expliquer les étapes connues, mais "
-            "tu ne peux pas effectuer une préinscription, confirmer "
-            "un consentement ou lancer un QCM. "
-            "Ne prétends jamais avoir réalisé une action officielle."
+            "La demande concerne l'admission, la préinscription, le rendez-vous "
+            "ou le QCM. Tu accompagnes la préinscription et la réservation d'un rendez-vous "
+            "avec les outils preparer_preinscription et preparer_rendez_vous : ils collectent "
+            "les informations pas à pas et préparent un récapitulatif, mais n'enregistrent RIEN. "
+            "Tu ne peux ni confirmer un consentement, ni soumettre une préinscription, ni "
+            "réserver un rendez-vous toi-même, ni lancer un QCM : seul le candidat peut le faire "
+            "en confirmant explicitement. Ne prétends jamais avoir réalisé une action officielle."
         ),
         WorkflowId.SUIVI: (
             "La demande concerne le suivi du dossier. "
@@ -859,6 +865,35 @@ def corriger_rag(
     return resultat
 
 
+def _observation_demarche(resultat, statut: str) -> str:
+    """Consigne donnée au LLM après un outil de démarche : poser UNE question ou présenter le récapitulatif."""
+    donnees = _json_securise(resultat.donnees)
+    if statut == "confirmation_requise":
+        return (
+            "RÉCAPITULATIF PRÊT — AUCUNE DONNÉE ENREGISTRÉE POUR L'INSTANT :\n"
+            f"{donnees}\n"
+            "Présente ce récapitulatif tel quel, ligne par ligne, sans rien ajouter ni modifier. "
+            "Demande au candidat de le vérifier puis de CONFIRMER avec le bouton ou la commande de "
+            "confirmation de l'application (il peut aussi corriger une information en la redonnant). "
+            "Ne dis JAMAIS que la préinscription ou le rendez-vous est enregistré, soumis ou réservé : "
+            "ce n'est vrai qu'après sa confirmation."
+        )
+    if statut == "clarification_requise":
+        return (
+            "DÉMARCHE EN COURS — INFORMATIONS À COMPLÉTER :\n"
+            f"{donnees}\n{resultat.message or ''}\n"
+            "Remercie brièvement pour les informations retenues, signale celles qui sont invalides, "
+            "puis pose UNE seule question : celle de « question_a_poser ». Si des créneaux sont "
+            "proposés, liste-les avec leur numéro. N'invente aucune information et ne dis pas que "
+            "quelque chose est enregistré."
+        )
+    if statut == "vide":
+        return (f"{resultat.message or 'Aucune formation trouvée.'} Demande au candidat de préciser la formation "
+                "visée. N'invente rien.")
+    return (f"La démarche n'a pas pu avancer : {resultat.message or 'erreur'}. Explique-le simplement au "
+            "candidat sans prétendre que l'action est réalisée.")
+
+
 def preparer_contextes_orchestration(
     orchestration: OrchestrationResult | None,
 ) -> tuple[str | None, str | None]:
@@ -900,6 +935,10 @@ def preparer_contextes_orchestration(
 
     statut = getattr(resultat.statut, "value", resultat.statut)
     statut = str(statut)
+
+    # SA-76 : démarches accompagnées (préinscription, rendez-vous).
+    if resultat.outil in NOMS_DEMARCHES:
+        return None, _observation_demarche(resultat, statut)
 
     # Un résultat OK avec sources : JSON pur.
     if statut == "ok" and resultat.sources:
@@ -1062,6 +1101,18 @@ def construire_messages(
 
 
 
+def _appliquer_demarche_en_cours(db: Session, conversation: Conversation, supervision):
+    """SA-76 : une démarche en cours (préinscription, rendez-vous) garde la conversation dans le
+    workflow d'admission tant que le candidat répond à ses questions."""
+    if conversation.utilisateur_id is None or not isinstance(supervision.dossier, DossierSnapshot):
+        return supervision
+    type_action = action_agent_service.demarche_en_cours(db, conversation.utilisateur_id, conversation.id)
+    if type_action is None:
+        return supervision
+    dossier = supervision.dossier.model_copy(update={"demarche_en_cours": type_action})
+    return SupervisionResult(intent=supervision.intent, dossier=dossier, decision=route(supervision.intent, dossier))
+
+
 def _repondre_interne(
     db: Session,
     conversation: Conversation,
@@ -1098,6 +1149,7 @@ def _repondre_interne(
             utilisateur_id=conversation.utilisateur_id,
             memoire=get_memoire(conversation),
         )
+        supervision = _appliquer_demarche_en_cours(db, conversation, supervision)
         # SA-66 : les informations de profil extraites par le classificateur LLM
         # sont retenues avant l'appel des outils (recommander_formations les lit).
         profil_message = profil_du_message(supervision.intent)

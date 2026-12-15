@@ -124,8 +124,9 @@ class TestAgentSupervisor:
                 utilisateur_id=42,
             )
 
-        assert resultat.decision.workflow == WorkflowId.ORIENTATION
-        assert resultat.decision.raison == "formation_non_choisie"
+        # SA-76 : la préinscription est accompagnée en admission ; l'outil demande la formation.
+        assert resultat.decision.workflow == WorkflowId.ADMISSION
+        assert resultat.decision.raison == "preinscription"
 
     def test_preinscription_avec_formation_choisie(self):
         db = Mock()

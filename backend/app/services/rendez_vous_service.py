@@ -133,9 +133,11 @@ def creneaux_disponibles(db: Session, candidat: Utilisateur, preinscription_id: 
     return [_vue_creneau(c, False) for c in db.scalars(requete.order_by(CreneauRendezVous.debut)).all()]
 
 
-def reserver(db: Session, candidat: Utilisateur, preinscription_id: int, creneau_id: int) -> RendezVous:
+def controler_reservation(db: Session, candidat: Utilisateur, preinscription_id: int, creneau_id: int,
+                          verrou: bool = False) -> tuple[Preinscription, CreneauRendezVous]:
+    """Vérifie qu'une réservation est possible (sans rien écrire). verrou=True : verrouille les lignes."""
     _verifier_role(candidat, Role.CANDIDAT)
-    p = _preinscription(db, candidat, preinscription_id, verrou=True)
+    p = _preinscription(db, candidat, preinscription_id, verrou=verrou)
     if p.statut not in STATUTS_PREINSCRIPTION_OK:
         raise RendezVousErreur(
             "Soumettez d'abord votre préinscription avant de réserver un rendez-vous.", 409)
@@ -144,7 +146,8 @@ def reserver(db: Session, candidat: Utilisateur, preinscription_id: int, creneau
     if deja is not None:
         raise RendezVousErreur("Vous avez déjà un rendez-vous en cours pour cette préinscription.", 409)
 
-    c = db.scalar(select(CreneauRendezVous).where(CreneauRendezVous.id == creneau_id).with_for_update())
+    requete = select(CreneauRendezVous).where(CreneauRendezVous.id == creneau_id)
+    c = db.scalar(requete.with_for_update() if verrou else requete)
     responsable = db.get(Utilisateur, c.responsable_id) if c else None
     if (c is None or responsable is None or not responsable.actif
             or responsable.etablissement_id != _etablissement_de(db, p)):
@@ -153,7 +156,11 @@ def reserver(db: Session, candidat: Utilisateur, preinscription_id: int, creneau
         raise RendezVousErreur("Ce créneau est déjà passé.", 409)
     if db.scalar(select(_occupe().where(CreneauRendezVous.id == c.id))):
         raise RendezVousErreur("Ce créneau vient d'être réservé : choisissez-en un autre.", 409)
+    return p, c
 
+
+def reserver(db: Session, candidat: Utilisateur, preinscription_id: int, creneau_id: int) -> RendezVous:
+    p, c = controler_reservation(db, candidat, preinscription_id, creneau_id, verrou=True)
     rdv = RendezVous(preinscription_id=p.id, responsable_id=c.responsable_id, creneau_id=c.id,
                      date_heure=c.debut, statut="propose", lieu_ou_lien=c.lieu_ou_lien)
     try:
