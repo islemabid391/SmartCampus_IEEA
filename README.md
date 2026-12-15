@@ -208,3 +208,26 @@ Les brouillons créés par l'agent (SA-63, confirmation dans le chat) apparaisse
 - Contrôles : moyenne de 0 à 20, année d'obtention entre 1980 et l'an prochain, âge de 14 à 80 ans, téléphone valide, niveau parmi `bac, bac+1, bac+2, licence, master, autre`.
 - Une demande soumise n'est plus modifiable ni supprimable ; un candidat ne voit jamais le dossier d'un autre (404).
 - Migration : `alembic upgrade head`. Tests : `python -m pytest tests/test_mes_preinscriptions.py`.
+
+## Rendez-vous : créneaux, réservation et confirmation (SA-75)
+
+Le responsable d'un établissement publie des créneaux ; le candidat qui a **soumis** sa préinscription réserve
+un créneau libre ; le responsable confirme. Un créneau déjà réservé est bloqué automatiquement.
+
+| Qui | Route | Rôle |
+|---|---|---|
+| Responsable | `POST /api/v1/responsable/creneaux` | Enregistrer un créneau disponible (futur, 10 min à 4 h, sans chevauchement) |
+| Responsable | `GET /api/v1/responsable/creneaux` | Lister ses créneaux (`reserve` = true/false) |
+| Responsable | `DELETE /api/v1/responsable/creneaux/{id}` | Supprimer un créneau libre (409 s'il est réservé) |
+| Candidat | `GET /api/v1/me/rendez-vous/creneaux?preinscription_id=` | Consulter les créneaux libres de l'établissement de la formation |
+| Candidat | `POST /api/v1/me/rendez-vous` | Réserver (`preinscription_id`, `creneau_id`) → statut `propose` ; 409 si déjà pris |
+| Candidat | `GET /api/v1/me/rendez-vous` | Lister ses rendez-vous |
+| Responsable | `GET /api/v1/responsable/rendez-vous?statut=` | Lister les rendez-vous reçus |
+| Responsable | `POST /api/v1/responsable/rendez-vous/{id}/confirmer` | Confirmer (`propose` → `confirme`) |
+| Les deux | `POST .../rendez-vous/{id}/annuler` | Annuler ; le créneau redevient libre |
+
+Anti double réservation : verrou de ligne pendant la réservation, plus un index unique partiel en base
+(`uq_rendez_vous_creneau_actif`) qui garantit qu'un créneau n'a jamais deux rendez-vous actifs.
+
+Migration : `docker compose exec backend python -m alembic upgrade head`
+Tests : `docker compose exec backend python -m pytest tests/test_rendez_vous.py -q`
