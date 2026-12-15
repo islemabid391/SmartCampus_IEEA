@@ -12,3 +12,4 @@ from app.models import configuration_agent  # noqa: F401
 from app.models import veille  # noqa: F401
 from app.models import action_agent  # noqa: F401
 from app.models import entretien  # noqa: F401
+from app.models import session_entretien  # noqa: F401
