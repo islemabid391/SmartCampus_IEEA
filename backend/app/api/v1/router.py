@@ -93,6 +93,9 @@ api_router.include_router(banque_entretien.router)
 from app.api.v1.endpoints import entretien
 api_router.include_router(entretien.router_candidat)
 api_router.include_router(entretien.router_responsable)
+from app.api.v1.endpoints import evaluation_entretien
+api_router.include_router(evaluation_entretien.router_candidat)
+api_router.include_router(evaluation_entretien.router_responsable)
 # from fastapi import APIRouter
 # from app.api.v1.endpoints import auth
 # from app.api.v1.endpoints import preinscriptions

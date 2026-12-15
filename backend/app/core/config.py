@@ -79,6 +79,7 @@ class Settings(BaseSettings):
     # --- Entretien intelligent (SA-79) ---
     entretien_nb_questions: int = 6            # questions posées par entretien
     entretien_generation_active: bool = True   # l'IA complète la banque si une difficulté manque
+    entretien_evaluation_llm_active: bool = True   # notes par critère des réponses ouvertes (SA-80)
     
     # --- Traitement automatique en arrière-plan (SA-49) ---
     sync_auto_active: bool = False             # True : le serveur traite les tâches tout seul
