@@ -96,13 +96,15 @@ class ToolExecutor:
             )
 
         # 3. Bloquer les actions qui ne sont pas en lecture seule.
-        if spec.necessite_confirmation:
+        #    Exception (SA-76) : un outil « préparation seulement » n'écrit rien dans le dossier ;
+        #    il alimente une action en attente que seul le candidat peut confirmer par l'API.
+        if spec.necessite_confirmation and not spec.prepare_seulement:
             return echec(
                 StatutOutil.CONFIRMATION_REQUISE,
                 "Cette action nécessite un mécanisme de confirmation.",
             )
 
-        if spec.niveau != NiveauAction.LECTURE:
+        if spec.niveau != NiveauAction.LECTURE and not spec.prepare_seulement:
             return echec(
                 StatutOutil.REFUSE,
                 "Seules les actions en lecture seule sont autorisées.",

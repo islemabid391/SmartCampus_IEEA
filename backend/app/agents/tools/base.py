@@ -144,6 +144,9 @@ class ToolSpec:
     workflows: frozenset[str]        # workflows autorisés à appeler cet outil
     timeout_s: float
     handler: ToolHandler
+    # SA-76 : outil de niveau 2 qui se contente de PRÉPARER une action (collecte + récapitulatif).
+    # Il ne modifie aucun dossier ; l'exécution réelle passe par la confirmation du candidat (API).
+    prepare_seulement: bool = False
 
     def __post_init__(self) -> None:
         if not _NOM_VALIDE.match(self.nom):
@@ -159,6 +162,8 @@ class ToolSpec:
         if self.timeout_s <= 0:
             raise ValueError(f"{self.nom} : timeout strictement positif requis.")
         _verifier_schema(self.nom, self.schema_entree)
+        if self.prepare_seulement and self.niveau != NiveauAction.OFFICIELLE:
+            raise ValueError(f"{self.nom} : un outil de préparation est de niveau 2 (officielle).")
 
     @property
     def necessite_confirmation(self) -> bool:

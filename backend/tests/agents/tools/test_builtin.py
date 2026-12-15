@@ -296,12 +296,13 @@ def test_etat_dossier_refuse_les_autres(ctx_kw):
 
 # --- registre --------------------------------------------------------------------------
 
-def test_registre_contient_les_sept_outils_de_lecture():
+def test_registre_contient_les_outils_de_lecture_et_de_demarche():
     registre = builtin.construire_registre()
     assert registre.noms() == sorted([
         "consulter_conditions_admission", "consulter_formation", "consulter_passerelles",
         "consulter_tarifs", "lire_etat_dossier", "lister_formations",
         "recommander_formations",                                   # SA-66
+        "preparer_preinscription", "preparer_rendez_vous",          # SA-76
     ])
 
 

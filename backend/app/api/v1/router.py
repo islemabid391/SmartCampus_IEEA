@@ -71,6 +71,8 @@ api_router.include_router(mes_preinscriptions.router)
 from app.api.v1.endpoints import rendez_vous
 api_router.include_router(rendez_vous.router_candidat)
 api_router.include_router(rendez_vous.router_responsable)
+from app.api.v1.endpoints import actions_agent
+api_router.include_router(actions_agent.router)
 
 
 # Outils métier et sources autorisés pour l'agent (SA-67)

@@ -231,3 +231,28 @@ Anti double réservation : verrou de ligne pendant la réservation, plus un inde
 
 Migration : `docker compose exec backend python -m alembic upgrade head`
 Tests : `docker compose exec backend python -m pytest tests/test_rendez_vous.py -q`
+
+## L'agent accompagne la préinscription et le rendez-vous (SA-76)
+
+L'agent ne modifie **jamais** le dossier du candidat. Il suit le cycle *préparer → récapitulatif → confirmer* :
+
+1. **Préparer** : les outils `preparer_preinscription` et `preparer_rendez_vous` (niveau 2, « préparation seulement »)
+   retiennent ce que dit le candidat dans une action en attente (table `action_agent`), valident chaque information
+   et posent **une seule question** à la fois. Pour le rendez-vous, ils proposent des créneaux numérotés.
+2. **Récapitulatif** : quand tout est complet, l'action passe en `a_confirmer` (10 minutes). La réponse du chat
+   contient `action_en_attente` (identifiant et routes de confirmation/annulation) pour afficher les boutons.
+3. **Confirmer** : seul le candidat peut écrire dans son dossier, avec son consentement explicite.
+
+| Route (candidat) | Rôle |
+|---|---|
+| `GET /api/v1/me/actions/{id}` | État et récapitulatif |
+| `POST /api/v1/me/actions/{id}/confirmer` avec `{"consentement": true}` | Soumet la préinscription ou réserve le créneau (idempotent) |
+| `POST /api/v1/me/actions/{id}/annuler` | Abandonne la démarche, rien n'est enregistré |
+
+Sécurité : identité issue du compte authentifié (jamais du LLM), propriétaire/statut/expiration revérifiés à la
+confirmation, créneau revérifié (409 s'il vient d'être pris : le candidat en choisit un autre), journal d'audit.
+Tant qu'une démarche est en cours, les réponses courtes (« 14.5 », « le 2 ») restent dans le workflow d'admission ;
+une vraie question sur un programme interrompt la démarche sans l'annuler.
+
+Migration : `docker compose exec backend python -m alembic upgrade head`
+Tests : `docker compose exec backend python -m pytest tests/test_demarches_agent.py -q`

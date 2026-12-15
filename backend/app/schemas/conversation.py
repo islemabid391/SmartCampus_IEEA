@@ -62,3 +62,5 @@ class ChatResponse(BaseModel):
     tronquee: bool  # True si la réponse a été coupée par la limite de longueur
     sources: list[SourceReponse] = Field(default_factory=list)
     source_fiable_trouvee: bool = False
+    # SA-76 : récapitulatif d'une démarche (préinscription, rendez-vous) en attente de confirmation
+    action_en_attente: dict | None = None

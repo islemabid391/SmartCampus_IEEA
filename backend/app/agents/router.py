@@ -75,6 +75,8 @@ class DossierSnapshot(BaseModel):
     qcm_statut: str | None = None
     rdv_statut: str | None = None
     derniere_activite_utc: datetime | None = None
+    # SA-76 : démarche (préinscription ou rendez-vous) en cours de collecte ou de confirmation
+    demarche_en_cours: str | None = None
 
 
 @dataclass(frozen=True)
@@ -85,6 +87,11 @@ class RouteDecision:
 
 
 AGENTS_INTENT_THRESHOLD = 0.6
+
+# Intentions qui interrompent une démarche en cours (la démarche reste en attente, sans être annulée).
+INTENTIONS_HORS_DEMARCHE = frozenset({
+    Intent.QUESTION_PROGRAMME, Intent.DEMANDE_ORIENTATION, Intent.COMPARER, Intent.HORS_SUJET,
+})
 
 
 _ETAPES_PREINSCRIPTION_CONFIRmee = {
@@ -106,6 +113,11 @@ def route(
 
     if not 0 <= seuil <= 1:
         raise ValueError("Le seuil doit être compris entre 0 et 1.")
+
+    # SA-76 : pendant une démarche en cours, une réponse courte (« 14.5 », « le 2 ») n'est pas une
+    # question de programme : elle poursuit la démarche. Les vraies questions gardent leur workflow.
+    if dossier.demarche_en_cours and intent.intent not in INTENTIONS_HORS_DEMARCHE:
+        return RouteDecision(WorkflowId.ADMISSION, "demarche_en_cours")
 
     if intent.intent == Intent.INCERTAIN or intent.confidence < seuil:
         return RouteDecision(
@@ -139,15 +151,11 @@ def route(
             )
 
         case Intent.PREINSCRIRE:
-            if dossier.formation_choisie_id is None:
-                return RouteDecision(
-                    WorkflowId.ORIENTATION,
-                    "formation_non_choisie",
-                )
-
+            # SA-76 : la préinscription est accompagnée dans le workflow d'admission ; si la
+            # formation n'est pas encore précisée, l'outil la demande au candidat.
             return RouteDecision(
                 WorkflowId.ADMISSION,
-                "formation_choisie",
+                "preinscription",
             )
 
         case Intent.PASSER_QCM:
