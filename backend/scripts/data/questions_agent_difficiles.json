@@ -1,0 +1,30 @@
+{
+  "description": "Questions difficiles pour le router niveau 2 : fautes de frappe, tournures en dialecte, mots ambigus, arabe, questions composées. Elles n'ont pas été écrites en même temps que les règles. Mêmes champs que questions_agent.json.",
+  "questions": [
+    {"id": "DIF-01", "langue": "fr", "workflow": "rag", "question": "condtions et frais de la licence info", "besoins": ["admission", "tarifs"], "mode": "react"},
+    {"id": "DIF-02", "langue": "fr", "workflow": "rag", "question": "quelles sont les condtions d'admision en prepa ?", "besoins": ["admission"], "mode": "direct"},
+    {"id": "DIF-03", "langue": "fr", "workflow": "rag", "question": "le pirx de la licence info", "besoins": ["tarifs"], "mode": "direct"},
+    {"id": "DIF-04", "langue": "fr", "workflow": "rag", "question": "frais d'inscription de la licence info", "besoins": ["tarifs"], "mode": "direct"},
+    {"id": "DIF-05", "langue": "fr", "workflow": "rag", "question": "combien d'années dure le cycle ingénieur et combien il coûte ?", "besoins": ["details_formation", "tarifs"], "mode": "react"},
+    {"id": "DIF-06", "langue": "arabizi", "workflow": "rag", "question": "chnowa el modules mta3 el licence w ch7al tdoum", "besoins": ["details_formation"], "mode": "direct"},
+    {"id": "DIF-07", "langue": "arabizi", "workflow": "rag", "question": "b9adeha el licence info w kifech nod5el", "besoins": ["admission", "tarifs"], "mode": "react"},
+    {"id": "DIF-08", "langue": "arabizi", "workflow": "rag", "question": "kifech nod5el lel cycle ingenieur", "besoins": ["admission"], "mode": "direct"},
+    {"id": "DIF-09", "langue": "arabizi", "workflow": "rag", "question": "chnowa lezmni bech nod5el lel prepa", "besoins": ["admission"], "mode": "direct"},
+    {"id": "DIF-10", "langue": "arabizi", "workflow": "rag", "question": "ch7al tdoum el licence", "besoins": ["details_formation"], "mode": "direct"},
+    {"id": "DIF-11", "langue": "arabizi", "workflow": "rag", "question": "9adech men 3am tdoum el prepa", "besoins": ["details_formation"], "mode": "direct"},
+    {"id": "DIF-12", "langue": "mixte", "workflow": "rag", "question": "nheb na3ref el prix w les débouchés mta3 el master", "besoins": ["details_formation", "tarifs"], "mode": "react"},
+    {"id": "DIF-13", "langue": "tunisien", "workflow": "rag", "question": "قداش سوم الليسانس في الإعلامية", "besoins": ["tarifs"], "mode": "direct"},
+    {"id": "DIF-14", "langue": "tunisien", "workflow": "rag", "question": "شنوة الشروط باش نقرا هندسة", "besoins": ["admission"], "mode": "direct"},
+    {"id": "DIF-15", "langue": "fr", "workflow": "rag", "question": "est-ce que je peux passer de la licence au cycle ingénieur, et à quel prix ?", "besoins": ["passerelles", "tarifs"], "mode": "react"},
+    {"id": "DIF-16", "langue": "fr", "workflow": "rag", "question": "quel est le montant à payer pour le master ?", "besoins": ["tarifs"], "mode": "direct"},
+    {"id": "DIF-17", "langue": "fr", "workflow": "rag", "question": "quels sont les prérequis et les matières du master ?", "besoins": ["admission", "details_formation"], "mode": "react"},
+    {"id": "DIF-18", "langue": "fr", "workflow": "rag", "question": "quels documents faut-il pour le dossier de candidature ?", "besoins": ["admission"], "mode": "direct"},
+    {"id": "DIF-19", "langue": "fr", "workflow": "rag", "question": "formatons disponibles à l'ISB", "besoins": ["catalogue"], "mode": "direct"},
+    {"id": "DIF-20", "langue": "fr", "workflow": "rag", "question": "quelles formations en informatique et leur prix ?", "besoins": ["catalogue", "tarifs"], "mode": "react"},
+    {"id": "DIF-21", "langue": "fr", "workflow": "rag", "question": "durée et débouchés de la licence", "besoins": ["details_formation"], "mode": "direct"},
+    {"id": "DIF-22", "langue": "arabizi", "workflow": "rag", "question": "chorout w flous mta3 el ingenieur", "besoins": ["admission", "tarifs"], "mode": "react"},
+    {"id": "DIF-23", "langue": "mixte", "workflow": "orientation", "question": "3andi bac info b 13, tensa7ni w 9adech el formation", "besoins": ["orientation", "tarifs"], "mode": "react"},
+    {"id": "DIF-24", "langue": "fr", "workflow": "orientation", "question": "aide-moi à choisir et dis-moi les conditions", "besoins": ["admission", "orientation"], "mode": "react"},
+    {"id": "DIF-25", "langue": "arabizi", "workflow": "rag", "question": "chnowa najem na9ra ba3d el licence", "besoins": ["orientation"], "mode": "direct"}
+  ]
+}
