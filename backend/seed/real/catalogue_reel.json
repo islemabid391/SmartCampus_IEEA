@@ -1,6 +1,6 @@
 {
   "meta": {
-    "genere_le": "2026-11-27",
+    "genere_le": "2026-12-18",
     "sources": [
       "https://iit.tn/filieres-ingenieur/cycle-preparatoire/",
       "https://iit.tn/filieres-ingenieur/genie-civil/",
@@ -266,7 +266,7 @@
       "debouches": null,
       "statut_publication": "publie",
       "source_url": "https://iit.tn/licences/",
-      "date_collecte": "2026-11-27",
+      "date_collecte": "2026-12-18",
       "specialites": [
         {
           "nom": "Génie Logiciel et Systèmes Intelligents",
@@ -323,7 +323,33 @@
           "valide_au": null
         }
       ],
-      "passerelles": []
+      "passerelles": [
+        {
+          "formation_cible": "Diplôme National d’Ingénieur en Génie Informatique (IIT)",
+          "conditions": "Avec le diplôme du cycle préparatoire (MP/PC/PT). Source : document officiel IIT « Critères d'admission » (réf. DC-SC-17, 17/06/2025).",
+          "statut_publication": "publie"
+        },
+        {
+          "formation_cible": "Diplôme National d’Ingénieur en Génie Civil (IIT)",
+          "conditions": "Avec le diplôme du cycle préparatoire. Source : document officiel IIT « Critères d'admission » (réf. DC-SC-17, 17/06/2025).",
+          "statut_publication": "publie"
+        },
+        {
+          "formation_cible": "Diplôme National d’Ingénieur en Génie des Procédés (IIT)",
+          "conditions": "Avec le diplôme du cycle préparatoire (MP/PC/PT). Source : document officiel IIT « Critères d'admission » (réf. DC-SC-17, 17/06/2025).",
+          "statut_publication": "publie"
+        },
+        {
+          "formation_cible": "Diplôme National d’Ingénieur en Génie Mécanique (IIT)",
+          "conditions": "Avec le diplôme du cycle préparatoire (MP/PC/PT). Source : document officiel IIT « Critères d'admission » (réf. DC-SC-17, 17/06/2025).",
+          "statut_publication": "publie"
+        },
+        {
+          "formation_cible": "Diplôme National d’Ingénieur en Génie Industriel (IIT)",
+          "conditions": "Avec le diplôme du cycle préparatoire (MP/PC/PT). Source : document officiel IIT « Critères d'admission » (réf. DC-SC-17, 17/06/2025).",
+          "statut_publication": "publie"
+        }
+      ]
     },
     {
       "etablissement": "IIT",
@@ -361,7 +387,13 @@
       "programmes": [],
       "conditions": [],
       "tarifs": [],
-      "passerelles": []
+      "passerelles": [
+        {
+          "formation_cible": "Diplôme National d’Ingénieur en Génie Mécanique (IIT)",
+          "conditions": "La liste officielle des licences admises en Génie Mécanique inclut la spécialité « Mécatronique » ; à confirmer auprès de l'administration pour cet intitulé exact. Source : document officiel IIT « Critères d'admission » (réf. DC-SC-17, 17/06/2025).",
+          "statut_publication": "publie"
+        }
+      ]
     },
     {
       "etablissement": "IIT",
@@ -378,7 +410,14 @@
       "date_collecte": "2026-11-27",
       "specialites": [],
       "programmes": [],
-      "conditions": [],
+      "conditions": [
+        {
+          "type": "diplome",
+          "description": "Pour être admis, le candidat doit avoir soit un diplôme du cycle préparatoire (MP/PC/PT), soit une licence dans l'une des spécialités suivantes : Sciences de l'information, Ingénierie des systèmes d'information, Technologies de l'information, Automatisation et informatique industrielle, Systèmes automatisés et réseaux industriels, Ingénierie de l'information, Informatique de gestion, Mathématiques, Mathématiques appliquées, Sciences et technologies de l'information et de la communication, Électronique et électrotechnique, Informatique de précision et appareils mobiles, Informatique et multimédia, Ingénierie logicielle et systèmes d'information, Ingénierie des réseaux et des systèmes, Systèmes mobiles et Internet des objets, Développement des systèmes d'information, Systèmes portables et mobiles, Réseaux et services informatiques, Multimédia et développement web, Intelligence d'affaires, Services électroniques dans le monde des affaires, Systèmes d'information dans le monde des affaires, Mathématiques et informatique. Source : document officiel IIT « Critères d'admission » (réf. DC-SC-17, 17/06/2025).",
+          "niveau_requis": null,
+          "statut_publication": "publie"
+        }
+      ],
       "tarifs": [],
       "passerelles": []
     },
@@ -397,7 +436,14 @@
       "date_collecte": "2026-11-27",
       "specialites": [],
       "programmes": [],
-      "conditions": [],
+      "conditions": [
+        {
+          "type": "diplome",
+          "description": "Pour être admis, le candidat doit avoir soit un diplôme du cycle préparatoire, soit une licence dans l'une des spécialités suivantes : Génie civil, Construction, Construction métallique, Planification et gestion des travaux, Infrastructures, Travaux publics, Ponts et routes, Gestion des chantiers. Source : document officiel IIT « Critères d'admission » (réf. DC-SC-17, 17/06/2025).",
+          "niveau_requis": null,
+          "statut_publication": "publie"
+        }
+      ],
       "tarifs": [],
       "passerelles": []
     },
@@ -416,7 +462,14 @@
       "date_collecte": "2026-11-27",
       "specialites": [],
       "programmes": [],
-      "conditions": [],
+      "conditions": [
+        {
+          "type": "diplome",
+          "description": "Pour être admis, le candidat doit avoir soit un diplôme du cycle préparatoire (MP/PC/PT), soit une licence dans l'une des spécialités suivantes : Génie des procédés industriels, Génie chimique, Procédés biotechnologiques, Chimie industrielle, Génie des procédés chimiques, Génie des procédés alimentaires. Source : document officiel IIT « Critères d'admission » (réf. DC-SC-17, 17/06/2025).",
+          "niveau_requis": null,
+          "statut_publication": "publie"
+        }
+      ],
       "tarifs": [],
       "passerelles": []
     },
@@ -435,7 +488,14 @@
       "date_collecte": "2026-11-27",
       "specialites": [],
       "programmes": [],
-      "conditions": [],
+      "conditions": [
+        {
+          "type": "diplome",
+          "description": "Pour être admis, le candidat doit avoir soit un diplôme du cycle préparatoire (MP/PC/PT), soit une licence dans l'une des spécialités suivantes : Maintenance industrielle, Électromécanique, Conception et fabrication mécaniques, Conception et production intégrées, Construction mécanique et fabrication, Industrie des plastiques, Mécatronique, Construction métallique, Sciences et ingénierie des matériaux, Hydroélectromécanique, Structures métalliques et forge, Énergie, Entretien automobile, Mécanique industrielle. Source : document officiel IIT « Critères d'admission » (réf. DC-SC-17, 17/06/2025).",
+          "niveau_requis": null,
+          "statut_publication": "publie"
+        }
+      ],
       "tarifs": [],
       "passerelles": []
     },
@@ -454,7 +514,14 @@
       "date_collecte": "2026-11-27",
       "specialites": [],
       "programmes": [],
-      "conditions": [],
+      "conditions": [
+        {
+          "type": "diplome",
+          "description": "Pour être admis, le candidat doit avoir soit un diplôme du cycle préparatoire (MP/PC/PT), soit une licence dans l'une des spécialités suivantes : Maintenance industrielle, Maîtrise et gestion de la qualité, Gestion des systèmes industriels, Optimisation et recherche opérationnelle, Logistique industrielle, Mathématiques et informatique, Mathématiques, Industries des plastiques, Mathématiques appliquées, Conception et fabrication mécaniques, Physique et chimie, Mécanique et informatique industrielle, Physique, Énergie et environnement, Logistique des opérations internationales, Logistique de la distribution. Source : document officiel IIT « Critères d'admission » (réf. DC-SC-17, 17/06/2025).",
+          "niveau_requis": null,
+          "statut_publication": "publie"
+        }
+      ],
       "tarifs": [],
       "passerelles": []
     },
