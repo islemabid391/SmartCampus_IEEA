@@ -5,6 +5,8 @@ from types import SimpleNamespace
 import pytest
 from pydantic import Field
 
+from app.agents.decision import decider_execution
+from app.agents.react import ReActEtape, ReActResultat
 from app.agents.router import WorkflowId
 from app.agents.selector.schemas import ToolPlan
 from app.agents.tools.base import (
@@ -127,13 +129,15 @@ def test_selection_execution_et_contexte_securise(
         decision=SimpleNamespace(workflow=WorkflowId.RAG)
     )
 
-    orchestration = chat_service._executer_orchestration(
+    trace = chat_service._executer_boucle(
         question="Consulte la formation Prépa.",
         db=object(),
         conversation=conversation,
         session=session,
         supervision=supervision,
+        decision=decider_execution(supervision.decision, "Consulte la formation Prépa."),
     )
+    [orchestration] = trace.orchestrations()
 
     # Le sélecteur a bien reçu le rôle et le workflow du backend.
     assert capture["selection"]["role"] == role_attendu
@@ -199,12 +203,13 @@ def test_aucun_outil_dans_workflow_clarification(monkeypatch):
         )
     )
 
-    resultat = chat_service._executer_orchestration(
+    resultat = chat_service._executer_boucle(
         question="Je ne sais pas.",
         db=object(),
         conversation=SimpleNamespace(id=1, utilisateur_id=None),
         session=SimpleNamespace(id=2),
         supervision=supervision,
+        decision=decider_execution(supervision.decision, "Je ne sais pas."),
     )
 
     assert resultat is None
@@ -309,8 +314,8 @@ def test_repondre_transmet_resultat_outil_au_llm(monkeypatch):
     )
     monkeypatch.setattr(
         chat_service,
-        "_executer_orchestration",
-        lambda **kwargs: orchestration,
+        "_executer_boucle",
+        lambda **kwargs: ReActResultat(etapes=[ReActEtape(1, orchestration.plan, orchestration.resultat)]),
     )
     monkeypatch.setattr(
         chat_service,

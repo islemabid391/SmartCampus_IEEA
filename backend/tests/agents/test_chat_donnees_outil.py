@@ -10,6 +10,7 @@ from types import SimpleNamespace
 import pytest
 
 from app.agents.orchestrator import OrchestrationResult
+from app.agents.react import ReActEtape, ReActResultat
 from app.agents.router import (
     DossierSnapshot,
     EtapeDossier,
@@ -26,6 +27,17 @@ from app.services import chat_service
 from app.services.llm_service import LLMReponse
 
 CATALOGUE = "- [IIT] Licence en Informatique\n  Tarif : 4800.00 TND"
+
+
+def _trace(orchestration):
+    """Résultat de la boucle unique équivalent à une orchestration à une étape."""
+    if orchestration is None:
+        return None
+    if orchestration.plan.decision == "clarification":
+        return ReActResultat(clarification=orchestration.plan, raison_arret="clarification")
+    if orchestration.plan.decision != "outil":
+        return ReActResultat()
+    return ReActResultat(etapes=[ReActEtape(1, orchestration.plan, orchestration.resultat)])
 
 
 def _supervision():
@@ -85,7 +97,7 @@ def _repondre():
 
 
 def test_donnees_outil_remplacent_le_resume_du_catalogue(pipeline, monkeypatch):
-    monkeypatch.setattr(chat_service, "_executer_orchestration", lambda **kw: _orchestration_ok())
+    monkeypatch.setattr(chat_service, "_executer_boucle", lambda **kw: _trace(_orchestration_ok()))
     _reponse, resultat, _passages = _repondre()
     systeme = pipeline[0][0]["content"]
     assert "Licence en Informatique" in systeme              # données de l'outil
@@ -101,7 +113,7 @@ def test_donnees_outil_remplacent_le_resume_du_catalogue(pipeline, monkeypatch):
                         resultat=ToolResult.vide("lister_formations", "Aucune formation.")),
 ])
 def test_sans_donnees_outil_le_catalogue_reste(pipeline, monkeypatch, orchestration):
-    monkeypatch.setattr(chat_service, "_executer_orchestration", lambda **kw: orchestration)
+    monkeypatch.setattr(chat_service, "_executer_boucle", lambda **kw: _trace(orchestration))
     _reponse, resultat, _passages = _repondre()
     systeme = pipeline[0][0]["content"]
     assert "4800.00 TND" in systeme
@@ -149,6 +161,6 @@ def test_source_requise_selon_le_workflow(pipeline, monkeypatch, intention, work
             return supervision
 
     monkeypatch.setattr(chat_service, "AgentSupervisor", Superviseur)
-    monkeypatch.setattr(chat_service, "_executer_orchestration", lambda **kw: None)
+    monkeypatch.setattr(chat_service, "_executer_boucle", lambda **kw: _trace(None))
     _reponse, resultat, _passages = _repondre()
     assert resultat.source_requise is requise    

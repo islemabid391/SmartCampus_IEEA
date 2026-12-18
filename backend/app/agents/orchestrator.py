@@ -1,12 +1,14 @@
 
-"""Orchestration du sélecteur et de l'exécuteur (SA-62)."""
+"""Résultat d'une étape d'outil (SA-62).
+
+L'ancien orchestrateur du « mode direct » a été remplacé par la boucle unique
+(react.ReActLoop avec 1 étape) : ce module ne garde que le format du résultat.
+"""
 
 from dataclasses import dataclass
 
 from app.agents.selector.schemas import ToolPlan
-from app.agents.selector.selector import ToolSelector
-from app.agents.tools.base import ToolContext, ToolResult
-from app.agents.tools.executor import ToolExecutor
+from app.agents.tools.base import ToolResult
 
 
 @dataclass
@@ -23,47 +25,3 @@ class OrchestrationResult:
     @property
     def question_clarification(self) -> str | None:
         return self.plan.question_clarification
-
-
-class AgentOrchestrator:
-    """Coordonne la sélection et l'exécution des outils métier."""
-
-    def __init__(
-        self,
-        selector: ToolSelector,
-        executor: ToolExecutor,
-    ) -> None:
-        self.selector = selector
-        self.executor = executor
-
-    def traiter(
-        self,
-        question: str,
-        contexte: ToolContext,
-    ) -> OrchestrationResult:
-        # 1. Le sélecteur choisit une action.
-        plan = self.selector.selectionner(
-            question=question,
-            role=contexte.role,
-            workflow=contexte.workflow,
-        )
-
-        # 2. Aucune action métier nécessaire.
-        if plan.decision == "aucun":
-            return OrchestrationResult(plan=plan)
-
-        # 3. Une précision est nécessaire.
-        if plan.decision == "clarification":
-            return OrchestrationResult(plan=plan)
-
-        # 4. Exécuter uniquement le plan validé.
-        resultat = self.executor.executer(
-            nom=plan.outil,
-            arguments=plan.arguments,
-            contexte=contexte,
-        )
-
-        return OrchestrationResult(
-            plan=plan,
-            resultat=resultat,
-        )

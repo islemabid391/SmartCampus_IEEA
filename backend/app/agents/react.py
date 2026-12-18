@@ -1,6 +1,8 @@
-"""Boucle ReAct bornée (architecture, révision 2, §5.5).
+"""Boucle unique d'outils, bornée (architecture, révision 2, §5.5).
 
 Pensée → Action (un outil) → Observation, répétée jusqu'à pouvoir répondre.
+Toutes les questions passent par cette boucle : le router unique (agents/decision.py)
+fixe le nombre d'étapes (1 pour une question simple, plusieurs pour une question composée).
 
 Bornes appliquées par le code, jamais par le prompt :
 - au plus `max_etapes` étapes (3 par défaut) et `timeout_s` secondes ;
@@ -121,7 +123,7 @@ def observation_pour_llm(etape: ReActEtape, max_chars: int = 700) -> dict:
 
 
 class ReActLoop:
-    """Boucle ReAct bornée : réutilise le sélecteur et l'exécuteur du mode direct."""
+    """Boucle bornée : le sélecteur choisit chaque action, l'exécuteur la contrôle et l'exécute."""
 
     def __init__(self, selector: ToolSelector, executor: ToolExecutor,
                  max_etapes: int = 3, timeout_s: float = 45.0):

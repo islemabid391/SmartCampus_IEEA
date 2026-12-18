@@ -16,12 +16,12 @@ from sqlalchemy.orm import Session
 from app.agents.business_state import BusinessStateManager
 from app.agents.intent_classifier import IntentClassifier
 from app.services import orientation_service
+from app.agents.decision import decider_workflow
 from app.agents.router import (
     DossierSnapshot,
     EtapeDossier,
     IntentResult,
     RouteDecision,
-    route,
 )
 
 
@@ -85,7 +85,7 @@ class AgentSupervisor:
             dossier = self._completer_avec_memoire(dossier, memoire)
 
         # 3. Choisir le workflow sans appel LLM.
-        decision = route(intention, dossier)
+        decision = decider_workflow(intention, dossier)
 
         return SupervisionResult(
             intent=intention,
