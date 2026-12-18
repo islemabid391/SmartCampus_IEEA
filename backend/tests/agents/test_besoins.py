@@ -52,6 +52,30 @@ def test_detection_par_mots_cles(question, attendus):
     assert detecter_besoins(question) == frozenset(attendus)
 
 
+@pytest.mark.parametrize(
+    ("question", "attendus"),
+    [
+        ("قداش سوم الليسانس في الإعلامية", {"tarifs"}),
+        ("بقداش الماستر", {"tarifs"}),
+        ("شنوة الشروط باش نقرا هندسة", {"admission"}),
+        ("قدّاش تدوم الليسانس", {"details_formation"}),      # chadda ignorée ; combien + durée
+        ("قداش سوم التسجيل", {"tarifs"}),                      # frais d'inscription : un seul besoin
+        ("قداش سوم الليسانس وشروطها", {"admission", "tarifs"}),  # و + ال / suffixe ها retirés
+        ("شنوة التكوينات الموجودة", {"catalogue"}),
+        ("تنصحني بشنوة نقرا", {"orientation"}),
+    ],
+)
+def test_detection_en_ecriture_arabe(question, attendus):
+    assert detecter_besoins(question) == frozenset(attendus)
+
+
+def test_le_prompt_interdit_de_deduire_un_besoin_du_nom_de_la_formation():
+    from app.agents.besoins import SYSTEM_PROMPT_BESOINS
+
+    assert "Le nom d'une formation" in SYSTEM_PROMPT_BESOINS
+    assert '"Le prix de la licence" demande seulement "tarifs"' in SYSTEM_PROMPT_BESOINS
+
+
 # ----------------------------------------------------------------------------- quand consulter le LLM
 
 @pytest.mark.parametrize(
@@ -61,7 +85,8 @@ def test_detection_par_mots_cles(question, attendus):
         ("condtions et frais de la licence", WorkflowId.RAG, True),         # 1 besoin + « et »
         ("prix w chorout", WorkflowId.RAG, False),                          # déjà 2 besoins
         ("le prix de la licence info", WorkflowId.RAG, False),              # 1 besoin, une seule demande
-        ("قداش سوم الليسانس", WorkflowId.RAG, True),                        # écriture arabe
+        ("قداش سوم الليسانس", WorkflowId.RAG, False),                       # arabe lu par les mots-clés
+        ("قداش سوم الليسانس ووقتاش", WorkflowId.RAG, True),                 # 1 besoin + « و » collé
         ("condtions et frais", WorkflowId.ADMISSION, False),                # jamais de ReAct en admission
         ("condtions et frais", WorkflowId.ORIENTATION, True),
     ],
@@ -179,10 +204,12 @@ def test_ancien_jeu_reste_parfait_avec_le_detecteur():
 
 
 def test_mots_cles_seuls_sur_le_jeu_difficile():
-    """Les corrections des mots-clés seules : au moins 96 % de bons modes (84 % avant)."""
+    """Mots-clés seuls : au moins 96 % de bons modes et 84 % de bons besoins (84 % et 44 % au départ)."""
     resultats = evaluer_routage(charger_questions(DONNEES / "questions_agent_difficiles.json"))
 
-    assert metriques_routage(resultats)["exactitude_mode"] >= 0.96
+    metriques = metriques_routage(resultats)
+    assert metriques["exactitude_mode"] >= 0.96
+    assert metriques["exactitude_besoins"] >= 0.84
 
 
 # ----------------------------------------------------------------------------- intégration au chat
