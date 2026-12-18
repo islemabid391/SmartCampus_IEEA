@@ -334,6 +334,9 @@ def test_repondre_transmet_resultat_outil_au_llm(monkeypatch):
         "appeler_llm",
         faux_llm,
     )
+    # Ce test vérifie l'appel de génération : la détection des besoins par LLM
+    # (testée dans test_besoins.py) est désactivée pour ne compter que cet appel.
+    monkeypatch.setattr(chat_service.settings, "agent_besoins_llm_actif", False)
 
     conversation = SimpleNamespace(
         id=10,

@@ -56,10 +56,13 @@ def charger_questions(chemin: str | Path) -> list[dict]:
     return questions
 
 
-def evaluer_routage(questions: list[dict]) -> list[ResultatRoutage]:
+def evaluer_routage(questions: list[dict], detecteur=None) -> list[ResultatRoutage]:
+    """detecteur : DetecteurBesoins (mots-clés + LLM en secours) ; None = mots-clés seulement."""
     resultats = []
     for q in questions:
-        decision = choisir_mode(RouteDecision(WorkflowId(q["workflow"]), "evaluation"), q["question"])
+        workflow = WorkflowId(q["workflow"])
+        besoins = detecteur.detecter(q["question"], workflow).besoins if detecteur else None
+        decision = choisir_mode(RouteDecision(workflow, "evaluation"), q["question"], besoins=besoins)
         resultats.append(ResultatRoutage(
             id=q["id"], langue=q["langue"], workflow=q["workflow"], question=q["question"],
             besoins_attendus=tuple(sorted(q["besoins"])),
