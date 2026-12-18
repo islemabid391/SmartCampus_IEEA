@@ -4,6 +4,7 @@
 # - parcours_de : code de la formation parente si la page est un PARCOURS/spécialité d'une autre formation.
 # - Champs facultatifs de correction : nom, duree_annees, description, debouches, acces, frais_tnd, frais_periode,
 #   tarif_valide_du, tarif_valide_au, langue, modalites, modules (false = ne pas importer les modules).
+# - passerelles : liste de { formation_cible, conditions } (accès vers une autre formation, avec la source).
 # - formations_virtuelles : formations sans page propre (ex. un menu « Licence en informatique » regroupant des parcours).
 
 formations_virtuelles:
@@ -29,6 +30,18 @@ pages:
     description: "Cycle préparatoire intégré de 2 ans à l'IIT (Sfax) préparant les bacheliers scientifiques et techniques à l'accès aux filières d'ingénieurs (Maths-Physique, Informatique, Technologie)."
     acces: "Accessible aux titulaires du Baccalauréat scientifique ou technique (Mathématiques, Sciences Expérimentales, Sciences Techniques, Sciences de l'Informatique)."
     frais_periode: "période non précisée sur la fiche (à vérifier selon l'année universitaire)"
+    # Accès aux filières d'ingénieur de l'IIT (document DC-SC-17).
+    passerelles:
+      - formation_cible: "Diplôme National d’Ingénieur en Génie Informatique (IIT)"
+        conditions: "Avec le diplôme du cycle préparatoire (MP/PC/PT). Source : document officiel IIT « Critères d'admission » (réf. DC-SC-17, 17/06/2025)."
+      - formation_cible: "Diplôme National d’Ingénieur en Génie Civil (IIT)"
+        conditions: "Avec le diplôme du cycle préparatoire. Source : document officiel IIT « Critères d'admission » (réf. DC-SC-17, 17/06/2025)."
+      - formation_cible: "Diplôme National d’Ingénieur en Génie des Procédés (IIT)"
+        conditions: "Avec le diplôme du cycle préparatoire (MP/PC/PT). Source : document officiel IIT « Critères d'admission » (réf. DC-SC-17, 17/06/2025)."
+      - formation_cible: "Diplôme National d’Ingénieur en Génie Mécanique (IIT)"
+        conditions: "Avec le diplôme du cycle préparatoire (MP/PC/PT). Source : document officiel IIT « Critères d'admission » (réf. DC-SC-17, 17/06/2025)."
+      - formation_cible: "Diplôme National d’Ingénieur en Génie Industriel (IIT)"
+        conditions: "Avec le diplôme du cycle préparatoire (MP/PC/PT). Source : document officiel IIT « Critères d'admission » (réf. DC-SC-17, 17/06/2025)."
 
   # --- IIT : Parcours de la Licence en informatique (rattachés à IIT-LIC-INFO) ---
   - url: https://iit.tn/genie-logiciel-systemes-intelligents/
@@ -89,6 +102,9 @@ pages:
     cycle: licence
     parcours_de: null
     duree_annees: 3
+    passerelles:
+      - formation_cible: "Diplôme National d’Ingénieur en Génie Mécanique (IIT)"
+        conditions: "La liste officielle des licences admises en Génie Mécanique inclut la spécialité « Mécatronique » ; à confirmer auprès de l'administration pour cet intitulé exact. Source : document officiel IIT « Critères d'admission » (réf. DC-SC-17, 17/06/2025)."
 
   # --- IIT : Filières Ingénieur ---
   - url: https://iit.tn/filieres-ingenieur/genie-informatique-2/
@@ -99,6 +115,7 @@ pages:
     cycle: ingenieur
     parcours_de: null
     duree_annees: 3
+    acces: "Pour être admis, le candidat doit avoir soit un diplôme du cycle préparatoire (MP/PC/PT), soit une licence dans l'une des spécialités suivantes : Sciences de l'information, Ingénierie des systèmes d'information, Technologies de l'information, Automatisation et informatique industrielle, Systèmes automatisés et réseaux industriels, Ingénierie de l'information, Informatique de gestion, Mathématiques, Mathématiques appliquées, Sciences et technologies de l'information et de la communication, Électronique et électrotechnique, Informatique de précision et appareils mobiles, Informatique et multimédia, Ingénierie logicielle et systèmes d'information, Ingénierie des réseaux et des systèmes, Systèmes mobiles et Internet des objets, Développement des systèmes d'information, Systèmes portables et mobiles, Réseaux et services informatiques, Multimédia et développement web, Intelligence d'affaires, Services électroniques dans le monde des affaires, Systèmes d'information dans le monde des affaires, Mathématiques et informatique. Source : document officiel IIT « Critères d'admission » (réf. DC-SC-17, 17/06/2025)."
 
   - url: https://iit.tn/filieres-ingenieur/genie-civil/
     valider: true
@@ -108,6 +125,7 @@ pages:
     cycle: ingenieur
     parcours_de: null
     duree_annees: 3
+    acces: "Pour être admis, le candidat doit avoir soit un diplôme du cycle préparatoire, soit une licence dans l'une des spécialités suivantes : Génie civil, Construction, Construction métallique, Planification et gestion des travaux, Infrastructures, Travaux publics, Ponts et routes, Gestion des chantiers. Source : document officiel IIT « Critères d'admission » (réf. DC-SC-17, 17/06/2025)."
 
   - url: https://iit.tn/genie-des-procedes/
     valider: true
@@ -117,6 +135,7 @@ pages:
     cycle: ingenieur
     parcours_de: null
     duree_annees: 3
+    acces: "Pour être admis, le candidat doit avoir soit un diplôme du cycle préparatoire (MP/PC/PT), soit une licence dans l'une des spécialités suivantes : Génie des procédés industriels, Génie chimique, Procédés biotechnologiques, Chimie industrielle, Génie des procédés chimiques, Génie des procédés alimentaires. Source : document officiel IIT « Critères d'admission » (réf. DC-SC-17, 17/06/2025)."
 
   - url: https://iit.tn/filieres-ingenieur/genie-mecanique-2/
     valider: true
@@ -126,6 +145,7 @@ pages:
     cycle: ingenieur
     parcours_de: null
     duree_annees: 3
+    acces: "Pour être admis, le candidat doit avoir soit un diplôme du cycle préparatoire (MP/PC/PT), soit une licence dans l'une des spécialités suivantes : Maintenance industrielle, Électromécanique, Conception et fabrication mécaniques, Conception et production intégrées, Construction mécanique et fabrication, Industrie des plastiques, Mécatronique, Construction métallique, Sciences et ingénierie des matériaux, Hydroélectromécanique, Structures métalliques et forge, Énergie, Entretien automobile, Mécanique industrielle. Source : document officiel IIT « Critères d'admission » (réf. DC-SC-17, 17/06/2025)."
 
   - url: https://iit.tn/filieres-ingenieur/genie-industriel-2/
     valider: true
@@ -135,6 +155,7 @@ pages:
     cycle: ingenieur
     parcours_de: null
     duree_annees: 3
+    acces: "Pour être admis, le candidat doit avoir soit un diplôme du cycle préparatoire (MP/PC/PT), soit une licence dans l'une des spécialités suivantes : Maintenance industrielle, Maîtrise et gestion de la qualité, Gestion des systèmes industriels, Optimisation et recherche opérationnelle, Logistique industrielle, Mathématiques et informatique, Mathématiques, Industries des plastiques, Mathématiques appliquées, Conception et fabrication mécaniques, Physique et chimie, Mécanique et informatique industrielle, Physique, Énergie et environnement, Logistique des opérations internationales, Logistique de la distribution. Source : document officiel IIT « Critères d'admission » (réf. DC-SC-17, 17/06/2025)."
 
   # --- IIT : Mastère ---
   - url: https://iit.tn/mastere/

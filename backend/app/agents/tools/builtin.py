@@ -48,6 +48,8 @@ WF_SUIVI = "suivi"
 
 TIMEOUT_LECTURE_S = 5.0
 LONGUEUR_TEXTE_MAX = 800
+# Conditions d'admission : texte officiel à citer en entier (listes de licences admises).
+LONGUEUR_CONDITION_MAX = 1500
 MAX_CANDIDATS_AMBIGUS = 5
 MAX_SPECIALITES = 6        # par formation dans une liste
 
@@ -247,7 +249,7 @@ def _consulter_conditions(ctx: ToolContext, args: ArgsFormation) -> ToolResult:
         "conditions": [
             {
                 "type": c.type,
-                "description": _court(c.description),
+                "description": _court(c.description, LONGUEUR_CONDITION_MAX),
                 "valeur_min": _nombre(c.valeur_min),
                 "niveau_requis": c.niveau_requis,
                 "valide_du": _date(c.valide_du),

@@ -29,6 +29,7 @@ HEADER = """# SA-18 - Curation des formations collectées. À RELIRE ET CORRIGER
 # - parcours_de : code de la formation parente si la page est un PARCOURS/spécialité d'une autre formation.
 # - Champs facultatifs de correction : nom, duree_annees, description, debouches, acces, frais_tnd, frais_periode,
 #   tarif_valide_du, tarif_valide_au, langue, modalites, modules (false = ne pas importer les modules).
+# - passerelles : liste de { formation_cible, conditions } (accès vers une autre formation, avec la source).
 # - formations_virtuelles : formations sans page propre (ex. un menu « Licence en informatique » regroupant des parcours).
 """
 
@@ -96,6 +97,9 @@ def make_formation(p, e, today):
     if acces:
         f["conditions"].append({"type": "diplome", "description": acces, "niveau_requis": None,
                                 "statut_publication": "publie"})
+    for pg in p.get("passerelles") or []:
+        f["passerelles"].append({"formation_cible": pg.get("formation_cible"), "conditions": pg.get("conditions"),
+                                 "statut_publication": "publie"})
     fr = e.get("frais") or {}
     tnd = p.get("frais_tnd") or fr.get("tnd")
     if tnd:
@@ -183,6 +187,9 @@ def validate(cat):
                 errors.append(f"{c} : tarif négatif")
             if t.get("valide_du") and t.get("valide_au") and str(t["valide_au"]) < str(t["valide_du"]):
                 errors.append(f"{c} : période de tarif incohérente")
+        for pg in f["passerelles"]:
+            if not isinstance(pg.get("formation_cible"), str) or not pg["formation_cible"].strip():
+                errors.append(f"{c} : passerelle sans formation_cible")
     return errors
 
 
