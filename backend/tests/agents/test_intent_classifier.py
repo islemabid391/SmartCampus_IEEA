@@ -237,3 +237,18 @@ def test_erreur_service_llm():
 
     assert resultat.intent == Intent.INCERTAIN
     assert resultat.confidence == 0.0
+
+
+def test_classifieur_par_defaut_en_mode_json(monkeypatch):
+    recu = {}
+
+    def faux(messages, **kwargs):
+        recu.update(kwargs)
+        return SimpleNamespace(texte=json.dumps({"intent": "salutation", "confidence": 0.9}))
+
+    monkeypatch.setattr(llm_service, "appeler_llm", faux)
+
+    resultat = IntentClassifier().classer("bobjour")
+
+    assert resultat.intent == Intent.SALUTATION
+    assert recu == {"format_json": True}

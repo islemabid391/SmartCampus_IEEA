@@ -347,7 +347,7 @@ class IntentClassifier:
         self,
         appel_llm: Callable[[list[dict[str, str]]], Any] | None = None,
     ):
-        self._appeler_llm = appel_llm or llm_service.appeler_llm
+        self._appeler_llm = appel_llm or llm_service.appeler_llm_json
 
     def classer(self, texte: str) -> IntentResult:
         """Retourne l'intention détectée pour une question."""

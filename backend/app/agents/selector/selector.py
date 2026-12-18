@@ -82,7 +82,8 @@ class ToolSelector:
                     "content": SYSTEM_PROMPT_SELECTOR,
                 },
                 message,
-            ]
+            ],
+            format_json=True,
         )
         if reponse.tronquee:
             raise SelectionInvalide("La réponse du LLM est tronquée.")
@@ -134,7 +135,7 @@ class ToolSelector:
             ),
         }
         reponse = llm_service.appeler_llm(
-            [{"role": "system", "content": SYSTEM_PROMPT_REACT}, message]
+            [{"role": "system", "content": SYSTEM_PROMPT_REACT}, message], format_json=True
         )
         if reponse.tronquee:
             raise SelectionInvalide("La réponse du LLM est tronquée.")

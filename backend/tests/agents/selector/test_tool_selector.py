@@ -29,7 +29,7 @@ def selector():
 def simuler_llm(monkeypatch, contenu):
     """Remplace l'appel réel au LLM par une réponse simulée."""
 
-    def faux_appel(messages):
+    def faux_appel(messages, **kwargs):
         return SimpleNamespace(
             texte=contenu,
             tronquee=False,
@@ -206,7 +206,7 @@ def test_decision_clarification_retournee_par_llm(
 
 
 def test_erreur_llm_propagee(selector, monkeypatch):
-    def appel_en_erreur(messages):
+    def appel_en_erreur(messages, **kwargs):
         raise LLMTimeout("Timeout simulé.")
 
     monkeypatch.setattr(
@@ -230,7 +230,7 @@ def test_reponse_llm_tronquee_refusee(selector, monkeypatch):
 
     monkeypatch.setattr(
         "app.agents.selector.selector.llm_service.appeler_llm",
-        lambda messages: reponse,
+        lambda messages, **kwargs: reponse,
     )
 
     with pytest.raises(

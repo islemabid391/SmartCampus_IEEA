@@ -246,7 +246,7 @@ def test_regle_orientation(question):
 def test_regle_hors_workflow_laisse_le_llm_choisir(monkeypatch):
     appels = []
 
-    def faux_llm(messages):
+    def faux_llm(messages, **kwargs):
         appels.append(messages)
         return LLMReponse(texte='{"decision": "aucun", "raison": "test"}', modele="m",
                           finish_reason="stop", tokens_entree=1, tokens_sortie=1, duree_ms=1)

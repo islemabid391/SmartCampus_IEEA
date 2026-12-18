@@ -208,8 +208,9 @@ def test_max_etapes_invalide():
 def test_selectionner_suivant_utilise_les_observations(monkeypatch):
     messages_envoyes = []
 
-    def faux_llm(messages):
+    def faux_llm(messages, **kwargs):
         messages_envoyes.append(messages)
+        assert kwargs.get("format_json") is True        # mode JSON demandé au LLM
         return SimpleNamespace(tronquee=False, texte=json.dumps({
             "decision": "outil", "outil": "consulter_tarifs",
             "arguments": {"formation": "licence informatique"},
@@ -232,7 +233,7 @@ def test_selectionner_suivant_refuse_un_json_invalide(monkeypatch):
     from app.agents.selector.selector import SelectionInvalide
 
     monkeypatch.setattr("app.agents.selector.selector.llm_service.appeler_llm",
-                        lambda messages: SimpleNamespace(tronquee=False, texte="pas du json"))
+                        lambda messages, **kwargs: SimpleNamespace(tronquee=False, texte="pas du json"))
     with pytest.raises(SelectionInvalide):
         ToolSelector(construire_registre()).selectionner_suivant(
             question="?", role=ROLE_VISITEUR, workflow=WF_RAG, observations=[], besoins_restants=[])

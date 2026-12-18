@@ -252,3 +252,17 @@ def test_chat_sans_detecteur_quand_desactive(monkeypatch):
 
     assert "detecteur" not in appels
     assert mode == "direct"   # mots-clés seuls : « condtions » n'est pas reconnu
+
+
+def test_detecteur_par_defaut_en_mode_json(monkeypatch):
+    recu = {}
+
+    def faux(messages, **kwargs):
+        recu.update(kwargs)
+        return SimpleNamespace(texte=json.dumps({"besoins": ["tarifs"]}))
+
+    monkeypatch.setattr(llm_service, "appeler_llm", faux)
+
+    DetecteurBesoins().detecter("le pirx de la licence", WorkflowId.RAG)
+
+    assert recu == {"format_json": True}

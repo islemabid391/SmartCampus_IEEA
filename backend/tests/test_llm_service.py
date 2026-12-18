@@ -155,3 +155,40 @@ def test_la_cle_n_apparait_jamais_dans_les_messages_ni_les_journaux(caplog):
 
 def test_la_cle_est_masquee_dans_la_configuration():
     assert CLE not in repr(settings) and CLE not in str(settings.llm_api_key)
+
+# ----------------------------------------------------------------------------- mode JSON
+
+def _corps_envoye(**kwargs) -> dict:
+    import json
+
+    vues = []
+
+    def handler(request):
+        vues.append(json.loads(request.read()))
+        return reponse_ok('{"ok": true}')
+
+    appeler_llm(MESSAGES, http_client=client_simule(handler), **kwargs)
+    return vues[0]
+
+
+def test_mode_json_ajoute_response_format():
+    assert _corps_envoye(format_json=True)["response_format"] == {"type": "json_object"}
+
+
+def test_sans_mode_json_pas_de_response_format():
+    """Réponses en texte libre (rédaction du chat) : aucune contrainte de format."""
+    assert "response_format" not in _corps_envoye()
+
+
+def test_mode_json_desactivable(monkeypatch):
+    monkeypatch.setattr(settings, "llm_mode_json", False)
+
+    assert "response_format" not in _corps_envoye(format_json=True)
+
+
+def test_appeler_llm_json_demande_le_mode_json(monkeypatch):
+    recu = {}
+    monkeypatch.setattr(llm_service, "appeler_llm", lambda messages, **kw: recu.update(kw) or "ok")
+
+    assert llm_service.appeler_llm_json(MESSAGES) == "ok"
+    assert recu == {"format_json": True}

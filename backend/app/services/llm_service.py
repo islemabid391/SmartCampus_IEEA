@@ -79,10 +79,18 @@ class LLMReponse:
         """True si la réponse a été coupée par la limite max_tokens."""
         return self.finish_reason == "length"
 
-def appeler_llm(messages: list[dict[str, str]], http_client: httpx.Client | None = None) -> LLMReponse:
+def appeler_llm(
+    messages: list[dict[str, str]],
+    http_client: httpx.Client | None = None,
+    *,
+    format_json: bool = False,
+) -> LLMReponse:
     """Envoie la conversation au LLM et retourne sa réponse.
 
     `messages` : [{"role": "system"|"user"|"assistant", "content": "..."}, ...]
+    `format_json` : mode JSON (response_format « json_object », pris en charge par Ollama et
+    Groq) : le modèle ne peut produire qu'un objet JSON valide. Utilisé pour les décisions
+    structurées de l'agent (classifieur, sélecteur, besoins) ; désactivable par llm_mode_json.
     Lève une sous-classe de `LLMError` en cas de problème.
     """
     url = settings.llm_base_url.rstrip("/") + "/chat/completions"
@@ -97,6 +105,8 @@ def appeler_llm(messages: list[dict[str, str]], http_client: httpx.Client | None
         "temperature": settings.llm_temperature,
         "max_tokens": settings.llm_max_tokens,
     }
+    if format_json and settings.llm_mode_json:
+        corps["response_format"] = {"type": "json_object"}
 
     client = http_client or httpx.Client(timeout=httpx.Timeout(settings.llm_timeout_secondes))
     try:
@@ -107,6 +117,11 @@ def appeler_llm(messages: list[dict[str, str]], http_client: httpx.Client | None
         if http_client is None:
             client.close()
     return _lire_reponse(reponse, duree_ms)
+
+def appeler_llm_json(messages: list[dict[str, str]]) -> LLMReponse:
+    """Appel en mode JSON, pour les composants qui attendent un objet JSON (classifieur, besoins)."""
+    return appeler_llm(messages, format_json=True)
+
 
 def _envoyer_avec_reessais(
     client: httpx.Client, url: str, en_tetes: dict, corps: dict
