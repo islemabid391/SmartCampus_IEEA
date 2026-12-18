@@ -56,6 +56,7 @@ class Settings(BaseSettings):
     indexation_max_tentatives: int = 3         # une tâche en échec est retentée jusqu'à ce nombre
     # --- Agent : router niveau 2 et boucle ReAct bornée (architecture révision 2) ---
     agent_react_actif: bool = True             # False : toujours le mode direct (1 outil)
+    agent_besoins_llm_actif: bool = True       # LLM en secours pour détecter les besoins (router niveau 2)
     agent_react_max_etapes: int = 3            # étapes maximales de la boucle
     agent_react_timeout_s: float = 45          # au-delà, réponse avec les observations obtenues
 

@@ -2,6 +2,7 @@
 
 Depuis la racine du projet :
     docker compose exec backend python -m scripts.evaluer_agent routage   # router niveau 2, sans LLM
+    docker compose exec backend python -m scripts.evaluer_agent routage --llm   # avec le LLM en secours (besoins)
     docker compose exec backend python -m scripts.evaluer_agent journal   # activité réelle (journal_action)
 
 Chaque commande affiche le rapport et l'écrit en Markdown (option --sortie).
@@ -30,10 +31,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("commande", choices=["routage", "journal"])
     parser.add_argument("--questions", default=str(QUESTIONS))
     parser.add_argument("--sortie", default=None, help="fichier Markdown (défaut : rapport_agent_<commande>.md)")
+    parser.add_argument("--llm", action="store_true", help="routage : LLM en secours pour les besoins (Ollama requis)")
     args = parser.parse_args(argv)
 
     if args.commande == "routage":
-        resultats = evaluer_routage(charger_questions(args.questions))
+        detecteur = None
+        if args.llm:
+            from app.agents.besoins import DetecteurBesoins
+            detecteur = DetecteurBesoins()
+        resultats = evaluer_routage(charger_questions(args.questions), detecteur)
         rapport = rapport_routage(resultats, metriques_routage(resultats))
     else:
         with SessionLocal() as db:

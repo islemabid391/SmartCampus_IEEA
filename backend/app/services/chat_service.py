@@ -10,6 +10,7 @@ from uuid import uuid4
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from app.agents.besoins import DetecteurBesoins
 from app.agents.mode_router import ModeExecution, choisir_mode
 from app.agents.orchestrator import AgentOrchestrator, OrchestrationResult
 from app.agents.rag_correctif import evaluer_passages, reformulation_utile
@@ -685,11 +686,17 @@ def executer_agent(
     rag_insuffisant : escalade du RAG correctif (le RAG n'a rien trouvé de pertinent).
     Retour : (contexte_officiel, observation_outil, mode).
     """
+    besoins = None
+    if settings.agent_besoins_llm_actif:
+        detection = DetecteurBesoins().detecter(question, supervision.decision.workflow)
+        besoins = detection.besoins
+        logger.info("Besoins détectés (%s) : %s", detection.source, sorted(besoins))
     mode = choisir_mode(
         supervision.decision,
         question,
         rag_insuffisant=rag_insuffisant,
         react_actif=settings.agent_react_actif,
+        besoins=besoins,
     )
     if mode.mode is ModeExecution.REACT:
         trace = _executer_react(
