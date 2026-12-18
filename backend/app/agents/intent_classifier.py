@@ -18,7 +18,11 @@ from typing import Any
 from pydantic import ValidationError
 
 from app.agents.router import Intent, IntentResult
-from app.agents.selector.rules import MOTS_COMBIEN_ARABIZI, SALUTATIONS_ABREGEES
+from app.agents.selector.rules import (
+    MOTS_COMBIEN_ARABIZI,
+    SALUTATIONS_ABREGEES,
+    canoniser_arabizi,
+)
 from app.services import llm_service
 
 
@@ -233,7 +237,7 @@ def _normaliser(texte: str) -> str:
 
     texte = re.sub(r"[^\w]+", " ", texte, flags=re.UNICODE)
 
-    return " ".join(texte.split())
+    return canoniser_arabizi(" ".join(texte.split()))
 
 
 def _intention_deterministe(texte: str) -> Intent | None:

@@ -5,13 +5,34 @@ import unicodedata
 from app.agents.selector.schemas import ToolPlan
 
 
+# « Combien » en arabizi s'écrit de beaucoup de façons, souvent collé à un préfixe
+# (b = « à », w = « et », l = « pour ») ou à un suffixe (ha = « la », hom = « les ») :
+# 9adech, 9adach, 9addech, 9adeh, qadech, kadech, ch7al, chhal, b9adeha, ch7alhom...
+# Plutôt que de lister toutes les combinaisons, on reconnaît la racine par un motif,
+# puis on remplace le mot par une forme unique : « 9adech ».
+_RE_COMBIEN_ARABIZI = re.compile(
+    r"(?:b|w|l|bi|bel|wel)?"
+    r"(?:[9qk]a?dd?[ae]?(?:ch|sh|h)|ch7[ae]l|chh[ae]l)"
+    r"(?:a|ha|hom|hm|ou|u)?"
+)
+FORME_COMBIEN = "9adech"
+
+
+def canoniser_arabizi(texte: str) -> str:
+    """Remplace chaque graphie arabizi de « combien » par « 9adech » (texte déjà normalisé)."""
+    return " ".join(
+        FORME_COMBIEN if _RE_COMBIEN_ARABIZI.fullmatch(mot) else mot
+        for mot in texte.split()
+    )
+
+
 def normaliser(texte: str) -> str:
     texte = unicodedata.normalize("NFKD", texte.lower())
     texte = "".join(
         c for c in texte
         if not unicodedata.combining(c)
     )
-    return " ".join(re.findall(r"[a-z0-9]+", texte))
+    return canoniser_arabizi(" ".join(re.findall(r"[a-z0-9]+", texte)))
 
 
 # Abréviations et graphies courantes des salutations (SMS, arabizi). Elles ne sont

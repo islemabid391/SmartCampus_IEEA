@@ -14,8 +14,7 @@ import pytest
 from app.agents.intent_classifier import SYSTEM_PROMPT_INTENT, IntentClassifier
 from app.agents.router import Intent
 from app.agents.selector.prompts import SYSTEM_PROMPT_SELECTOR
-from app.agents.selector.rules import selection_par_regles
-
+from app.agents.selector.rules import canoniser_arabizi, selection_par_regles
 
 def _llm_qui_repond(intent: str, confidence: float = 0.9) -> Mock:
     donnees = {
@@ -133,7 +132,12 @@ def test_selecteur_ne_choisit_aucun_outil_pour_une_salutation(message):
 
 # ----------------------------------------------------------------------------- « combien » en arabizi
 
-@pytest.mark.parametrize("message", ["9adach", "9adech", "9addech", "ch7al", "Ch7el ?", "9adach el licence"])
+@pytest.mark.parametrize(
+    "message",
+    ["9adach", "9adech", "9addech", "ch7al", "Ch7el ?", "9adach el licence",
+     "b9adeha", "b9adech el licence", "ch7alhom", "w 9adeh"],
+)
+
 def test_combien_en_arabizi_est_une_question_jamais_une_salutation(message):
     appel_llm = Mock()
 
@@ -153,3 +157,23 @@ def test_combien_seul_demande_la_formation():
 
 def test_prompt_precise_que_combien_n_est_pas_une_salutation():
     assert "jamais une salutation" in SYSTEM_PROMPT_INTENT
+    
+
+
+@pytest.mark.parametrize(
+    ("mot", "attendu"),
+    [
+        ("b9adeha", "9adech"),
+        ("9adachhom", "9adech"),
+        ("bch7al", "9adech"),
+        ("kadech", "9adech"),
+        # Mots qui ne doivent PAS être transformés.
+        ("cadeau", "cadeau"),
+        ("bac", "bac"),
+        ("kaddour", "kaddour"),
+        ("chaque", "chaque"),
+        ("echec", "echec"),
+    ],
+)
+def test_canonisation_de_combien(mot, attendu):
+    assert canoniser_arabizi(mot) == attendu
