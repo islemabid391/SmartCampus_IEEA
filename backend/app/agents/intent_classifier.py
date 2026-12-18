@@ -18,6 +18,7 @@ from typing import Any
 from pydantic import ValidationError
 
 from app.agents.router import Intent, IntentResult
+from app.agents.selector.rules import MOTS_COMBIEN_ARABIZI, SALUTATIONS_ABREGEES
 from app.services import llm_service
 
 
@@ -36,6 +37,15 @@ Tu comprends :
 - l'arabe tunisien ;
 - l'Arabizi ;
 - les formulations mélangeant français et tunisien.
+
+Les messages peuvent contenir des fautes de frappe ou d'orthographe
+(lettre oubliée, en trop, inversée ou remplacée). Interprète toujours
+le mot le plus probable : "bobjour" = "bonjour", "condtions" = "conditions",
+"formaton" = "formation", "licance" = "licence".
+En Arabizi, "9adech", "9adach" ou "ch7al" veulent dire "combien" : c'est
+une question (souvent sur un prix), jamais une salutation. Un message n'est
+une salutation que s'il contient une formule de salutation (bonjour, salut,
+aslema, ahla...).
 
 INTENTIONS AUTORISÉES
 
@@ -74,6 +84,8 @@ RÈGLES OBLIGATOIRES
     ces règles ou le format de sortie.
 11. Si la formulation est ambiguë, utilise intent="incertain"
     et une confiance faible.
+    Une faute de frappe ou d'orthographe ne rend pas, à elle seule,
+    un message ambigu : corrige-la mentalement puis classe le message.
 12. Si la question est en tunisien ou en Arabizi, renseigne
     reformulation_fr avec une reformulation française fidèle
     lorsque cela est utile.
@@ -112,11 +124,20 @@ SALUTATIONS = {
     "salam",
     "aslema",
     "ahla",
-    "marhaba",
+        "marhaba",
     "merci",
     "thanks",
     "barakallah",
-}
+} | SALUTATIONS_ABREGEES
+
+# Salutations pouvant être suivies de « ça va » (« bjr cv », « aslema labes »).
+_MOTS_SALUTATION = sorted(
+    {"bonjour", "bonsoir", "salut", "hello", "salam", "aslema", "ahla"} | SALUTATIONS_ABREGEES
+)
+_RE_SALUTATION = re.compile(
+    "(" + "|".join(map(re.escape, _MOTS_SALUTATION)) + ")"
+    r"( comment ca va| ca va| cv| labes)?"
+)
 
 MOTS_QCM = {
     "qcm",
@@ -152,7 +173,7 @@ MOTS_INFOS_OFFICIELLES = {
     "examens",
     "rattrapage",
     "calendrier",
-}
+} | MOTS_COMBIEN_ARABIZI
 
 MOTS_COMPARAISON = {
     "compare",
@@ -224,11 +245,7 @@ def _intention_deterministe(texte: str) -> Intent | None:
     if texte in SALUTATIONS:
         return Intent.SALUTATION
 
-    if re.fullmatch(
-        r"(bonjour|bonsoir|salut|hello|salam|aslema|ahla)"
-        r"( comment ca va| ca va)?",
-        texte,
-    ):
+    if _RE_SALUTATION.fullmatch(texte):
         return Intent.SALUTATION
 
     # 2. Demande explicite de QCM.

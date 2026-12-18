@@ -14,6 +14,18 @@ def normaliser(texte: str) -> str:
     return " ".join(re.findall(r"[a-z0-9]+", texte))
 
 
+# Abréviations et graphies courantes des salutations (SMS, arabizi). Elles ne sont
+# reconnues que si le message entier est une salutation : « bj » seul, jamais au
+# milieu d'une phrase. Les fautes de frappe imprévues (« bobjour ») restent
+# confiées au LLM, dont le prompt demande de les corriger.
+SALUTATIONS_ABREGEES = {
+    "bjr", "bnjr", "bj", "bjour", "bonjr",
+    "bsr", "bnsr", "bsoir",
+    "slt", "cc", "coucou", "hi", "hey",
+    "slm", "salem", "asslema", "3aslema", "aslama",
+    "ahlan", "ahlen", "marhba",
+}
+
 SALUTATIONS = {
     "bonjour",
     "bonsoir",
@@ -22,12 +34,17 @@ SALUTATIONS = {
     "salam",
     "aslema",
     "ahla",
+} | SALUTATIONS_ABREGEES
+# « Combien » en tunisien / arabizi, avec ses graphies courantes (9 = ق, 7 = ح).
+MOTS_COMBIEN_ARABIZI = {
+    "9adech", "9adach", "9addech", "9adeh", "9adah", "9adesh",
+    "qadech", "kadech", "ch7al", "ch7el", "chhal",
 }
 
 MOTS_TARIFS = {
     "tarif", "tarifs", "prix", "cout", "frais",
-    "paiement", "9adech", "ch7al", "flous",
-}
+    "paiement", "flous",
+} | MOTS_COMBIEN_ARABIZI
 
 MOTS_ADMISSION = {
     "admission", "admis", "inscription",
