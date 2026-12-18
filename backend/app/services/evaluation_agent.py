@@ -16,7 +16,7 @@ from pathlib import Path
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.agents.mode_router import choisir_mode
+from app.agents.decision import decider_execution
 from app.agents.router import RouteDecision, WorkflowId
 from app.models.journal_action import JournalAction
 
@@ -62,7 +62,7 @@ def evaluer_routage(questions: list[dict], detecteur=None) -> list[ResultatRouta
     for q in questions:
         workflow = WorkflowId(q["workflow"])
         besoins = detecteur.detecter(q["question"], workflow).besoins if detecteur else None
-        decision = choisir_mode(RouteDecision(workflow, "evaluation"), q["question"], besoins=besoins)
+        decision = decider_execution(RouteDecision(workflow, "evaluation"), q["question"], besoins=besoins).mode
         resultats.append(ResultatRoutage(
             id=q["id"], langue=q["langue"], workflow=q["workflow"], question=q["question"],
             besoins_attendus=tuple(sorted(q["besoins"])),

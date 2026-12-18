@@ -223,18 +223,12 @@ def _executer(monkeypatch, besoins_detectes, actif=True):
             from app.agents.besoins import ResultatBesoins
             return ResultatBesoins(frozenset(besoins_detectes), SOURCE_LLM)
 
-    def faux_react(**kwargs):
-        appels["react"] = kwargs["besoins"]
-        return SimpleNamespace(orchestrations=lambda: [])
-
-    def faux_direct(**kwargs):
-        appels["direct"] = True
+    def fausse_boucle(**kwargs):
+        appels["decision"] = kwargs["decision"]
         return None
 
     monkeypatch.setattr(chat_service, "DetecteurBesoins", FauxDetecteur)
-    monkeypatch.setattr(chat_service, "_executer_react", faux_react)
-    monkeypatch.setattr(chat_service, "_executer_orchestration", faux_direct)
-    monkeypatch.setattr(chat_service, "preparer_contextes_orchestration", lambda o: (None, None))
+    monkeypatch.setattr(chat_service, "_executer_boucle", fausse_boucle)
     monkeypatch.setattr(chat_service.settings, "agent_besoins_llm_actif", actif)
     monkeypatch.setattr(chat_service.settings, "agent_react_actif", True)
 
@@ -250,7 +244,7 @@ def test_chat_utilise_les_besoins_du_detecteur(monkeypatch):
 
     assert appels["detecteur"] == ("condtions et frais", WorkflowId.RAG)
     assert mode == "react"
-    assert appels["react"] == frozenset({"admission", "tarifs"})
+    assert appels["decision"].besoins == frozenset({"admission", "tarifs"})
 
 
 def test_chat_sans_detecteur_quand_desactive(monkeypatch):

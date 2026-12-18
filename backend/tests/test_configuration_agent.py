@@ -5,6 +5,7 @@ from types import SimpleNamespace
 import pytest
 from sqlalchemy import delete, select
 
+from app.agents.decision import decider_execution
 from app.agents.router import WorkflowId
 from app.agents.tools.builtin import construire_registre
 from app.core.security import create_access_token
@@ -104,13 +105,15 @@ def test_l_agent_ne_voit_que_les_outils_autorises(db_session, responsable, monke
             return ToolPlan(decision="outil", outil="consulter_tarifs", arguments={"formation_id": 1})
 
     monkeypatch.setattr(chat_service, "ToolSelector", Selecteur)
-    orchestration = chat_service._executer_orchestration(
+    supervision = SimpleNamespace(decision=SimpleNamespace(workflow=WorkflowId.RAG))
+    trace = chat_service._executer_boucle(
         question="Combien coûte la licence ?", db=db_session,
         conversation=SimpleNamespace(id=1, utilisateur_id=None), session=SimpleNamespace(id=2),
-        supervision=SimpleNamespace(decision=SimpleNamespace(workflow=WorkflowId.RAG)))
+        supervision=supervision,
+        decision=decider_execution(supervision.decision, "Combien coûte la licence ?"))
     assert vus["outils"] == ["lister_formations"]
     # même si le sélecteur demande un outil désactivé, il n'est pas exécuté
-    assert orchestration.resultat.statut.value == "refuse"
+    assert trace.etapes[0].resultat.statut.value == "refuse"
 
 
 def test_sources_appliquees_au_contexte_rag(db_session, monkeypatch):

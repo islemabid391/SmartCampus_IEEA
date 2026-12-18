@@ -1,4 +1,4 @@
-"""Branchement du router niveau 2 et de la boucle ReAct dans le chat (étape 3)."""
+"""Branchement du router unique et de la boucle unique d'outils dans le chat."""
 
 import json
 from types import SimpleNamespace
@@ -32,52 +32,63 @@ def _etape(numero, outil, donnees, source_type):
     )
 
 
+def _boucle_qui_enregistre(recu, trace=None):
+    def fausse_boucle(**kw):
+        recu.update(kw)
+        return trace
+    return fausse_boucle
+
+
 def test_question_composee_passe_par_la_boucle_react(monkeypatch):
     recu = {}
-
-    def faux_react(**kw):
-        recu.update(kw)
-        return ReActResultat(etapes=[
-            _etape(1, "consulter_conditions_admission", {"conditions": "bac"}, "condition_admission"),
-            _etape(2, "consulter_tarifs", {"frais": "4800 TND"}, "tarif"),
-        ], raison_arret="besoins_couverts")
-
-    monkeypatch.setattr(chat_service, "_executer_react", faux_react)
-    monkeypatch.setattr(chat_service, "_executer_orchestration",
-                        lambda **kw: (_ for _ in ()).throw(AssertionError("mode direct appelé")))
+    trace = ReActResultat(etapes=[
+        _etape(1, "consulter_conditions_admission", {"conditions": "bac"}, "condition_admission"),
+        _etape(2, "consulter_tarifs", {"frais": "4800 TND"}, "tarif"),
+    ], raison_arret="besoins_couverts")
+    monkeypatch.setattr(chat_service, "_executer_boucle", _boucle_qui_enregistre(recu, trace))
 
     contexte, observation, mode = appel(QUESTION_COMPOSEE)
 
     assert mode == ModeExecution.REACT.value
-    assert recu["besoins"] == {"admission", "tarifs"}
+    assert recu["decision"].besoins == {"admission", "tarifs"}
+    assert recu["decision"].max_etapes == chat_service.settings.agent_react_max_etapes
     blocs = [json.loads(b) for b in contexte.split("\n\n")]       # un JSON par outil
     assert [b["outil"] for b in blocs] == ["consulter_conditions_admission", "consulter_tarifs"]
     assert observation is None
 
 
-def test_question_simple_reste_en_mode_direct(monkeypatch):
-    monkeypatch.setattr(chat_service, "_executer_react",
-                        lambda **kw: (_ for _ in ()).throw(AssertionError("ReAct appelé")))
-    monkeypatch.setattr(chat_service, "_executer_orchestration", lambda **kw: None)
+def test_question_simple_une_seule_etape(monkeypatch):
+    recu = {}
+    monkeypatch.setattr(chat_service, "_executer_boucle", _boucle_qui_enregistre(recu))
 
     assert appel(QUESTION_SIMPLE) == (None, None, ModeExecution.DIRECT.value)
+    assert recu["decision"].max_etapes == 1
 
 
 def test_react_desactive_par_configuration(monkeypatch):
+    recu = {}
     monkeypatch.setattr(chat_service.settings, "agent_react_actif", False)
-    monkeypatch.setattr(chat_service, "_executer_react",
-                        lambda **kw: (_ for _ in ()).throw(AssertionError("ReAct appelé")))
-    monkeypatch.setattr(chat_service, "_executer_orchestration", lambda **kw: None)
+    monkeypatch.setattr(chat_service, "_executer_boucle", _boucle_qui_enregistre(recu))
 
     assert appel(QUESTION_COMPOSEE)[2] == ModeExecution.DIRECT.value
+    assert recu["decision"].max_etapes == 1
 
 
 def test_admission_jamais_en_react(monkeypatch):
-    monkeypatch.setattr(chat_service, "_executer_react",
-                        lambda **kw: (_ for _ in ()).throw(AssertionError("ReAct appelé")))
-    monkeypatch.setattr(chat_service, "_executer_orchestration", lambda **kw: None)
+    recu = {}
+    monkeypatch.setattr(chat_service, "_executer_boucle", _boucle_qui_enregistre(recu))
 
     assert appel(QUESTION_COMPOSEE, WorkflowId.ADMISSION)[2] == ModeExecution.DIRECT.value
+    assert recu["decision"].max_etapes == 1
+
+
+def test_aucune_etape_sans_outil(monkeypatch):
+    """Clarification ou hors sujet : la boucle reçoit 0 étape et ne fait rien."""
+    recu = {}
+    monkeypatch.setattr(chat_service, "_executer_boucle", _boucle_qui_enregistre(recu))
+
+    assert appel(QUESTION_SIMPLE, WorkflowId.CLARIFICATION) == (None, None, ModeExecution.DIRECT.value)
+    assert recu["decision"].max_etapes == 0
 
 
 def test_clarification_react_devient_une_observation():

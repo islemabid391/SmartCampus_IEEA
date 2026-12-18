@@ -319,7 +319,7 @@ def test_chat_retient_le_profil_extrait_avant_les_outils(monkeypatch):
     monkeypatch.setattr(chat_service, "get_memoire", lambda conversation: {})
     monkeypatch.setattr(chat_service, "mettre_a_jour_memoire",
                         lambda db, conv, infos: evenements.append(("memoire", infos)))
-    monkeypatch.setattr(chat_service, "_executer_orchestration",
+    monkeypatch.setattr(chat_service, "_executer_boucle",
                         lambda **kw: evenements.append(("outils", None)))
     monkeypatch.setattr(chat_service, "ajouter_message",
                         lambda db, session, conversation, role, contenu, **kw: SimpleNamespace(role=role, contenu=contenu))

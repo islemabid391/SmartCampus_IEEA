@@ -11,11 +11,17 @@ from uuid import uuid4
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from app.agents.besoins import DetecteurBesoins
-from app.agents.mode_router import ModeExecution, choisir_mode
-from app.agents.orchestrator import AgentOrchestrator, OrchestrationResult
+from app.agents.decision import (
+    WORKFLOWS_AVEC_OUTILS,
+    DecisionExecution,
+    decider_execution,
+    decider_workflow,
+)
+from app.agents.mode_router import ModeExecution
+from app.agents.orchestrator import OrchestrationResult
 from app.agents.rag_correctif import evaluer_passages, reformulation_utile
 from app.agents.react import ReActLoop, ReActResultat
-from app.agents.router import DossierSnapshot, Intent, WorkflowId, route
+from app.agents.router import DossierSnapshot, Intent, WorkflowId
 from app.agents.selector.selector import ToolSelector
 from app.agents.supervisor import profil_du_message
 from app.agents.supervisor import AgentSupervisor, SupervisionResult
@@ -428,15 +434,6 @@ def rechercher_contexte_rag(
     return "\n\n".join(parties), passages
 
 
-WORKFLOWS_AVEC_OUTILS = frozenset(
-    {
-        WorkflowId.PROFIL,
-        WorkflowId.ORIENTATION,
-        WorkflowId.RAG,
-        WorkflowId.ADMISSION,
-        WorkflowId.SUIVI,
-    }
-)
 # Réponses qui n'affirment aucune information officielle : salutation, hors sujet, ou
 # question de profil posée par l'agent. Inutile d'y ajouter « pas de source officielle fiable ».
 INTENTIONS_SANS_SOURCE = frozenset({Intent.SALUTATION, Intent.HORS_SUJET})
@@ -566,38 +563,6 @@ def construire_consigne_agentique(
     )
     
 
-def _executer_orchestration(
-    *,
-    question: str,
-    db: Session,
-    conversation: Conversation,
-    session: SessionVisiteur | None,
-    supervision: SupervisionResult,
-) -> OrchestrationResult | None:
-    """Mode direct : sélectionne et exécute au plus un outil dans le contexte authentifié."""
-
-    workflow = supervision.decision.workflow
-
-    # Aucun outil n'est exécuté pour une clarification ou une demande hors sujet.
-    if workflow not in WORKFLOWS_AVEC_OUTILS:
-        return None
-
-    contexte, registre = _contexte_et_registre(db, conversation, session, workflow)
-
-    selector = ToolSelector(registre)
-    executor = ToolExecutor(registre)
-
-    orchestrateur = AgentOrchestrator(
-        selector=selector,
-        executor=executor,
-    )
-
-    return orchestrateur.traiter(
-        question=question,
-        contexte=contexte,
-    )
-
-
 def _contexte_et_registre(
     db: Session,
     conversation: Conversation,
@@ -624,43 +589,48 @@ def _contexte_et_registre(
     return contexte, registre
 
 
-def _executer_react(
+def _executer_boucle(
     *,
     question: str,
     db: Session,
     conversation: Conversation,
     session: SessionVisiteur | None,
     supervision: SupervisionResult,
-    besoins: frozenset[str],
-) -> ReActResultat:
-    """Mode ReAct : boucle bornée sur les outils de lecture (architecture §5.5)."""
+    decision: DecisionExecution,
+) -> ReActResultat | None:
+    """Boucle unique d'outils (architecture §5.5) : 1 étape pour une question simple,
+    jusqu'à agent_react_max_etapes pour une question composée, aucune sans outil."""
+    if decision.max_etapes == 0:
+        return None
+
     contexte, registre = _contexte_et_registre(
         db, conversation, session, supervision.decision.workflow
     )
     boucle = ReActLoop(
         selector=ToolSelector(registre),
         executor=ToolExecutor(registre),
-        max_etapes=settings.agent_react_max_etapes,
+        max_etapes=decision.max_etapes,
         timeout_s=settings.agent_react_timeout_s,
     )
-    trace = boucle.executer(question, contexte, besoins=besoins)
+    trace = boucle.executer(question, contexte, besoins=decision.besoins)
 
-    # Une ligne de journal par boucle (chaque outil est déjà journalisé par l'exécuteur,
-    # avec le même trace_id) : on peut rejouer le raisonnement de l'agent.
-    journaliser(
-        db,
-        trace_id=contexte.trace_id,
-        evenement="react_boucle",
-        statut=trace.raison_arret,
-        utilisateur_id=conversation.utilisateur_id,
-        conversation_id=conversation.id,
-        details=trace.journal(),
-    )
+    # Une ligne de journal par boucle ReAct (plusieurs étapes possibles) : on peut rejouer
+    # le raisonnement de l'agent. Chaque outil est déjà journalisé par l'exécuteur.
+    if decision.est_react:
+        journaliser(
+            db,
+            trace_id=contexte.trace_id,
+            evenement="react_boucle",
+            statut=trace.raison_arret,
+            utilisateur_id=conversation.utilisateur_id,
+            conversation_id=conversation.id,
+            details=trace.journal(),
+        )
     return trace
 
 
 def preparer_contextes_react(trace: ReActResultat) -> tuple[str | None, str | None]:
-    """Regroupe les contextes de toutes les étapes ReAct (même format que le mode direct)."""
+    """Regroupe les contextes de toutes les étapes de la boucle (un bloc par outil)."""
     officiels: list[str] = []
     observations: list[str] = []
     for orchestration in trace.orchestrations():
@@ -681,7 +651,7 @@ def executer_agent(
     supervision: SupervisionResult,
     rag_insuffisant: bool = False,
 ) -> tuple[str | None, str | None, str]:
-    """Router niveau 2 puis exécution : mode direct (1 outil) ou boucle ReAct.
+    """Router (étape exécution) puis boucle unique d'outils.
 
     rag_insuffisant : escalade du RAG correctif (le RAG n'a rien trouvé de pertinent).
     Retour : (contexte_officiel, observation_outil, mode).
@@ -691,32 +661,26 @@ def executer_agent(
         detection = DetecteurBesoins().detecter(question, supervision.decision.workflow)
         besoins = detection.besoins
         logger.info("Besoins détectés (%s) : %s", detection.source, sorted(besoins))
-    mode = choisir_mode(
+
+    decision = decider_execution(
         supervision.decision,
         question,
+        besoins=besoins,
         rag_insuffisant=rag_insuffisant,
         react_actif=settings.agent_react_actif,
-        besoins=besoins,
+        max_etapes_react=settings.agent_react_max_etapes,
     )
-    if mode.mode is ModeExecution.REACT:
-        trace = _executer_react(
-            question=question,
-            db=db,
-            conversation=conversation,
-            session=session,
-            supervision=supervision,
-            besoins=mode.besoins,
-        )
-        return (*preparer_contextes_react(trace), ModeExecution.REACT.value)
-
-    orchestration = _executer_orchestration(
+    trace = _executer_boucle(
         question=question,
         db=db,
         conversation=conversation,
         session=session,
         supervision=supervision,
+        decision=decision,
     )
-    return (*preparer_contextes_orchestration(orchestration), ModeExecution.DIRECT.value)
+    if trace is None:
+        return None, None, decision.mode.mode.value
+    return (*preparer_contextes_react(trace), decision.mode.mode.value)
 
 MAX_VERIFICATIONS_FRAICHEUR = 3   # pages officielles lues au plus par message
 
@@ -1117,7 +1081,8 @@ def _appliquer_demarche_en_cours(db: Session, conversation: Conversation, superv
     if type_action is None:
         return supervision
     dossier = supervision.dossier.model_copy(update={"demarche_en_cours": type_action})
-    return SupervisionResult(intent=supervision.intent, dossier=dossier, decision=route(supervision.intent, dossier))
+    return SupervisionResult(intent=supervision.intent, dossier=dossier,
+                             decision=decider_workflow(supervision.intent, dossier))
 
 
 def _repondre_interne(
@@ -1173,7 +1138,7 @@ def _repondre_interne(
     # Sélection et exécution des outils uniquement dans les workflows autorisés.
     if supervision is not None:
         try:
-                       # Router niveau 2 : mode direct (1 outil) ou boucle ReAct bornée.
+            # Router unique (exécution) puis boucle d'outils : 1 étape ou boucle ReAct bornée.
             contexte_outil, observation_outil, mode_agent = executer_agent(
                 question=question,
                 db=db,
