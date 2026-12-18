@@ -105,7 +105,7 @@ class DetecteurBesoins:
     """Besoins d'un message : mots-clés, complétés par le LLM quand c'est utile."""
 
     def __init__(self, appel_llm: Callable[[list[dict[str, str]]], Any] | None = None):
-        self._appeler_llm = appel_llm or llm_service.appeler_llm
+        self._appeler_llm = appel_llm or llm_service.appeler_llm_json
 
     def detecter(self, question: str, workflow: WorkflowId) -> ResultatBesoins:
         besoins = detecter_besoins(question)

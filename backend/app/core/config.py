@@ -33,6 +33,7 @@ class Settings(BaseSettings):
     llm_timeout_secondes: float = 120         # délai maximal d'une requête
     llm_max_tokens: int = 1500                   # recommandation du rapport SA-33
     llm_temperature: float = 0.2
+    llm_mode_json: bool = True     # sorties structurées (classifieur, sélecteur, besoins) : JSON garanti
     llm_max_retries: int = 2                     # nouvelles tentatives (timeout, 5xx, réseau)
 
         # --- Documents officiels (SA-41 / SA-42) ---
