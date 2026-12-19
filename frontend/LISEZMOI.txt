@@ -1,0 +1,19 @@
+SA-83 et SA-84 - interface candidat - version 3 (fenêtre vitrée sur fond flou, bulles et avatars)
+
+1. Copiez le contenu de ce dossier dans votre dossier frontend/ (les fichiers existants sont remplacés).
+2. Supprimez l'ancien fichier : src/components/NapuChatShell.tsx
+3. FOND : déposez votre photo du campus dans  public/background_napu.jpeg  (voir public/LISEZMOI-fond.txt).
+   Sans photo, un dégradé aux couleurs de la marque est utilisé. Vidéo facultative : NEXT_PUBLIC_BACKGROUND_VIDEO=/background.mp4 dans .env.local
+4. Lancez : npm run dev   (aucune dépendance d'exécution n'est ajoutée)
+5. Tests facultatifs (33 tests) :
+   npm i -D vitest@3 jsdom @testing-library/react @testing-library/dom @testing-library/user-event @testing-library/jest-dom
+   ajoutez dans package.json le script  "test": "vitest run"   puis  npm test
+
+Nouveautés de la version 3 :
+- Reprise automatique : si la session visiteur ou la conversation n'existe plus côté serveur (erreur 401 ou 404),
+  une nouvelle conversation est ouverte et la question est renvoyée une fois, sans action de l'utilisateur.
+- Bloc « Détails techniques » (replié) dans les messages d'erreur : il indique la requête qui échoue.
+- Bulles : la personne à droite (initiale de son nom, V pour un visiteur), l'assistant à gauche (étoile de la marque).
+- Fenêtre centrée en verre dépoli sur fond flou ; message d'accueil de l'assistant et réponses rapides ; raccourcis latéraux.
+- Historique visiteur : jusqu'à 100 messages rechargés (le Backend n'en renvoyait que 10 par défaut).
+- Titres des conversations conservés dans le navigateur (le Backend ne renvoie pas de titre).

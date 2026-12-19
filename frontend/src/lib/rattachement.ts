@@ -1,7 +1,7 @@
-import { ApiError, apiFetch } from "./api";
-import { getAccessToken } from "./auth";
-import { clearConversationId } from "./conversation";
+import { ApiError } from "./api";
+import { authFetch, getAccessToken } from "./auth";
 import { clearToken, getStoredToken } from "./session";
+import { STORAGE_KEYS, writeStorage } from "./storage";
 
 export type RattachementApercu = {
   rattachable: boolean;
@@ -9,40 +9,42 @@ export type RattachementApercu = {
   nb_messages: number;
 };
 
-function entetes(): Record<string, string> | null {
-  const jwt = getAccessToken();
-  const visiteur = getStoredToken();
-  if (!jwt || !visiteur) return null;
-  return {
-    "Content-Type": "application/json",
-    Authorization: `Bearer ${jwt}`,
-    "X-Session-Token": visiteur,
-  };
+function visitorHeaders(): Record<string, string> {
+  const visitorToken = getStoredToken();
+  return visitorToken ? { "x-session-token": visitorToken } : {};
 }
 
-/** Retourne l'aperçu, ou null s'il n'y a rien à proposer (pas de session visiteur, pas connecté...). */
+/**
+ * Aperçu de ce qui peut être associé au compte, ou null s'il n'y a rien à proposer
+ * (pas de session visiteur, pas connecté, rien de rattachable).
+ */
 export async function getApercuRattachement(): Promise<RattachementApercu | null> {
-  const headers = entetes();
-  if (!headers) return null;
+  if (!getAccessToken() || !getStoredToken()) return null;
   try {
-    const apercu = await apiFetch<RattachementApercu>("/sessions/me/rattachement", { headers });
+    const apercu = await authFetch<RattachementApercu>("/sessions/me/rattachement", {
+      headers: visitorHeaders(),
+    });
     return apercu.rattachable ? apercu : null;
   } catch (error) {
-    if (error instanceof ApiError && (error.status === 401 || error.status === 403)) return null;
+    if (error instanceof ApiError && [401, 403, 404].includes(error.status)) return null;
     throw error;
   }
 }
 
-/** À appeler uniquement après l'accord explicite du candidat. */
+/** À appeler UNIQUEMENT après l'accord explicite du candidat. Retourne le nombre de conversations associées. */
 export async function accepterRattachement(): Promise<number> {
-  const headers = entetes();
-  if (!headers) throw new Error("Connexion ou session visiteur manquante.");
-  const result = await apiFetch<{ conversations_rattachees: number }>(
+  if (!getAccessToken() || !getStoredToken()) {
+    throw new ApiError(401, "Connexion ou session visiteur manquante.");
+  }
+  const result = await authFetch<{ conversations_rattachees: number }>(
     "/sessions/me/rattachement",
-    { method: "POST", headers, body: JSON.stringify({ consentement: true }) }
+    {
+      method: "POST",
+      headers: visitorHeaders(),
+      body: JSON.stringify({ consentement: true }),
+    }
   );
-  // L'ancien token visiteur est désormais mort : on l'oublie.
   clearToken();
-  clearConversationId();
+  writeStorage(STORAGE_KEYS.guestConversations, null);
   return result.conversations_rattachees;
 }

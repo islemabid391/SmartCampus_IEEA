@@ -1,5 +1,7 @@
-import { apiFetch, setVisitorToken } from "./api";
+import { ApiError, apiFetch } from "./api";
 import { authFetch, getAccessToken } from "./auth";
+import { ensureSession } from "./session";
+import { readStorage, STORAGE_KEYS, writeStorage } from "./storage";
 
 export interface ConversationItem {
   id: number;
@@ -16,6 +18,23 @@ export interface ChatMessageItem {
   date_creation?: string;
 }
 
+/** Source officielle citée par l'agent (schéma SourceReponse du Backend, SA-55). */
+export interface SourceItem {
+  document_id?: number;
+  titre_document?: string | null;
+  type_document?: string | null;
+  version_id?: number | null;
+  numero_version?: number | null;
+  nom_fichier?: string | null;
+  page_debut?: number | null;
+  page_fin?: number | null;
+  section?: string | null;
+  citation?: string | null;
+  score?: number | null;
+  /** Adresse de la page officielle d'origine (champ à ajouter côté Backend). */
+  url_officielle?: string | null;
+}
+
 export interface ChatReplyPayload {
   reponse?: {
     id?: number;
@@ -24,13 +43,33 @@ export interface ChatReplyPayload {
     content?: string;
   };
   contenu?: string;
+  sources?: SourceItem[];
+  /** false : aucune source officielle fiable n'a été trouvée pour cette réponse. */
+  source_fiable_trouvee?: boolean;
+  /** Champ facultatif si le Backend signale explicitement une demande de précision. */
+  demande_precision?: boolean;
+  /** true : la réponse a été coupée par la limite de longueur. */
+  tronquee?: boolean;
 }
 
-const GUEST_CONVS_KEY = "smartcampus_guest_conversations";
+export function extractReplyText(payload: ChatReplyPayload): string {
+  return (
+    payload.reponse?.contenu ??
+    payload.reponse?.content ??
+    payload.contenu ??
+    ""
+  ).trim();
+}
 
-function getStoredGuestConversations(): ConversationItem[] {
+export function messageText(message: ChatMessageItem): string {
+  return (message.contenu ?? message.content ?? "").trim();
+}
+
+/* ------------------------------------------------------------------ stockage local */
+
+export function getStoredGuestConversations(): ConversationItem[] {
   try {
-    const raw = window.localStorage.getItem(GUEST_CONVS_KEY);
+    const raw = readStorage(STORAGE_KEYS.guestConversations);
     return raw ? (JSON.parse(raw) as ConversationItem[]) : [];
   } catch {
     return [];
@@ -38,69 +77,78 @@ function getStoredGuestConversations(): ConversationItem[] {
 }
 
 function saveStoredGuestConversations(items: ConversationItem[]): void {
-  try {
-    window.localStorage.setItem(GUEST_CONVS_KEY, JSON.stringify(items));
-  } catch {
-    /* ignoré */
-  }
+  writeStorage(STORAGE_KEYS.guestConversations, JSON.stringify(items));
 }
 
 export function clearStoredGuestConversations(): void {
+  writeStorage(STORAGE_KEYS.guestConversations, null);
+}
+
+export function getActiveConversationId(): number | null {
+  const raw = readStorage(STORAGE_KEYS.activeConversation);
+  const id = raw ? Number(raw) : NaN;
+  return Number.isInteger(id) ? id : null;
+}
+
+export function setActiveConversationId(id: number | null): void {
+  writeStorage(STORAGE_KEYS.activeConversation, id === null ? null : String(id));
+}
+
+/* Le Backend ne renvoie pas de titre de conversation : on garde la première question dans le navigateur. */
+const TITRES_KEY = "smartcampus_conversation_titles";
+
+function lireTitres(): Record<string, string> {
   try {
-    window.localStorage.removeItem(GUEST_CONVS_KEY);
+    const raw = readStorage(TITRES_KEY);
+    return raw ? (JSON.parse(raw) as Record<string, string>) : {};
   } catch {
-    /* ignoré */
+    return {};
   }
 }
 
-export async function ensureVisitorSession(): Promise<void> {
-  try {
-    await apiFetch("/sessions/me");
-  } catch {
-    const created = await apiFetch<{ token?: string }>("/sessions", {
-      method: "POST",
-      body: JSON.stringify({}),
-    }).catch(() => undefined);
-    setVisitorToken(created?.token);
-  }
+export function getLocalTitle(id: number): string | null {
+  return lireTitres()[String(id)] ?? null;
 }
 
-export async function rattacherSessionAuCompte(): Promise<void> {
-  const jwt = getAccessToken();
-  if (!jwt) return;
-  await authFetch("/sessions/me/rattachement", {
-    method: "POST",
-    body: JSON.stringify({}),
-  }).catch(() => undefined);
+export function setLocalTitle(id: number, titre: string): void {
+  const titres = lireTitres();
+  titres[String(id)] = titre.slice(0, 48);
+  writeStorage(TITRES_KEY, JSON.stringify(titres));
 }
 
+/* ------------------------------------------------------------------ appels API */
+
+/** Conversations du compte connecté, ou celles de la session visiteur (mémorisées dans le navigateur). */
 export async function listConversations(): Promise<ConversationItem[]> {
   if (getAccessToken()) {
-    return authFetch<ConversationItem[]>("/me/conversations").catch(() => []);
+    return authFetch<ConversationItem[]>("/me/conversations");
   }
   return getStoredGuestConversations();
 }
 
-export async function createConversation(
-  langue?: string
-): Promise<ConversationItem> {
-  await ensureVisitorSession();
-  const payload = langue ? { langue } : {};
-  const created = getAccessToken()
-    ? await authFetch<ConversationItem>("/conversations", {
-        method: "POST",
-        body: JSON.stringify(payload),
-      })
-    : await apiFetch<ConversationItem>("/conversations", {
-        method: "POST",
-        body: JSON.stringify(payload),
-      });
+export async function createConversation(langue?: string): Promise<ConversationItem> {
+  const body = JSON.stringify(langue ? { langue } : {});
+  const isAuth = Boolean(getAccessToken());
 
-  if (!getAccessToken() && created?.id) {
-    const current = getStoredGuestConversations().filter(
-      (c) => c.id !== created.id
-    );
-    saveStoredGuestConversations([created, ...current]);
+  if (isAuth) {
+    const created = await authFetch<ConversationItem>("/conversations", {
+      method: "POST",
+      body,
+    });
+    if (created?.id) setActiveConversationId(created.id);
+    return created;
+  }
+
+  await ensureSession();
+  const created = await apiFetch<ConversationItem>("/conversations", {
+    method: "POST",
+    body,
+  });
+
+  if (created?.id) {
+    const others = getStoredGuestConversations().filter((c) => c.id !== created.id);
+    saveStoredGuestConversations([created, ...others]);
+    setActiveConversationId(created.id);
   }
   return created;
 }
@@ -109,17 +157,29 @@ export async function getConversationMessages(
   conversationId: number
 ): Promise<ChatMessageItem[]> {
   if (getAccessToken()) {
-    return authFetch<ChatMessageItem[]>(
-      `/me/conversations/${conversationId}/messages`
-    ).catch(() =>
-      apiFetch<ChatMessageItem[]>(
-        `/conversations/${conversationId}/messages`
-      ).catch(() => [])
-    );
+    try {
+      return await authFetch<ChatMessageItem[]>(
+        `/me/conversations/${conversationId}/messages?limite=100`
+      );
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404 && getActiveConversationId() === conversationId) {
+        setActiveConversationId(null);
+      }
+      throw error;
+    }
   }
-  return apiFetch<ChatMessageItem[]>(
-    `/conversations/${conversationId}/messages`
-  ).catch(() => []);
+
+  await ensureSession();
+  try {
+    return await apiFetch<ChatMessageItem[]>(
+      `/conversations/${conversationId}/messages?limite=100`
+    );
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404 && getActiveConversationId() === conversationId) {
+      setActiveConversationId(null);
+    }
+    throw error;
+  }
 }
 
 export async function sendChatMessage(
@@ -133,23 +193,38 @@ export async function sendChatMessage(
   });
 
   if (getAccessToken()) {
-    return authFetch<ChatReplyPayload>(
-      `/me/conversations/${conversationId}/chat`,
-      { method: "POST", body }
-    );
+    try {
+      return await authFetch<ChatReplyPayload>(
+        `/me/conversations/${conversationId}/chat`,
+        { method: "POST", body }
+      );
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404 && getActiveConversationId() === conversationId) {
+        setActiveConversationId(null);
+      }
+      throw error;
+    }
   }
 
-  return apiFetch<ChatReplyPayload>(
-    `/conversations/${conversationId}/chat`,
-    { method: "POST", body }
-  );
+  await ensureSession();
+  try {
+    return await apiFetch<ChatReplyPayload>(`/conversations/${conversationId}/chat`, {
+      method: "POST",
+      body,
+    });
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404 && getActiveConversationId() === conversationId) {
+      setActiveConversationId(null);
+    }
+    throw error;
+  }
 }
 
-export async function resetConversationMemory(
-  conversationId: number
-): Promise<void> {
-  const req = getAccessToken() ? authFetch : apiFetch;
-  await req(`/conversations/${conversationId}/memoire`, {
-    method: "DELETE",
-  }).catch(() => undefined);
+export async function resetConversationMemory(conversationId: number): Promise<void> {
+  if (getAccessToken()) {
+    await authFetch(`/conversations/${conversationId}/memoire`, { method: "DELETE" });
+    return;
+  }
+  await ensureSession();
+  await apiFetch(`/conversations/${conversationId}/memoire`, { method: "DELETE" });
 }

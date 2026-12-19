@@ -1,3 +1,5 @@
+import { readStorage, STORAGE_KEYS, writeStorage } from "./storage";
+
 const RAW_BASE = (
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"
 ).replace(/\/+$/, "");
@@ -6,69 +8,88 @@ export const API_V1_BASE = RAW_BASE.endsWith("/api/v1")
   ? RAW_BASE
   : `${RAW_BASE}/api/v1`;
 
-const VISITOR_TOKEN_KEY = "smartcampus_visitor_token";
+export type ApiFetchOptions = RequestInit & {
+  /** Exclut x-session-token (utile pour les routes /auth/* et /me/*). */
+  skipVisitorToken?: boolean;
+};
 
-export function getVisitorToken(): string | null {
-  try {
-    return window.localStorage.getItem(VISITOR_TOKEN_KEY);
-  } catch {
-    return null;
+/** Erreur renvoyée par l'API. status = 0 quand le serveur est injoignable. */
+export class ApiError extends Error {
+  readonly status: number;
+  /** Requête à l'origine de l'erreur, ex. « POST /conversations/7/chat » (aide au diagnostic). */
+  readonly requete?: string;
+
+  constructor(status: number, message: string, requete?: string) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.requete = requete;
   }
 }
 
+/** Jeton de la session visiteur (un seul emplacement pour toute l'application). */
+export function getVisitorToken(): string | null {
+  return readStorage(STORAGE_KEYS.visitorToken);
+}
+
 export function setVisitorToken(token: string | null | undefined): void {
-  try {
-    if (token) {
-      window.localStorage.setItem(VISITOR_TOKEN_KEY, token);
-    } else {
-      window.localStorage.removeItem(VISITOR_TOKEN_KEY);
-    }
-  } catch {
-    /* ignoré */
+  writeStorage(STORAGE_KEYS.visitorToken, token || null);
+}
+
+function messageFromBody(data: unknown, fallback: string): string {
+  const detail = (data as { detail?: unknown } | null)?.detail;
+  if (typeof detail === "string") return detail;
+  if (Array.isArray(detail)) {
+    const first = detail[0] as { msg?: unknown } | undefined;
+    if (typeof first?.msg === "string") return first.msg;
   }
+  return fallback;
 }
 
 export async function apiFetch<T>(
   path: string,
-  options: RequestInit = {}
+  options: ApiFetchOptions = {}
 ): Promise<T> {
+  const { skipVisitorToken = false, ...fetchOptions } = options;
   const cleanPath = path.startsWith("/") ? path : `/${path}`;
-  const headers = new Headers(options.headers);
+  const headers = new Headers(fetchOptions.headers);
 
-  if (!headers.has("Content-Type") && typeof options.body === "string") {
+  if (!headers.has("Content-Type") && typeof fetchOptions.body === "string") {
     headers.set("Content-Type", "application/json");
   }
 
-  const visitorToken = getVisitorToken();
-  if (visitorToken && !headers.has("x-session-token")) {
-    headers.set("x-session-token", visitorToken);
+  if (!skipVisitorToken) {
+    const visitorToken = getVisitorToken();
+    if (visitorToken && !headers.has("x-session-token")) {
+      headers.set("x-session-token", visitorToken);
+    }
   }
 
-  const response = await fetch(`${API_V1_BASE}${cleanPath}`, {
-    ...options,
-    credentials: "include",
-    headers,
-  });
+  const requete = `${(fetchOptions.method ?? "GET").toUpperCase()} ${cleanPath}`;
+  let response: Response;
+  try {
+    response = await fetch(`${API_V1_BASE}${cleanPath}`, {
+      ...fetchOptions,
+      credentials: "include",
+      headers,
+    });
+  } catch {
+    throw new ApiError(0, "Le serveur ne répond pas.", requete);
+  }
 
   if (!response.ok) {
     let message = `Erreur HTTP ${response.status}`;
     try {
-      const data = await response.json();
-      if (typeof data?.detail === "string") {
-        message = data.detail;
-      } else if (Array.isArray(data?.detail) && data.detail[0]?.msg) {
-        message = data.detail[0].msg;
-      }
+      message = messageFromBody(await response.json(), message);
     } catch {
-      // Réponse non JSON
+      /* réponse non JSON */
     }
-    throw new Error(message);
+    throw new ApiError(response.status, message, requete);
   }
 
   if (response.status === 204) {
     return undefined as T;
   }
-
   return response.json() as Promise<T>;
 }
 

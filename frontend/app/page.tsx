@@ -1,5 +1,5 @@
-import NapuChatShell from "@/src/components/NapuChatShell";
+import { ChatApp } from "@/src/components/chat/ChatApp";
 
-export default function HomePage() {
-  return <NapuChatShell />;
+export default function Home() {
+  return <ChatApp />;
 }
