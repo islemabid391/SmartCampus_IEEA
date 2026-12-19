@@ -1,0 +1,8 @@
+Fond de l'application
+---------------------
+- Déposez ici votre photo du campus sous le nom  background_napu.jpeg  (paysage, 1920 px de large ou plus).
+  Elle est affichée floutée derrière la fenêtre de discussion.
+- Sans cette image, un dégradé aux couleurs de la marque est utilisé.
+- Vidéo (facultatif) : déposez background.mp4 ici, puis ajoutez dans .env.local :
+      NEXT_PUBLIC_BACKGROUND_VIDEO=/background.mp4
+  puis relancez npm run dev. Préférez une vidéo courte (10 à 20 s) et légère (moins de 5 Mo).

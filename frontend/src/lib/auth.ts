@@ -1,6 +1,5 @@
-import { apiFetch } from "./api";
-
-const ACCESS_TOKEN_KEY = "smartcampus_access_token";
+import { ApiError, apiFetch, type ApiFetchOptions } from "./api";
+import { readStorage, STORAGE_KEYS, writeStorage } from "./storage";
 
 export type TokenResponse = {
   access_token: string;
@@ -16,46 +15,6 @@ export type RegisterData = {
   consentement_rgpd: boolean;
 };
 
-export function getAccessToken(): string | null {
-  try {
-    return window.localStorage.getItem(ACCESS_TOKEN_KEY);
-  } catch {
-    return null;
-  }
-}
-
-function storeAccessToken(token: string): void {
-  try {
-    window.localStorage.setItem(ACCESS_TOKEN_KEY, token);
-  } catch {
-    /* ignoré */
-  }
-}
-
-export function logout(): void {
-  try {
-    window.localStorage.removeItem(ACCESS_TOKEN_KEY);
-  } catch {
-    /* ignoré */
-  }
-}
-
-export async function login(email: string, mot_de_passe: string): Promise<void> {
-  const token = await apiFetch<TokenResponse>("/auth/login", {
-    method: "POST",
-    body: JSON.stringify({ email, mot_de_passe }),
-  });
-  storeAccessToken(token.access_token);
-}
-
-export async function register(data: RegisterData): Promise<void> {
-  const token = await apiFetch<TokenResponse>("/auth/register", {
-    method: "POST",
-    body: JSON.stringify(data),
-  });
-  storeAccessToken(token.access_token);
-}
-
 export type UtilisateurProfil = {
   id: number;
   email: string;
@@ -65,17 +24,56 @@ export type UtilisateurProfil = {
   date_creation?: string;
 };
 
-export async function authFetch<T>(path: string, options?: RequestInit): Promise<T> {
+export function getAccessToken(): string | null {
+  return readStorage(STORAGE_KEYS.accessToken);
+}
+
+export function isAuthenticated(): boolean {
+  return getAccessToken() !== null;
+}
+
+export function logout(): void {
+  writeStorage(STORAGE_KEYS.accessToken, null);
+  writeStorage(STORAGE_KEYS.activeConversation, null);
+  writeStorage(STORAGE_KEYS.guestConversations, null);
+}
+
+export async function login(email: string, mot_de_passe: string): Promise<void> {
+  const token = await apiFetch<TokenResponse>("/auth/login", {
+    method: "POST",
+    body: JSON.stringify({ email, mot_de_passe }),
+    skipVisitorToken: true,
+  });
+  writeStorage(STORAGE_KEYS.accessToken, token.access_token);
+  writeStorage(STORAGE_KEYS.activeConversation, null);
+}
+
+export async function register(data: RegisterData): Promise<void> {
+  const token = await apiFetch<TokenResponse>("/auth/register", {
+    method: "POST",
+    body: JSON.stringify(data),
+    skipVisitorToken: true,
+  });
+  writeStorage(STORAGE_KEYS.accessToken, token.access_token);
+  writeStorage(STORAGE_KEYS.activeConversation, null);
+}
+
+/** Appel authentifié (Bearer) sans envoyer le jeton visiteur. */
+export async function authFetch<T>(
+  path: string,
+  options?: ApiFetchOptions
+): Promise<T> {
   const jwt = getAccessToken();
   if (!jwt) {
-    throw new Error("Aucun jeton d'authentification actif.");
+    throw new ApiError(401, "Connexion requise.");
   }
+  const headers = new Headers(options?.headers);
+  headers.set("Authorization", `Bearer ${jwt}`);
+
   return apiFetch<T>(path, {
     ...options,
-    headers: {
-      ...(options?.headers as Record<string, string> | undefined),
-      Authorization: `Bearer ${jwt}`,
-    },
+    skipVisitorToken: true,
+    headers,
   });
 }
 
