@@ -39,6 +39,9 @@ export function setVisitorToken(token: string | null | undefined): void {
 function messageFromBody(data: unknown, fallback: string): string {
   const detail = (data as { detail?: unknown } | null)?.detail;
   if (typeof detail === "string") return detail;
+    // Détail structuré, ex. { message, champs_manquants } renvoyé par la préinscription.
+  const message = (detail as { message?: unknown } | null)?.message;
+  if (typeof message === "string") return message;
   if (Array.isArray(detail)) {
     const first = detail[0] as { msg?: unknown } | undefined;
     if (typeof first?.msg === "string") return first.msg;

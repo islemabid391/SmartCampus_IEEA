@@ -1689,3 +1689,50 @@ button {
 .sc-rail .sc-new {
   text-decoration: none;
 }
+
+
+/* ------------------------------------------------------------ préinscription et rendez-vous (SA-89, SA-90) */
+
+.sc-cat-form .sc-field {
+  align-content: start;
+}
+
+.sc-cat-form .sc-field-wide {
+  grid-column: 1 / -1;
+}
+
+.sc-cat-form .sc-field textarea {
+  width: 100%;
+  min-height: 6rem;
+  padding: 0.6rem 0.8rem;
+  border: 1.5px solid var(--trait);
+  border-radius: 10px;
+  background: var(--platre);
+  resize: vertical;
+}
+
+.sc-cat-form .sc-field textarea:focus {
+  border-color: var(--sfax);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(31, 63, 191, 0.2);
+}
+
+.sc-rdv-jour {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.sc-rdv-jour .sc-cat-grid {
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 0.6rem;
+}
+
+.sc-rdv-jour .sc-cat-card {
+  padding: 0.75rem 0.9rem;
+}
+
+.sc-rdv-jour .sc-cat-card:has(input:checked) {
+  border-color: var(--sfax);
+  box-shadow: 0 0 0 3px rgba(31, 63, 191, 0.2);
+}
