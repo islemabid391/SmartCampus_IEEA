@@ -5,13 +5,15 @@ import { useState, type ReactNode } from "react";
 import { BotAvatar } from "@/src/components/ui/Avatar";
 import { StarMark } from "@/src/components/ui/StarMark";
 
-type Actif = "formations" | "tarifs" | "orientation";
+type Actif = "formations" | "tarifs" | "orientation" | "preinscription" | "rendez-vous";
 type Props = { actif: Actif; titre: string; intro?: string; children: ReactNode };
 
 const LIENS: { id: Actif; href: string; label: string }[] = [
   { id: "formations", href: "/formations", label: "Catalogue des formations" },
   { id: "orientation", href: "/orientation", label: "Orientation personnalisée" },
   { id: "tarifs", href: "/tarifs", label: "Frais de scolarité" },
+  { id: "preinscription", href: "/preinscription", label: "Préinscription" },
+  { id: "rendez-vous", href: "/rendez-vous", label: "Prendre un rendez-vous" },
 ];
 
 /** Cadre des pages du catalogue : même fenêtre, même en-tête et même menu que le chat. */

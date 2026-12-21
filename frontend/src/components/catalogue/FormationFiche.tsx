@@ -145,6 +145,9 @@ export function FormationFiche({ id }: { id: string }) {
         <Link className="sc-btn sc-btn-primary" href="/">
           Poser une question à l&apos;assistant
         </Link>
+        <Link className="sc-btn sc-btn-line" href={`/preinscription?formation=${f.id}`}>
+          Se préinscrire
+        </Link>
         <Link className="sc-btn sc-btn-line" href="/formations">
           Retour au catalogue
         </Link>

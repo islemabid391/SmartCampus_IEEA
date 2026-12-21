@@ -90,6 +90,12 @@ export function Sidebar({
             <li>
               <Link href="/orientation">Orientation personnalisée</Link>
             </li>
+            <li>
+              <Link href="/preinscription">Préinscription</Link>
+            </li>
+            <li>
+              <Link href="/rendez-vous">Prendre rendez-vous</Link>
+            </li>
           </ul>
 
           <h2 className="sc-rail-heading">Conversations</h2>
