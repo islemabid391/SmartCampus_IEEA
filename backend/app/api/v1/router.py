@@ -41,6 +41,10 @@ api_router.include_router(conditions_admission.router)
 from app.api.v1.endpoints import formations
 api_router.include_router(formations.router)
 
+# Orientation personnalisée depuis l'interface (SA-87)
+from app.api.v1.endpoints import orientation
+api_router.include_router(orientation.router)
+
 # Sessions visiteurs (conversation sans compte)
 api_router.include_router(sessions.router)
 

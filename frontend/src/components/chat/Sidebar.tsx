@@ -87,6 +87,9 @@ export function Sidebar({
             <li>
               <Link href="/tarifs">Frais de scolarité</Link>
             </li>
+            <li>
+              <Link href="/orientation">Orientation personnalisée</Link>
+            </li>
           </ul>
 
           <h2 className="sc-rail-heading">Conversations</h2>

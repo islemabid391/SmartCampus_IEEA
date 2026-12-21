@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { StarMark } from "@/src/components/ui/StarMark";
 
-type Props = { actif: "formations" | "tarifs"; titre: string; intro?: string; children: ReactNode };
+type Props = { actif: "formations" | "tarifs" | "orientation"; titre: string; intro?: string; children: ReactNode };
 
 /** Cadre commun des pages publiques du catalogue. */
 export function CatalogueShell({ actif, titre, intro, children }: Props) {
@@ -17,6 +17,9 @@ export function CatalogueShell({ actif, titre, intro, children }: Props) {
           <Link href="/">Assistant</Link>
           <Link href="/formations" aria-current={actif === "formations" ? "page" : undefined}>
             Formations
+          </Link>
+          <Link href="/orientation" aria-current={actif === "orientation" ? "page" : undefined}>
+            Orientation
           </Link>
           <Link href="/tarifs" aria-current={actif === "tarifs" ? "page" : undefined}>
             Tarifs
