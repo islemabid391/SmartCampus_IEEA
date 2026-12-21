@@ -1419,3 +1419,250 @@ button {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* ------------------------------------------------------------ catalogue et tarifs (SA-86) */
+
+.sc-cat {
+  min-height: 100dvh;
+  padding: 1rem;
+}
+
+.sc-cat-head,
+.sc-cat-main {
+  width: min(64rem, 100%);
+  margin: 0 auto;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.86);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+
+.sc-cat-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: 16px 16px 0 0;
+  border-bottom-color: var(--trait);
+}
+
+.sc-cat-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--sfax-fonce);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.sc-cat-nav {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.sc-cat-nav a {
+  padding: 0.5rem 0.9rem;
+  border-radius: 8px;
+  color: var(--encre);
+  text-decoration: none;
+}
+
+.sc-cat-nav a:hover {
+  background: var(--menthe);
+}
+
+.sc-cat-nav a[aria-current="page"] {
+  background: var(--sfax-pale);
+  color: var(--sfax-fonce);
+  font-weight: 700;
+}
+
+.sc-cat-main {
+  display: grid;
+  gap: 1rem;
+  padding: 1.5rem 1.25rem 2rem;
+  border-top: 0;
+  border-radius: 0 0 16px 16px;
+  box-shadow: 0 24px 60px rgba(19, 32, 51, 0.25);
+}
+
+.sc-cat-title {
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+.sc-cat-intro,
+.sc-cat-muted,
+.sc-cat-meta,
+.sc-cat-count {
+  color: var(--brume);
+}
+
+.sc-cat-state {
+  padding: 1.5rem 0;
+  color: var(--brume);
+}
+
+.sc-cat-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.75rem;
+}
+
+.sc-cat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: 1rem;
+  margin: 0;
+  list-style: none;
+}
+
+.sc-cat-card {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  padding: 1.1rem;
+  border: 1px solid var(--trait);
+  border-radius: 14px;
+  background: var(--platre);
+}
+
+.sc-cat-card .sc-btn {
+  justify-self: start;
+  margin-top: 0.25rem;
+  text-decoration: none;
+}
+
+.sc-cat-kicker {
+  color: var(--zellige-texte);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sc-cat-card-title {
+  font-size: 1.1rem;
+  line-height: 1.3;
+}
+
+.sc-cat-card-title a {
+  color: var(--encre);
+}
+
+.sc-cat-price {
+  font-weight: 700;
+  color: var(--sfax-fonce);
+}
+
+.sc-cat-fiche {
+  display: grid;
+  gap: 1rem;
+}
+
+.sc-cat-fiche-title {
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+
+.sc-cat-fiche section {
+  display: grid;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--trait);
+}
+
+.sc-cat-fiche h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.sc-cat-text {
+  font-family: var(--lecture);
+  line-height: 1.6;
+}
+
+.sc-cat-list {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.sc-cat-fiche .sc-actions .sc-btn {
+  text-decoration: none;
+}
+
+.sc-cat-tablewrap {
+  overflow-x: auto;
+}
+
+.sc-cat-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.sc-cat-table th,
+.sc-cat-table td {
+  padding: 0.7rem 0.8rem;
+  border-bottom: 1px solid var(--trait);
+  text-align: left;
+  vertical-align: top;
+}
+
+.sc-cat-table thead th {
+  background: var(--menthe);
+  font-size: 0.85rem;
+}
+
+.sc-cat-table tbody th {
+  font-weight: 600;
+}
+
+@media (max-width: 859px) {
+  .sc-cat {
+    padding: 0;
+  }
+
+  .sc-cat-head,
+  .sc-cat-main {
+    border-radius: 0;
+  }
+}
+
+.sc-cat-filters .sc-field > span {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.sc-cat-filters .sc-field select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.6rem 0.8rem;
+  border: 1.5px solid var(--trait);
+  border-radius: 10px;
+  background: var(--platre);
+}
+
+.sc-cat-filters .sc-field select:focus {
+  border-color: var(--sfax);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(31, 63, 191, 0.2);
+}
+
+.sc-shortcuts a {
+  display: block;
+  padding: 0.55rem 0.75rem;
+  border-radius: 10px;
+  color: inherit;
+  font-size: 0.93rem;
+  text-decoration: none;
+}
+
+.sc-shortcuts a:hover {
+  background: rgba(255, 255, 255, 0.75);
+  color: var(--sfax);
+}
