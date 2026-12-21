@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import type { UtilisateurProfil } from "@/src/lib/auth";
 import { getLocalTitle, type ConversationItem } from "@/src/lib/conversation";
 import { UserAvatar, initialeDe } from "@/src/components/ui/Avatar";
@@ -76,6 +77,16 @@ export function Sidebar({
                 </button>
               </li>
             ))}
+          </ul>
+
+          <h2 className="sc-rail-heading">Catalogue</h2>
+          <ul className="sc-shortcuts">
+            <li>
+              <Link href="/formations">Catalogue des formations</Link>
+            </li>
+            <li>
+              <Link href="/tarifs">Frais de scolarité</Link>
+            </li>
           </ul>
 
           <h2 className="sc-rail-heading">Conversations</h2>

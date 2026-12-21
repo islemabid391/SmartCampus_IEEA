@@ -37,6 +37,10 @@ api_router.include_router(tarifs.router)
 # Gestion et consultation des conditions d'admission
 api_router.include_router(conditions_admission.router)
 
+# Catalogue public : formations, prérequis, frais (SA-86)
+from app.api.v1.endpoints import formations
+api_router.include_router(formations.router)
+
 # Sessions visiteurs (conversation sans compte)
 api_router.include_router(sessions.router)
 
