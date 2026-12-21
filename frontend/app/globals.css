@@ -1666,3 +1666,81 @@ button {
   background: rgba(255, 255, 255, 0.75);
   color: var(--sfax);
 }
+
+/* ------------------------------------------------------------ orientation personnalisée (SA-87) */
+
+.sc-cat-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+  padding: 1.1rem;
+  border: 1px solid var(--trait);
+  border-radius: 14px;
+  background: var(--platre);
+}
+
+.sc-cat-form .sc-field > span {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.sc-cat-form .sc-field select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.6rem 0.8rem;
+  border: 1.5px solid var(--trait);
+  border-radius: 10px;
+  background: var(--platre);
+}
+
+.sc-cat-form .sc-field select:focus {
+  border-color: var(--sfax);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(31, 63, 191, 0.2);
+}
+
+.sc-cat-form [aria-invalid="true"] {
+  border-color: var(--harissa);
+}
+
+.sc-cat-form .sc-actions {
+  grid-column: 1 / -1;
+}
+
+.sc-cat-missing {
+  color: var(--harissa);
+  font-weight: 600;
+}
+
+.sc-cat-result {
+  display: grid;
+  gap: 1rem;
+  padding-top: 0.5rem;
+}
+
+.sc-cat-sub {
+  margin-top: 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--brume);
+}
+
+.sc-cat-badge {
+  justify-self: start;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--sfax-pale);
+  color: var(--sfax-fonce);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.sc-cat-badge[data-niveau="forte"] {
+  background: var(--zellige-pale);
+  color: var(--zellige-texte);
+}
+
+.sc-cat-badge[data-niveau="faible"] {
+  background: var(--ocre-pale);
+  color: var(--ocre);
+}
