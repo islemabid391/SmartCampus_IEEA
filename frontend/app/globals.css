@@ -1422,70 +1422,15 @@ button {
 
 /* ------------------------------------------------------------ catalogue et tarifs (SA-86) */
 
-.sc-cat {
-  min-height: 100dvh;
-  padding: 1rem;
-}
-
-.sc-cat-head,
-.sc-cat-main {
-  width: min(64rem, 100%);
-  margin: 0 auto;
-  border: 1px solid rgba(255, 255, 255, 0.75);
-  background: rgba(255, 255, 255, 0.86);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
-}
-
-.sc-cat-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.75rem 1.25rem;
-  border-radius: 16px 16px 0 0;
-  border-bottom-color: var(--trait);
-}
-
-.sc-cat-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--sfax-fonce);
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.sc-cat-nav {
-  display: flex;
-  gap: 0.25rem;
-}
-
-.sc-cat-nav a {
-  padding: 0.5rem 0.9rem;
-  border-radius: 8px;
-  color: var(--encre);
-  text-decoration: none;
-}
-
-.sc-cat-nav a:hover {
-  background: var(--menthe);
-}
-
-.sc-cat-nav a[aria-current="page"] {
-  background: var(--sfax-pale);
-  color: var(--sfax-fonce);
-  font-weight: 700;
-}
-
 .sc-cat-main {
   display: grid;
   gap: 1rem;
-  padding: 1.5rem 1.25rem 2rem;
-  border-top: 0;
-  border-radius: 0 0 16px 16px;
-  box-shadow: 0 24px 60px rgba(19, 32, 51, 0.25);
+  width: min(60rem, 100%);
+  margin: 1.25rem auto 1.5rem;
+  padding: 1.5rem;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 8px 30px rgba(19, 32, 51, 0.12);
 }
 
 .sc-cat-title {
@@ -1622,16 +1567,6 @@ button {
   font-weight: 600;
 }
 
-@media (max-width: 859px) {
-  .sc-cat {
-    padding: 0;
-  }
-
-  .sc-cat-head,
-  .sc-cat-main {
-    border-radius: 0;
-  }
-}
 
 .sc-cat-filters .sc-field > span {
   font-size: 0.9rem;
@@ -1743,4 +1678,14 @@ button {
 .sc-cat-badge[data-niveau="faible"] {
   background: var(--ocre-pale);
   color: var(--ocre);
+}
+
+.sc-shortcuts a[aria-current="page"] {
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--sfax-fonce);
+  font-weight: 700;
+}
+
+.sc-rail .sc-new {
+  text-decoration: none;
 }
