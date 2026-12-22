@@ -2,6 +2,7 @@
 export const STORAGE_KEYS = {
   visitorToken: "smartcampus_visitor_token",
   accessToken: "smartcampus_access_token",
+  role: "smartcampus_role",
   guestConversations: "smartcampus_guest_conversations",
   activeConversation: "smartcampus_active_conversation",
 } as const;

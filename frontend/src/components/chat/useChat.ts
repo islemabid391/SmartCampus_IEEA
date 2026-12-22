@@ -17,10 +17,10 @@ import {
   type ChatReplyPayload,
   type ConversationItem,
   type SourceItem,
+  utiliseRoutesCompte,
 } from "@/src/lib/conversation";
 import { expliquerErreur, type ErreurAffichee } from "@/src/lib/erreurs";
 import { detecterDemarche, detecterPrecision } from "@/src/lib/precision";
-import { getAccessToken } from "@/src/lib/auth";
 import { clearToken } from "@/src/lib/session";
 
 export type Turn = {
@@ -82,7 +82,7 @@ export function useChat(authVersion: number) {
         select(id);
         setTurns(toTurns(history));
       } catch (error) {
-        if (error instanceof ApiError && SESSION_PERDUE.includes(error.status) && !getAccessToken()) {
+        if (error instanceof ApiError && SESSION_PERDUE.includes(error.status) && !utiliseRoutesCompte()) {
           purgeSessionVisiteur(); // session visiteur expirée : on repart proprement
         }
         select(null);
@@ -155,7 +155,7 @@ export function useChat(authVersion: number) {
         return await sendChatMessage(conversationId, question);
       } catch (error) {
         if (!(error instanceof ApiError) || ![401, 404].includes(error.status)) throw error;
-        if (error.status === 401 && !getAccessToken()) {
+        if (error.status === 401 && !utiliseRoutesCompte()) {
           purgeSessionVisiteur();
           setConversations([]);
         }

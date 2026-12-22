@@ -1736,3 +1736,220 @@ button {
   border-color: var(--sfax);
   box-shadow: 0 0 0 3px rgba(31, 63, 191, 0.2);
 }
+
+
+/* ===== Espace responsable (SA-93 documents, SA-94 suivi) : mêmes couleurs et composants que le catalogue ===== */
+
+.sc-dash-main {
+  width: min(72rem, 100%);
+}
+
+.sc-dash-main .sc-banner {
+  border-radius: 10px;
+}
+
+.sc-dash-notice {
+  border: 1px solid rgba(31, 63, 191, 0.25);
+  background: var(--sfax-pale);
+  color: var(--sfax-fonce);
+}
+
+.sc-dash-notice .sc-notice-title {
+  color: var(--sfax-fonce);
+}
+
+.sc-dash-bar {
+  margin-top: 0;
+}
+
+.sc-dash-sub {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--brume);
+  font-size: 0.82rem;
+  font-weight: 400;
+}
+
+/* Pastilles de statut */
+.sc-dash-badge {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--menthe);
+  color: var(--brume);
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sc-dash-badge[data-ton="ok"] {
+  background: var(--zellige-pale);
+  color: var(--zellige-texte);
+}
+
+.sc-dash-badge[data-ton="attente"] {
+  background: var(--ocre-pale);
+  color: var(--ocre);
+}
+
+.sc-dash-badge[data-ton="cours"] {
+  background: var(--sfax-pale);
+  color: var(--sfax-fonce);
+}
+
+.sc-dash-badge[data-ton="erreur"] {
+  background: var(--harissa-pale);
+  color: var(--harissa);
+}
+
+/* Boutons */
+.sc-btn-sm {
+  min-height: 2.25rem;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.86rem;
+}
+
+.sc-btn-danger {
+  background: var(--harissa);
+  color: #fff;
+}
+
+.sc-btn-danger:hover:not(:disabled) {
+  background: #8f2616;
+}
+
+.sc-btn-danger-line:hover:not(:disabled) {
+  border-color: var(--harissa);
+  color: var(--harissa);
+}
+
+.sc-dash-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+/* Fenêtres modales */
+.sc-dash-form {
+  margin-top: 1rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.sc-dash-dialog-large {
+  width: min(40rem, calc(100vw - 2rem));
+}
+
+.sc-dialog .sc-auth-lead {
+  margin-top: 0.5rem;
+}
+
+/* Suivi du traitement */
+.sc-dash-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.sc-dash-stat {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--trait);
+  border-radius: 14px;
+  background: var(--platre);
+}
+
+.sc-dash-stat strong {
+  font-size: 1.75rem;
+  line-height: 1.1;
+  color: var(--encre);
+}
+
+.sc-dash-stat span {
+  color: var(--brume);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.sc-dash-stat[data-ton="ok"] strong {
+  color: var(--zellige-texte);
+}
+
+.sc-dash-stat[data-ton="attente"] strong {
+  color: var(--ocre);
+}
+
+.sc-dash-stat[data-ton="cours"] strong {
+  color: var(--sfax);
+}
+
+.sc-dash-stat[data-ton="erreur"] strong {
+  color: var(--harissa);
+}
+
+.sc-dash-worker {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--brume);
+  font-size: 0.92rem;
+}
+
+.sc-dash-erreur summary {
+  cursor: pointer;
+  color: var(--harissa);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.sc-dash-erreur p {
+  max-width: 22rem;
+  margin-top: 0.35rem;
+  color: var(--harissa);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.sc-dash-history {
+  display: grid;
+  gap: 0.6rem;
+  max-height: 55dvh;
+  margin: 1rem 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.sc-dash-history li {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--trait);
+  border-radius: 12px;
+  background: var(--chaux);
+}
+
+.sc-dash-history-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+}
+
+.sc-dash-history-head span {
+  color: var(--brume);
+  font-size: 0.85rem;
+}
+
+.sc-dash-history .sc-cat-muted {
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 40rem) {
+  .sc-dash-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

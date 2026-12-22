@@ -34,6 +34,7 @@ export function isAuthenticated(): boolean {
 
 export function logout(): void {
   writeStorage(STORAGE_KEYS.accessToken, null);
+  writeStorage(STORAGE_KEYS.role, null);
   writeStorage(STORAGE_KEYS.activeConversation, null);
   writeStorage(STORAGE_KEYS.guestConversations, null);
 }
@@ -77,6 +78,8 @@ export async function authFetch<T>(
   });
 }
 
-export function getMe(): Promise<UtilisateurProfil> {
-  return authFetch<UtilisateurProfil>("/auth/me");
+export async function getMe(): Promise<UtilisateurProfil> {
+  const profil = await authFetch<UtilisateurProfil>("/auth/me");
+  writeStorage(STORAGE_KEYS.role, profil.role ?? null); // le chat en a besoin pour choisir ses routes
+  return profil;
 }

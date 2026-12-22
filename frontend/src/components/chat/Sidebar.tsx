@@ -98,6 +98,20 @@ export function Sidebar({
             </li>
           </ul>
 
+          {user?.role === "responsable" && (
+            <>
+              <h2 className="sc-rail-heading">Espace responsable</h2>
+              <ul className="sc-shortcuts">
+                <li>
+                  <Link href="/dashboard/documents">Documents officiels</Link>
+                </li>
+                <li>
+                  <Link href="/dashboard/suivi">Suivi du traitement</Link>
+                </li>
+              </ul>
+            </>
+          )}
+
           <h2 className="sc-rail-heading">Conversations</h2>
           {conversations.length === 0 ? (
             <p className="sc-rail-empty">Vos conversations apparaîtront ici.</p>
