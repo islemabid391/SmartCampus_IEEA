@@ -118,9 +118,18 @@ export function setLocalTitle(id: number, titre: string): void {
 
 /* ------------------------------------------------------------------ appels API */
 
+/**
+ * Les routes /me/conversations/... du Backend sont réservées au rôle candidat. Un responsable connecté
+ * discute donc comme un visiteur (session visiteur), même s'il possède un jeton de compte.
+ */
+export function utiliseRoutesCompte(): boolean {
+  return Boolean(getAccessToken()) && readStorage(STORAGE_KEYS.role) !== "responsable";
+}
+
+
 /** Conversations du compte connecté, ou celles de la session visiteur (mémorisées dans le navigateur). */
 export async function listConversations(): Promise<ConversationItem[]> {
-  if (getAccessToken()) {
+  if (utiliseRoutesCompte()) {
     return authFetch<ConversationItem[]>("/me/conversations");
   }
   return getStoredGuestConversations();
@@ -128,7 +137,7 @@ export async function listConversations(): Promise<ConversationItem[]> {
 
 export async function createConversation(langue?: string): Promise<ConversationItem> {
   const body = JSON.stringify(langue ? { langue } : {});
-  const isAuth = Boolean(getAccessToken());
+  const isAuth = utiliseRoutesCompte();
 
   if (isAuth) {
     const created = await authFetch<ConversationItem>("/conversations", {
@@ -156,7 +165,7 @@ export async function createConversation(langue?: string): Promise<ConversationI
 export async function getConversationMessages(
   conversationId: number
 ): Promise<ChatMessageItem[]> {
-  if (getAccessToken()) {
+  if (utiliseRoutesCompte()) {
     try {
       return await authFetch<ChatMessageItem[]>(
         `/me/conversations/${conversationId}/messages?limite=100`
@@ -192,7 +201,7 @@ export async function sendChatMessage(
     ...(langue ? { langue } : {}),
   });
 
-  if (getAccessToken()) {
+  if (utiliseRoutesCompte()) {
     try {
       return await authFetch<ChatReplyPayload>(
         `/me/conversations/${conversationId}/chat`,
@@ -221,7 +230,7 @@ export async function sendChatMessage(
 }
 
 export async function resetConversationMemory(conversationId: number): Promise<void> {
-  if (getAccessToken()) {
+  if (utiliseRoutesCompte()) {
     await authFetch(`/conversations/${conversationId}/memoire`, { method: "DELETE" });
     return;
   }
