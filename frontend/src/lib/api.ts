@@ -11,6 +11,8 @@ export const API_V1_BASE = RAW_BASE.endsWith("/api/v1")
 export type ApiFetchOptions = RequestInit & {
   /** Exclut x-session-token (utile pour les routes /auth/* et /me/*). */
   skipVisitorToken?: boolean;
+  /** Exclut Authorization: Bearer (utile pour login/register si nécessaire). */
+  skipAuth?: boolean;
 };
 
 /** Erreur renvoyée par l'API. status = 0 quand le serveur est injoignable. */
@@ -36,10 +38,17 @@ export function setVisitorToken(token: string | null | undefined): void {
   writeStorage(STORAGE_KEYS.visitorToken, token || null);
 }
 
+function getAccessTokenFromStorage(): string | null {
+  const keys = STORAGE_KEYS as Record<string, string | undefined>;
+  const candidate =
+    keys.accessToken ?? keys.authToken ?? keys.token ?? "smartcampus_access_token";
+  return readStorage(candidate);
+}
+
 function messageFromBody(data: unknown, fallback: string): string {
   const detail = (data as { detail?: unknown } | null)?.detail;
   if (typeof detail === "string") return detail;
-    // Détail structuré, ex. { message, champs_manquants } renvoyé par la préinscription.
+  // Détail structuré, ex. { message, champs_manquants } renvoyé par la préinscription.
   const message = (detail as { message?: unknown } | null)?.message;
   if (typeof message === "string") return message;
   if (Array.isArray(detail)) {
@@ -53,12 +62,19 @@ export async function apiFetch<T>(
   path: string,
   options: ApiFetchOptions = {}
 ): Promise<T> {
-  const { skipVisitorToken = false, ...fetchOptions } = options;
+  const { skipVisitorToken = false, skipAuth = false, ...fetchOptions } = options;
   const cleanPath = path.startsWith("/") ? path : `/${path}`;
   const headers = new Headers(fetchOptions.headers);
 
   if (!headers.has("Content-Type") && typeof fetchOptions.body === "string") {
     headers.set("Content-Type", "application/json");
+  }
+
+  if (!skipAuth && !headers.has("Authorization")) {
+    const accessToken = getAccessTokenFromStorage();
+    if (accessToken) {
+      headers.set("Authorization", `Bearer ${accessToken}`);
+    }
   }
 
   if (!skipVisitorToken) {
