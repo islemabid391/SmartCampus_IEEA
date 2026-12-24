@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { ApiError } from "@/src/lib/api";
-import { login, register } from "@/src/lib/auth";
+import { getMe, login, register } from "@/src/lib/auth";
 import {
   accepterRattachement,
   getApercuRattachement,
@@ -36,6 +37,7 @@ function pluriel(n: number, mot: string): string {
 }
 
 export function AuthFlow({ initialMode = "signin", reason, onSuccess, onCancel }: AuthFlowProps) {
+  const router = useRouter();
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [step, setStep] = useState<"form" | "rattachement">("form");
   const [prenom, setPrenom] = useState("");
@@ -68,6 +70,17 @@ export function AuthFlow({ initialMode = "signin", reason, onSuccess, onCancel }
           consentement_rgpd: rgpd,
         });
       }
+
+      try {
+        const me = await getMe();
+        if (me.role?.toLowerCase().trim() === "responsable") {
+          window.location.replace("/backoffice");
+          return;
+        }
+      } catch {
+        // pas bloquant : on poursuit le flux classique
+      }
+
       let proposition: RattachementApercu | null = null;
       try {
         proposition = await getApercuRattachement();
