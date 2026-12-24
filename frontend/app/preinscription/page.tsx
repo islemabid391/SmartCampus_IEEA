@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { CandidatGuard } from "@/src/components/auth/CandidatGuard";
 import { CatalogueShell } from "@/src/components/catalogue/CatalogueShell";
 import { PreinscriptionForm } from "@/src/components/preinscription/PreinscriptionForm";
 
@@ -21,7 +22,9 @@ export default function PreinscriptionPage({ searchParams }: Props) {
       intro="Choisissez votre formation, renseignez les informations obligatoires, puis vérifiez le récapitulatif avant de soumettre votre demande."
     >
       <Suspense fallback={<p className="sc-cat-state">Chargement du formulaire…</p>}>
-        <Formulaire searchParams={searchParams} />
+        <CandidatGuard>
+          <Formulaire searchParams={searchParams} />
+        </CandidatGuard>
       </Suspense>
     </CatalogueShell>
   );

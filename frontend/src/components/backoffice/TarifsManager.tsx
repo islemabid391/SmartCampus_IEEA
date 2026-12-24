@@ -9,6 +9,7 @@ import {
   type FormationItem,
   type TarifItem,
 } from "@/src/lib/backoffice";
+import { messageErreur } from "@/src/lib/erreurs";
 
 interface TarifsManagerProps {
   tarifs: TarifItem[];
@@ -65,8 +66,8 @@ export function TarifsManager({
     e.preventDefault();
     setError(null);
     const parsedMontant = Number(montant);
-    if (!libelle.trim() || Number.isNaN(parsedMontant)) {
-      setError("Veuillez renseigner un libellé et un montant valide.");
+    if (!libelle.trim() || !montant.trim() || Number.isNaN(parsedMontant) || parsedMontant < 0) {
+      setError("Veuillez renseigner un libellé et un montant positif.");
       return;
     }
 
@@ -88,7 +89,7 @@ export function TarifsManager({
       onSaved(saved, Boolean(editingId));
       resetForm();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Enregistrement impossible.");
+      setError(messageErreur(err));
     } finally {
       setSaving(false);
     }
@@ -101,7 +102,7 @@ export function TarifsManager({
       onDeleted(id);
       if (editingId === id) resetForm();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Suppression impossible.");
+      setError(messageErreur(err));
     }
   }
 
@@ -130,7 +131,9 @@ export function TarifsManager({
                   <tr key={t.id}>
                     <td>
                       <strong>{t.libelle}</strong>
-                      <div className="bo-muted">Formation #{t.formation_id}</div>
+                      <div className="bo-muted">
+                        {formations.find((f) => f.id === t.formation_id)?.titre ?? `Formation #${t.formation_id}`}
+                      </div>
                     </td>
                     <td>
                       {t.montant} {t.devise}

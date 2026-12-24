@@ -11,7 +11,8 @@ import {
   type ReactNode,
 } from "react";
 import { ApiError } from "@/src/lib/api";
-import { getAccessToken, getMe, logout as clearAccessToken, type UtilisateurProfil } from "@/src/lib/auth";
+import { getAccessToken, getMe, logout as clearAccessToken, SESSION_EXPIREE, type UtilisateurProfil } from "@/src/lib/auth";
+import { TEXTES } from "@/src/lib/erreurs";
 import { AuthDialog } from "./AuthDialog";
 import type { AuthMode, AuthResult } from "./AuthFlow";
 
@@ -86,6 +87,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       annule = true;
     };
+  }, []);
+
+  // Jeton refusé par l'API pendant la navigation : retour en mode visiteur, avec un message clair.
+  useEffect(() => {
+    const expiree = () => {
+      setUser(null);
+      setAuthVersion((v) => v + 1);
+      setFlash(TEXTES.sessionExpiree);
+    };
+    window.addEventListener(SESSION_EXPIREE, expiree);
+    return () => window.removeEventListener(SESSION_EXPIREE, expiree);
   }, []);
 
   const openAuth = useCallback((options: OpenOptions = {}) => {

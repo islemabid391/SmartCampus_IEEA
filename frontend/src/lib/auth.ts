@@ -71,11 +71,31 @@ export async function authFetch<T>(
   const headers = new Headers(options?.headers);
   headers.set("Authorization", `Bearer ${jwt}`);
 
-  return apiFetch<T>(path, {
-    ...options,
-    skipVisitorToken: true,
-    headers,
-  });
+  try {
+    return await apiFetch<T>(path, {
+      ...options,
+      skipVisitorToken: true,
+      headers,
+    });
+  } catch (error) {
+    // Jeton refusé (expiré ou révoqué) : on l'oublie et on prévient l'interface une seule fois.
+    if (error instanceof ApiError && error.status === 401 && getAccessToken() === jwt) {
+      logout();
+      signalerSessionExpiree();
+    }
+    throw error;
+  }
+}
+
+/** Événement émis quand l'API refuse le jeton : AuthProvider remet l'interface en mode visiteur. */
+export const SESSION_EXPIREE = "smartcampus:session-expiree";
+
+function signalerSessionExpiree(): void {
+  try {
+    window.dispatchEvent(new Event(SESSION_EXPIREE));
+  } catch {
+    /* hors navigateur */
+  }
 }
 
 export async function getMe(): Promise<UtilisateurProfil> {
