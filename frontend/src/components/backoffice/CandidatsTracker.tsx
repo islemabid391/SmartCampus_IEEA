@@ -6,17 +6,27 @@ import {
   annulerRendezVous,
   confirmerRendezVous,
   type CandidatSuiviItem,
+  type FormationItem,
 } from "@/src/lib/backoffice";
+import { messageErreur } from "@/src/lib/erreurs";
 
 interface CandidatsTrackerProps {
   candidats: CandidatSuiviItem[];
+  /** Sert à afficher le nom de la formation quand l'API ne renvoie que son identifiant. */
+  formations?: FormationItem[];
 }
 
-export function CandidatsTracker({ candidats }: CandidatsTrackerProps) {
-  const [rows, setRows] = useState<CandidatSuiviItem[]>(candidats);
+function nommerFormation(item: CandidatSuiviItem, formations: FormationItem[]): CandidatSuiviItem {
+  const id = /^Formation #(\d+)$/.exec(item.formation)?.[1];
+  const nom = id ? formations.find((f) => f.id === Number(id))?.titre : undefined;
+  return nom ? { ...item, formation: nom } : item;
+}
+
+export function CandidatsTracker({ candidats, formations = [] }: CandidatsTrackerProps) {
+  const [rows, setRows] = useState<CandidatSuiviItem[]>(() => candidats.map((c) => nommerFormation(c, formations)));
   const [filterSource, setFilterSource] = useState<string>("all");
   const [query, setQuery] = useState("");
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{ type: "ok" | "erreur"; texte: string } | null>(null);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -48,9 +58,9 @@ export function CandidatsTracker({ candidats }: CandidatsTrackerProps) {
             : r
         )
       );
-      setFeedback(`Rendez-vous ${action === "confirmer" ? "confirmé" : "annulé"}.`);
+      setFeedback({ type: "ok", texte: `Rendez-vous ${action === "confirmer" ? "confirmé" : "annulé"}.` });
     } catch (err) {
-      setFeedback(err instanceof Error ? err.message : "Action impossible.");
+      setFeedback({ type: "erreur", texte: messageErreur(err) });
     }
   }
 
@@ -75,7 +85,11 @@ export function CandidatsTracker({ candidats }: CandidatsTrackerProps) {
         </select>
       </div>
 
-      {feedback && <p className="bo-note">{feedback}</p>}
+      {feedback && (
+        <p className={feedback.type === "ok" ? "bo-note" : "bo-error"} role={feedback.type === "ok" ? "status" : "alert"}>
+          {feedback.texte}
+        </p>
+      )}
 
       {filtered.length === 0 ? (
         <p className="bo-muted">Aucun dossier à afficher pour le moment.</p>

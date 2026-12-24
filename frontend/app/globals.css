@@ -2275,3 +2275,28 @@ button {
   margin: 8px 0 0 18px;
   color: #1e293b;
 }
+
+/* ------------------------------------------------------------ intégration : navigation et erreurs */
+
+.bo-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.bo-header-actions a.bo-logout-btn {
+  text-decoration: none;
+}
+
+.bo-error ul {
+  margin: 6px 0 0 18px;
+  font-weight: 500;
+}
+
+div.bo-error {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fef2f2;
+}
