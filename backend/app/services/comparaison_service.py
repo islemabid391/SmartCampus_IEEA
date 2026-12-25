@@ -48,6 +48,7 @@ class CorrespondanceMatiere:
     score_contenu: float
     score_credits: float | None
     score_volume: float | None
+    matiere_candidat_id: int | None = None   # permet au rapport de relier la ligne à la matière du dossier
 
 
 @dataclass
@@ -174,6 +175,7 @@ def comparer(
                 nom_officiel=mo.nom,
                 annee_niveau=mo.annee_niveau,
                 matiere_candidat_intitule=mc.intitule,
+                matiere_candidat_id=mc.id,
                 statut="manquante",
                 score_global=round(score_global, 4),
                 score_contenu=round(contenu, 4),
