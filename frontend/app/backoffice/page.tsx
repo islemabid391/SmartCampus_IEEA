@@ -21,7 +21,8 @@ import { FormationsManager } from "@/src/components/backoffice/FormationsManager
 import { TarifsManager } from "@/src/components/backoffice/TarifsManager";
 import { CandidatsTracker } from "@/src/components/backoffice/CandidatsTracker";
 import { CreneauxManager } from "@/src/components/backoffice/CreneauxManager";
-import { DocumentsRagManager } from "@/src/components/backoffice/DocumentsRagManager";
+import { DocumentsManager } from "@/src/components/dashboard/DocumentsManager";
+import { SuiviTraitement } from "@/src/components/dashboard/SuiviTraitement";
 
 /** Accès : même contrôle que l'espace responsable (connexion, puis rôle), avec un message clair. */
 export default function BackofficePage() {
@@ -127,8 +128,10 @@ function Backoffice({ user }: { user: UtilisateurProfil }) {
             />
           ) : tab === "creneaux" ? (
             <CreneauxManager />
+          ) : tab === "documents" ? (
+            <DocumentsManager />
           ) : (
-            <DocumentsRagManager />
+            <SuiviTraitement />
           )}
         </>
       )}

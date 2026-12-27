@@ -1,7 +1,6 @@
 // frontend/src/components/backoffice/BackofficeShell.tsx
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { useAuth } from "@/src/components/auth/AuthProvider";
@@ -11,7 +10,8 @@ export type BackofficeTab =
   | "tarifs"
   | "candidats"
   | "creneaux"
-  | "documents";
+  | "documents"
+  | "suivi";;
 
 interface BackofficeShellProps {
   activeTab: BackofficeTab;
@@ -27,6 +27,7 @@ const TABS: { id: BackofficeTab; label: string }[] = [
   { id: "candidats", label: "Suivi candidats" },
   { id: "creneaux", label: "Créneaux RDV" },
   { id: "documents", label: "Documents & RAG" },
+  { id: "suivi", label: "Suivi du traitement" },
 ];
 
 export function BackofficeShell({
@@ -63,12 +64,6 @@ export function BackofficeShell({
           </div>
 
           <nav className="bo-header-actions" aria-label="Navigation">
-            <Link href="/" className="bo-logout-btn">
-              Retour à l&apos;assistant
-            </Link>
-            <Link href="/dashboard/documents" className="bo-logout-btn">
-              Documents officiels
-            </Link>
             <button type="button" className="bo-logout-btn" onClick={handleLogout}>
               Se déconnecter
             </button>
