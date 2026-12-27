@@ -1,6 +1,6 @@
 {
   "meta": {
-    "genere_le": "2026-12-18",
+    "genere_le": "2026-12-27",
     "sources": [
       "https://iit.tn/filieres-ingenieur/cycle-preparatoire/",
       "https://iit.tn/filieres-ingenieur/genie-civil/",
@@ -14,7 +14,10 @@
       "https://iit.tn/mastere/",
       "https://isa.tn/formation-en-architecture-en-tunisie-cursus-diplome-isa-sfax/",
       "https://isb.tn/mmd/",
+      "https://isb.tn/program-mba/",
+      "https://isb.tn/program-minf/",
       "https://isb.tn/program-mpc/",
+      "https://isb.tn/program-msf/",
       "https://isb.tn/programme-lba/"
     ],
     "avertissement": "Données collectées sur les sites publics puis validées manuellement."
@@ -38,6 +41,71 @@
   ],
   "matieres": [
     {
+      "code": "1EREANNEE",
+      "nom": "1ère année",
+      "description": null
+    },
+    {
+      "code": "21670282600",
+      "nom": "(+216) 70 28 26 00",
+      "description": null
+    },
+    {
+      "code": "2EMEANNEE",
+      "nom": "2ème année",
+      "description": null
+    },
+    {
+      "code": "ADMINISTRERLESRESEAU",
+      "nom": "Administrer les réseaux, puis mener un audit de sécurité",
+      "description": null
+    },
+    {
+      "code": "ANALYSEBOURSIERE",
+      "nom": "Analyse boursière",
+      "description": null
+    },
+    {
+      "code": "ANGLAISDESAFFAIRES1",
+      "nom": "Anglais des affaires 1*",
+      "description": null
+    },
+    {
+      "code": "ANGLAISDESAFFAIRES2",
+      "nom": "Anglais des affaires 2*",
+      "description": null
+    },
+    {
+      "code": "APPLIQUERCESSAVOIRFA",
+      "nom": "Appliquer ces savoir-faire dans l’Industrie 4.0",
+      "description": null
+    },
+    {
+      "code": "ASSURANCE",
+      "nom": "Assurance",
+      "description": null
+    },
+    {
+      "code": "AUDITFINANCIERETETHI",
+      "nom": "Audit financier et éthique professionnelle",
+      "description": null
+    },
+    {
+      "code": "AVOIRUNDIPLOMEDEPREP",
+      "nom": "Avoir un diplôme de préparatoire, ou",
+      "description": null
+    },
+    {
+      "code": "AVOIRUNDIPLOMEDEPX11",
+      "nom": "Avoir un diplôme de préparatoire (MP/PC/PT), ou",
+      "description": null
+    },
+    {
+      "code": "AVOIRUNDIPLOMEDEPX12",
+      "nom": "Avoir un diplôme de préparatoire (MP/PC/PT), ou",
+      "description": null
+    },
+    {
       "code": "BUSINESSECONOMICS",
       "nom": "Business Economics",
       "description": null
@@ -53,6 +121,26 @@
       "description": null
     },
     {
+      "code": "CASDESYNTHESEENCOMPT",
+      "nom": "Cas de synthèse en Comptabilité",
+      "description": null
+    },
+    {
+      "code": "COMMISSARIATAUXCOMPT",
+      "nom": "Commissariat aux comptes",
+      "description": null
+    },
+    {
+      "code": "COMMUNICATIONDESAFFA",
+      "nom": "Communication des affaires 1*",
+      "description": null
+    },
+    {
+      "code": "COMMUNICATIONDESAX94",
+      "nom": "Communication des affaires 2*",
+      "description": null
+    },
+    {
       "code": "COMPUTERSCIENCEI",
       "nom": "Computer Science I",
       "description": null
@@ -63,13 +151,153 @@
       "description": null
     },
     {
+      "code": "CONSULTINGENGESTIONE",
+      "nom": "Consulting en gestion et ingénierie",
+      "description": null
+    },
+    {
+      "code": "CS1",
+      "nom": "CS1",
+      "description": null
+    },
+    {
+      "code": "CS10",
+      "nom": "CS10",
+      "description": null
+    },
+    {
+      "code": "CS11",
+      "nom": "CS11",
+      "description": null
+    },
+    {
+      "code": "CS12",
+      "nom": "CS12",
+      "description": null
+    },
+    {
+      "code": "CS13",
+      "nom": "CS13",
+      "description": null
+    },
+    {
+      "code": "CS14",
+      "nom": "CS14",
+      "description": null
+    },
+    {
+      "code": "CS15",
+      "nom": "CS15",
+      "description": null
+    },
+    {
+      "code": "CS16",
+      "nom": "CS16",
+      "description": null
+    },
+    {
+      "code": "CS2",
+      "nom": "CS2",
+      "description": null
+    },
+    {
+      "code": "CS3",
+      "nom": "CS3",
+      "description": null
+    },
+    {
+      "code": "CS4",
+      "nom": "CS4",
+      "description": null
+    },
+    {
+      "code": "CS5",
+      "nom": "CS5",
+      "description": null
+    },
+    {
+      "code": "CS6",
+      "nom": "CS6",
+      "description": null
+    },
+    {
+      "code": "CS7",
+      "nom": "CS7",
+      "description": null
+    },
+    {
+      "code": "CS8",
+      "nom": "CS8",
+      "description": null
+    },
+    {
+      "code": "CS9",
+      "nom": "CS9",
+      "description": null
+    },
+    {
+      "code": "DECISIONDINVESTISSEM",
+      "nom": "Décision d’investissement et de financement",
+      "description": null
+    },
+    {
       "code": "DESCRIPTIVESTATISTIC",
       "nom": "Descriptive Statistics and Probability",
       "description": null
     },
     {
+      "code": "DEVELOPPERPOURLECLOU",
+      "nom": "Développer pour le cloud, notamment avec les pratiques DevOps",
+      "description": null
+    },
+    {
+      "code": "DIAGNOSTICFINANCIERE",
+      "nom": "Diagnostic financier et Gestion de trésorerie",
+      "description": null
+    },
+    {
+      "code": "DROITDESAFFAIRES",
+      "nom": "Droit des affaires",
+      "description": null
+    },
+    {
+      "code": "ECONOMIECONTEMPORAIN",
+      "nom": "Économie contemporaine*",
+      "description": null
+    },
+    {
+      "code": "ENERGIEETENVIRONNEME",
+      "nom": "Énergie et environnement",
+      "description": null
+    },
+    {
       "code": "ENGLISH",
       "nom": "English",
+      "description": null
+    },
+    {
+      "code": "EVALUATIONDESENTREPR",
+      "nom": "Évaluation des entreprises",
+      "description": null
+    },
+    {
+      "code": "FINANCE",
+      "nom": "Finance",
+      "description": null
+    },
+    {
+      "code": "FINANCEINTERNATIONAL",
+      "nom": "Finance internationale",
+      "description": null
+    },
+    {
+      "code": "FINANCEISLAMIQUE",
+      "nom": "Finance islamique",
+      "description": null
+    },
+    {
+      "code": "FINANCEMENTDESOPERAT",
+      "nom": "Financement des opérations du commerce international",
       "description": null
     },
     {
@@ -83,6 +311,11 @@
       "description": null
     },
     {
+      "code": "FINANCIALBUSINESSPLA",
+      "nom": "Financial Business Plan*",
+      "description": null
+    },
+    {
       "code": "FINANCIALDIAGNOSIS",
       "nom": "Financial diagnosis",
       "description": null
@@ -90,6 +323,21 @@
     {
       "code": "FINANCIALMATHEMATICS",
       "nom": "Financial mathematics",
+      "description": null
+    },
+    {
+      "code": "FINTECHBIGDATAARTIFI",
+      "nom": "FINTECH : Big data, Artificial Intelligence, Blockchain*",
+      "description": null
+    },
+    {
+      "code": "FISCALITE",
+      "nom": "Fiscalité",
+      "description": null
+    },
+    {
+      "code": "FISCALITEDESINSTRUME",
+      "nom": "Fiscalité des instruments financiers",
       "description": null
     },
     {
@@ -108,8 +356,58 @@
       "description": null
     },
     {
+      "code": "GENIEDESPROCEDES",
+      "nom": "Génie des procédés",
+      "description": null
+    },
+    {
+      "code": "GENIEINFORMATIQUE",
+      "nom": "Génie Informatique",
+      "description": null
+    },
+    {
+      "code": "GERERDESBASESDEDONNE",
+      "nom": "Gérer des bases de données relationnelles et aussi NoSQL",
+      "description": null
+    },
+    {
+      "code": "GESTIONBANCAIRE",
+      "nom": "Gestion bancaire",
+      "description": null
+    },
+    {
+      "code": "GESTIONDEPORTEFEUILL",
+      "nom": "Gestion de portefeuille",
+      "description": null
+    },
+    {
+      "code": "GESTIONDESPRODUITSDE",
+      "nom": "Gestion des produits dérivés",
+      "description": null
+    },
+    {
+      "code": "GESTIONDESRISQUESFIN",
+      "nom": "Gestion des risques financiers",
+      "description": null
+    },
+    {
+      "code": "GESTIONETMANAGEMENTD",
+      "nom": "Gestion et management des systèmes d’information",
+      "description": null
+    },
+    {
       "code": "INDUCTIVESTATISTICS",
       "nom": "Inductive Statistics",
+      "description": null
+    },
+    {
+      "code": "INFOIITTN",
+      "nom": "info@iit.tn",
+      "description": null
+    },
+    {
+      "code": "INGENIERIEFINANCIERE",
+      "nom": "Ingénierie financière",
       "description": null
     },
     {
@@ -133,8 +431,18 @@
       "description": null
     },
     {
+      "code": "LEADERSHIP",
+      "nom": "Leadership*",
+      "description": null
+    },
+    {
       "code": "LEADERSHIPETDIRECTIO",
       "nom": "Leadership et Direction Skills",
+      "description": null
+    },
+    {
+      "code": "LOGISTIQUEETSUPPLYCH",
+      "nom": "Logistique et supply chain",
       "description": null
     },
     {
@@ -143,8 +451,18 @@
       "description": null
     },
     {
+      "code": "MAITRISERLELECTRONIQ",
+      "nom": "Maîtriser l’électronique numérique et aussi les réseaux de capteurs",
+      "description": null
+    },
+    {
       "code": "MANAGEMENTCONTROL",
       "nom": "Management Control",
+      "description": null
+    },
+    {
+      "code": "MANAGEMENTETCG",
+      "nom": "Management et CG",
       "description": null
     },
     {
@@ -173,6 +491,11 @@
       "description": null
     },
     {
+      "code": "METHODOLOGIEDERECHER",
+      "nom": "Méthodologie de recherche*",
+      "description": null
+    },
+    {
       "code": "METHODOLOGYOFELABORA",
       "nom": "Methodology of Elaboration of an Internship report",
       "description": null
@@ -180,6 +503,21 @@
     {
       "code": "MICROECONOMICS",
       "nom": "Microeconomics",
+      "description": null
+    },
+    {
+      "code": "MICROSTRUCTUREETORGA",
+      "nom": "Microstructure et organisation des marchés financiers",
+      "description": null
+    },
+    {
+      "code": "MODELISATIONFINANCIE",
+      "nom": "Modélisation financière : VBA Excel*",
+      "description": null
+    },
+    {
+      "code": "MODELISATIONFINANX5",
+      "nom": "Modélisation financière : PYTHON pour finance*",
       "description": null
     },
     {
@@ -193,8 +531,23 @@
       "description": null
     },
     {
+      "code": "PEUTONETUDIERLAFINAN",
+      "nom": "Peut-on étudier la Finance Digitale et la FinTech en Tunisie ?",
+      "description": null
+    },
+    {
+      "code": "PLANSDETUDES",
+      "nom": "Plans d'études",
+      "description": null
+    },
+    {
       "code": "PRACTICALACTIVITIES",
       "nom": "Practical activities",
+      "description": null
+    },
+    {
+      "code": "PREREQUIS",
+      "nom": "Pré-Requis",
       "description": null
     },
     {
@@ -203,7 +556,7 @@
       "description": null
     },
     {
-      "code": "PRINCIPLESOFMANAGX8",
+      "code": "PRINCIPLESOFMANAGX26",
       "nom": "Principles of Management 2",
       "description": null
     },
@@ -215,6 +568,11 @@
     {
       "code": "PROFESSIONALINTEGRAT",
       "nom": "Professional Integration",
+      "description": null
+    },
+    {
+      "code": "PROGICIELSSTATISTIQU",
+      "nom": "Progiciels statistiques appliqués à la finance*",
       "description": null
     },
     {
@@ -233,6 +591,41 @@
       "description": null
     },
     {
+      "code": "REFERENTIELMETIERS",
+      "nom": "Référentiel métiers",
+      "description": null
+    },
+    {
+      "code": "RESULTATDAPPRENTISSA",
+      "nom": "Résultat d'apprentissage",
+      "description": null
+    },
+    {
+      "code": "ROUTEDETUNISKM10TECH",
+      "nom": "Route de tunis km 10, Technopole El Ons, Sfax",
+      "description": null
+    },
+    {
+      "code": "ROUTEMHARZAKM15SFAXT",
+      "nom": "Route Mharza km 1,5 Sfax, Tunisie",
+      "description": null
+    },
+    {
+      "code": "SEMESTRE1",
+      "nom": "Semestre 1",
+      "description": null
+    },
+    {
+      "code": "SERVICESDESANTE",
+      "nom": "Services de santé",
+      "description": null
+    },
+    {
+      "code": "SIMULATIONENSALLEDEM",
+      "nom": "Simulation en salle de marché de change*",
+      "description": null
+    },
+    {
       "code": "STRATEGICMANAGEMENT",
       "nom": "Strategic Management",
       "description": null
@@ -240,6 +633,11 @@
     {
       "code": "TAXATION",
       "nom": "Taxation",
+      "description": null
+    },
+    {
+      "code": "TECHNOLOGIESDELINFOR",
+      "nom": "Technologies de l’information et de la communication (TIC)",
       "description": null
     },
     {
@@ -266,26 +664,205 @@
       "debouches": null,
       "statut_publication": "publie",
       "source_url": "https://iit.tn/licences/",
-      "date_collecte": "2026-12-18",
+      "date_collecte": "2026-12-27",
       "specialites": [
         {
           "nom": "Génie Logiciel et Systèmes Intelligents",
-          "description": "Cette licence prépare les étudiants à concevoir, développer, tester et déployer des applications logicielles modernes répondant aux besoins des entreprises. Elle couvre l’ensemble du cycle de développement logiciel en intégrant les technologies web, mobiles, cloud et les approches de développement intelligent."
+          "description": "Cette licence couvre tout le cycle de développement logiciel. D’abord, les étudiants apprennent à concevoir et à développer des applications modernes. Ensuite, ils apprennent à les tester et à les déployer selon les besoins des entreprises. La formation intègre donc les technologies web, mobiles et cloud. Elle aborde également les approches de développement intelligent."
         },
         {
           "nom": "Big Data et Analyse de Données",
-          "description": "La Licence Big Data & Intelligence Artificielle forme des spécialistes capables de collecter, analyser et valoriser les données afin de développer des solutions d’intelligence artificielle répondant aux besoins des entreprises. La formation combine programmation, data science, machine learning, cloud computing et intelligence artificielle appliquée pour préparer les étudiants aux métiers de la transformation numérique."
+          "description": "La Licence Big Data & Intelligence Artificielle forme des spécialistes de la donnée. Ainsi, ils savent collecter, analyser et valoriser les données des entreprises. Ils développent ensuite des solutions d’intelligence artificielle adaptées aux besoins. La formation combine donc programmation, data science, machine learning et cloud computing. Enfin, elle prépare aux métiers de la transformation numérique."
         },
         {
           "nom": "Réseaux et Cybersécurité",
-          "description": "La Licence Réseaux & Cybersécurité forme des experts capables de concevoir, administrer et sécuriser les infrastructures informatiques modernes. Les étudiants développent des compétences avancées en réseaux, cybersécurité, cloud computing et protection des systèmes d’information face aux cybermenaces"
+          "description": "La licence en cybersécurité forme des experts capables de concevoir, d’administrer et de sécuriser une infrastructure informatique moderne. Les étudiants progressent en réseaux, en cloud computing et en protection des systèmes d’information."
         },
         {
           "nom": "Systèmes Embarqués et Internet des Objets (IoT)",
-          "description": "Cette licence forme des ingénieurs techniciens spécialisés dans la conception de systèmes embarqués et d’objets connectés. Les étudiants acquièrent des compétences en électronique, programmation embarquée, Internet des Objets, systèmes temps réel et intelligence artificielle embarquée pour répondre aux besoins de l’Industrie 4.0."
+          "description": "Cette licence forme des techniciens spécialisés dans les systèmes embarqués et les objets connectés. D’abord, les étudiants étudient l’électronique et la programmation embarquée. Ensuite, ils découvrent l’Internet des Objets, les systèmes temps réel et l’intelligence artificielle embarquée. Ils répondent ainsi aux besoins de l’Industrie 4.0."
         }
       ],
-      "programmes": [],
+      "programmes": [
+        {
+          "nom": "Licence en informatique - Génie Logiciel et Systèmes Intelligents - Principaux modules",
+          "annee_niveau": 1,
+          "matieres": [
+            {
+              "code": "RESULTATDAPPRENTISSA",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            }
+          ],
+          "specialite": "Génie Logiciel et Systèmes Intelligents"
+        },
+        {
+          "nom": "Licence en informatique - Génie Logiciel et Systèmes Intelligents - Compétences clés",
+          "annee_niveau": 2,
+          "matieres": [
+            {
+              "code": "GERERDESBASESDEDONNE",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "DEVELOPPERPOURLECLOU",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "REFERENTIELMETIERS",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            }
+          ],
+          "specialite": "Génie Logiciel et Systèmes Intelligents"
+        },
+        {
+          "nom": "Licence en informatique - Big Data et Analyse de Données - Principaux modules",
+          "annee_niveau": 1,
+          "matieres": [
+            {
+              "code": "RESULTATDAPPRENTISSA",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            }
+          ],
+          "specialite": "Big Data et Analyse de Données"
+        },
+        {
+          "nom": "Licence en informatique - Big Data et Analyse de Données - Compétences clés",
+          "annee_niveau": 2,
+          "matieres": [
+            {
+              "code": "REFERENTIELMETIERS",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            }
+          ],
+          "specialite": "Big Data et Analyse de Données"
+        },
+        {
+          "nom": "Licence en informatique - Réseaux et Cybersécurité - Quels métiers après une licence en cybersécurité ?",
+          "annee_niveau": 1,
+          "matieres": [
+            {
+              "code": "PLANSDETUDES",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            }
+          ],
+          "specialite": "Réseaux et Cybersécurité"
+        },
+        {
+          "nom": "Licence en informatique - Réseaux et Cybersécurité - Principaux modules",
+          "annee_niveau": 2,
+          "matieres": [
+            {
+              "code": "RESULTATDAPPRENTISSA",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            }
+          ],
+          "specialite": "Réseaux et Cybersécurité"
+        },
+        {
+          "nom": "Licence en informatique - Réseaux et Cybersécurité - Compétences clés",
+          "annee_niveau": 3,
+          "matieres": [
+            {
+              "code": "ADMINISTRERLESRESEAU",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "REFERENTIELMETIERS",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            }
+          ],
+          "specialite": "Réseaux et Cybersécurité"
+        },
+        {
+          "nom": "Licence en informatique - Réseaux et Cybersécurité - Peut-on devenir ingénieur après cette licence ?",
+          "annee_niveau": 4,
+          "matieres": [
+            {
+              "code": "ROUTEDETUNISKM10TECH",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "ROUTEMHARZAKM15SFAXT",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "21670282600",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "INFOIITTN",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            }
+          ],
+          "specialite": "Réseaux et Cybersécurité"
+        },
+        {
+          "nom": "Licence en informatique - Systèmes Embarqués et Internet des Objets (IoT) - Principaux modules",
+          "annee_niveau": 1,
+          "matieres": [
+            {
+              "code": "RESULTATDAPPRENTISSA",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            }
+          ],
+          "specialite": "Systèmes Embarqués et Internet des Objets (IoT)"
+        },
+        {
+          "nom": "Licence en informatique - Systèmes Embarqués et Internet des Objets (IoT) - Compétences clés",
+          "annee_niveau": 2,
+          "matieres": [
+            {
+              "code": "MAITRISERLELECTRONIQ",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "APPLIQUERCESSAVOIRFA",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "REFERENTIELMETIERS",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            }
+          ],
+          "specialite": "Systèmes Embarqués et Internet des Objets (IoT)"
+        }
+      ],
       "conditions": [],
       "tarifs": [],
       "passerelles": []
@@ -302,9 +879,40 @@
       "debouches": null,
       "statut_publication": "publie",
       "source_url": "https://iit.tn/filieres-ingenieur/cycle-preparatoire/",
-      "date_collecte": "2026-11-27",
+      "date_collecte": "2026-12-27",
       "specialites": [],
-      "programmes": [],
+      "programmes": [
+        {
+          "nom": "Cycle Préparatoire Intégré - MP2",
+          "annee_niveau": 2,
+          "matieres": [
+            {
+              "code": "ROUTEDETUNISKM10TECH",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "ROUTEMHARZAKM15SFAXT",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "21670282600",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "INFOIITTN",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            }
+          ]
+        }
+      ],
       "conditions": [
         {
           "type": "diplome",
@@ -313,16 +921,7 @@
           "statut_publication": "publie"
         }
       ],
-      "tarifs": [
-        {
-          "frais_scolarite": 5800.0,
-          "devise": "TND",
-          "modalites_paiement": "Montant affiché sur le site : 5800DT/2900€ (soit 2900 €) ; période non précisée sur la fiche (à vérifier selon l'année universitaire).",
-          "statut_publication": "publie",
-          "valide_du": null,
-          "valide_au": null
-        }
-      ],
+      "tarifs": [],
       "passerelles": [
         {
           "formation_cible": "Diplôme National d’Ingénieur en Génie Informatique (IIT)",
@@ -359,13 +958,68 @@
       "duree_annees": 3,
       "modalites": null,
       "langue": null,
-      "description": "La Licence en Systèmes Électriques Intelligents & Énergies Renouvelables forme des diplômés capables de concevoir, exploiter et maintenir les systèmes électriques modernes intégrant les technologies numériques et les énergies renouvelables.",
-      "debouches": null,
+      "description": "La Licence en Systèmes Électriques Intelligents & Énergies Renouvelables forme des spécialistes des systèmes électriques modernes. Ils savent les concevoir, puis les exploiter et les maintenir.",
+      "debouches": "Les diplômés peuvent exercer notamment comme : Ingénieur en systèmes électriques intelligents, en énergies renouvelables, ou encore en Smart Grids et réseaux électriques Ingénieur en automatisme et contrôle industriel, mais aussi en exploitation et maintenance des installations électriques Responsable efficacité énergétique et aussi expert en gestion énergétique des bâtiments et des industries Chef de projet en énergie, chargé d’études en ingénierie, ou encore consultant en transition énergétique",
       "statut_publication": "publie",
       "source_url": "https://iit.tn/licence-en-systemes-electriques-intelligents-energies-renouvelables/",
-      "date_collecte": "2026-11-27",
+      "date_collecte": "2026-12-27",
       "specialites": [],
-      "programmes": [],
+      "programmes": [
+        {
+          "nom": "Licence en Systèmes Électriques Intelligents et Énergies Renouvelables - Principaux modules",
+          "annee_niveau": 1,
+          "matieres": [
+            {
+              "code": "RESULTATDAPPRENTISSA",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            }
+          ]
+        },
+        {
+          "nom": "Licence en Systèmes Électriques Intelligents et Énergies Renouvelables - Compétences clés",
+          "annee_niveau": 2,
+          "matieres": [
+            {
+              "code": "REFERENTIELMETIERS",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            }
+          ]
+        },
+        {
+          "nom": "Licence en Systèmes Électriques Intelligents et Énergies Renouvelables - Secteurs d’activité",
+          "annee_niveau": 4,
+          "matieres": [
+            {
+              "code": "ROUTEDETUNISKM10TECH",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "ROUTEMHARZAKM15SFAXT",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "21670282600",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "INFOIITTN",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            }
+          ]
+        }
+      ],
       "conditions": [],
       "tarifs": [],
       "passerelles": []
@@ -378,13 +1032,68 @@
       "duree_annees": 3,
       "modalites": null,
       "langue": null,
-      "description": "La Licence en Mécatronique & Systèmes Intelligents forme des spécialistes capables de concevoir, programmer, intégrer et maintenir des systèmes intelligents combinant mécanique, électronique, informatique industrielle et intelligence artificielle.",
-      "debouches": null,
+      "description": "La Licence en Mécatronique & Systèmes Intelligents forme des spécialistes des systèmes intelligents. Ils savent les concevoir et les programmer, puis les intégrer et les maintenir. Pour cela, la formation combine mécanique, électronique, informatique industrielle et intelligence artificielle.",
+      "debouches": "Les diplômés peuvent exercer dans de nombreux secteurs industriels et technologiques : Robotique et automatisme : ingénieur en mécatronique, en robotique, en automatisme et contrôle, ou encore en vision industrielle Numérique : ingénieur systèmes embarqués, ingénieur IoT industriel, mais aussi ingénieur en intelligence artificielle pour l’industrie Industrie : ingénieur maintenance 4.0, ingénieur R&D et aussi chef de projet en automatisation industrielle Conseil et création : consultant en transformation digitale industrielle, ou entrepreneur dans les technologies innovantes",
       "statut_publication": "publie",
       "source_url": "https://iit.tn/licence-en-mecatronique-systemes-intelligents/",
-      "date_collecte": "2026-11-27",
+      "date_collecte": "2026-12-27",
       "specialites": [],
-      "programmes": [],
+      "programmes": [
+        {
+          "nom": "Licence en Mécatronique et Systèmes Intelligents - Principaux modules",
+          "annee_niveau": 2,
+          "matieres": [
+            {
+              "code": "RESULTATDAPPRENTISSA",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            }
+          ]
+        },
+        {
+          "nom": "Licence en Mécatronique et Systèmes Intelligents - Compétences clés",
+          "annee_niveau": 3,
+          "matieres": [
+            {
+              "code": "REFERENTIELMETIERS",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            }
+          ]
+        },
+        {
+          "nom": "Licence en Mécatronique et Systèmes Intelligents - Secteurs d’activité",
+          "annee_niveau": 4,
+          "matieres": [
+            {
+              "code": "ROUTEDETUNISKM10TECH",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "ROUTEMHARZAKM15SFAXT",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "21670282600",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "INFOIITTN",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            }
+          ]
+        }
+      ],
       "conditions": [],
       "tarifs": [],
       "passerelles": [
@@ -407,9 +1116,94 @@
       "debouches": null,
       "statut_publication": "publie",
       "source_url": "https://iit.tn/filieres-ingenieur/genie-informatique-2/",
-      "date_collecte": "2026-11-27",
+      "date_collecte": "2026-12-27",
       "specialites": [],
-      "programmes": [],
+      "programmes": [
+        {
+          "nom": "Diplôme National d'Ingénieur en Génie Informatique - Une formation en français et en anglais",
+          "annee_niveau": 2,
+          "matieres": [
+            {
+              "code": "PLANSDETUDES",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "RESULTATDAPPRENTISSA",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            }
+          ]
+        },
+        {
+          "nom": "Diplôme National d'Ingénieur en Génie Informatique - Compétences en génie informatique",
+          "annee_niveau": 3,
+          "matieres": [
+            {
+              "code": "REFERENTIELMETIERS",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            }
+          ]
+        },
+        {
+          "nom": "Diplôme National d'Ingénieur en Génie Informatique - Métiers de la Science des Données et de l’Intelligence Artificielle (SDIA)",
+          "annee_niveau": 4,
+          "matieres": [
+            {
+              "code": "PREREQUIS",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "GENIEINFORMATIQUE",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "AVOIRUNDIPLOMEDEPREP",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            }
+          ]
+        },
+        {
+          "nom": "Diplôme National d'Ingénieur en Génie Informatique - Comment s’inscrire ?",
+          "annee_niveau": 5,
+          "matieres": [
+            {
+              "code": "ROUTEDETUNISKM10TECH",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "ROUTEMHARZAKM15SFAXT",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "21670282600",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "INFOIITTN",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            }
+          ]
+        }
+      ],
       "conditions": [
         {
           "type": "diplome",
@@ -429,11 +1223,11 @@
       "duree_annees": 3,
       "modalites": null,
       "langue": null,
-      "description": "Le génie civil est l’ensemble des activités techniques nécessaires à la réalisation de constructions civiles.L’ingénieur civil s’occupe de la conception, de la construction, de la gestion, de l’entretien et de la réparation des ouvrages en domaine de bâtiments et travaux publics BTP.",
+      "description": "Le génie civil réunit les activités techniques nécessaires à la réalisation de constructions civiles. L’ingénieur civil s’occupe d’abord de la conception et de la construction des ouvrages. Ensuite, il assure leur gestion, leur entretien et leur réparation dans le secteur du bâtiment et des travaux publics (BTP).",
       "debouches": null,
       "statut_publication": "publie",
       "source_url": "https://iit.tn/filieres-ingenieur/genie-civil/",
-      "date_collecte": "2026-11-27",
+      "date_collecte": "2026-12-27",
       "specialites": [],
       "programmes": [],
       "conditions": [
@@ -455,13 +1249,98 @@
       "duree_annees": 3,
       "modalites": null,
       "langue": null,
-      "description": "Le génie des procédés peut être définie comme la convergence de plusieurs disciplines qui combinent les connaissances et l’expertise nécessaires pour soutenir la transformation industrielle de matériaux bruts ou synthétiques en un ou plusieurs produits manufacturés en utilisant des opérations unitaires.",
+      "description": "Le génie des procédés réunit plusieurs disciplines. Il combine les connaissances nécessaires pour transformer des matériaux bruts ou synthétiques en produits manufacturés. Pour cela, il utilise des opérations unitaires.",
       "debouches": null,
       "statut_publication": "publie",
       "source_url": "https://iit.tn/genie-des-procedes/",
-      "date_collecte": "2026-11-27",
+      "date_collecte": "2026-12-27",
       "specialites": [],
-      "programmes": [],
+      "programmes": [
+        {
+          "nom": "Diplôme National d'Ingénieur en Génie des Procédés - Pourquoi cette formation à l’IIT ?",
+          "annee_niveau": 1,
+          "matieres": [
+            {
+              "code": "PLANSDETUDES",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "RESULTATDAPPRENTISSA",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            }
+          ]
+        },
+        {
+          "nom": "Diplôme National d'Ingénieur en Génie des Procédés - Pratique d’ingénierie",
+          "annee_niveau": 2,
+          "matieres": [
+            {
+              "code": "REFERENTIELMETIERS",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            }
+          ]
+        },
+        {
+          "nom": "Diplôme National d'Ingénieur en Génie des Procédés - Secteurs d’activité du génie des procédés",
+          "annee_niveau": 3,
+          "matieres": [
+            {
+              "code": "PREREQUIS",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "GENIEDESPROCEDES",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "AVOIRUNDIPLOMEDEPX11",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            }
+          ]
+        },
+        {
+          "nom": "Diplôme National d'Ingénieur en Génie des Procédés - Comment s’inscrire ?",
+          "annee_niveau": 4,
+          "matieres": [
+            {
+              "code": "ROUTEDETUNISKM10TECH",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "ROUTEMHARZAKM15SFAXT",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "21670282600",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "INFOIITTN",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            }
+          ]
+        }
+      ],
       "conditions": [
         {
           "type": "diplome",
@@ -481,13 +1360,74 @@
       "duree_annees": 3,
       "modalites": null,
       "langue": null,
-      "description": "Notre département de mécanique vise à fournir une formation de qualité, préparant nos étudiants à exceller dans l’ingénierie mécanique moderne. Nous concentrons notre enseignement sur l’acquisition de solides bases scientifiques, le développement de compétences techniques avancées et la promotion de la créativité. En encourageant le travail d’équipe et en mettant l’accent sur l’éthique professionnelle, nous préparons nos étudiants à des carrières réussies en tant qu’ingénieurs mécaniciens compétents et innovants.",
+      "description": "Notre département de mécanique offre une formation de qualité en ingénierie mécanique moderne. D’abord, les étudiants acquièrent de solides bases scientifiques. Ensuite, ils développent des compétences techniques avancées et leur créativité. Nous encourageons aussi le travail d’équipe et l’éthique professionnelle. Ainsi, nos étudiants se préparent à une carrière d’ingénieur mécanicien compétent et innovant.",
       "debouches": null,
       "statut_publication": "publie",
       "source_url": "https://iit.tn/filieres-ingenieur/genie-mecanique-2/",
-      "date_collecte": "2026-11-27",
+      "date_collecte": "2026-12-27",
       "specialites": [],
-      "programmes": [],
+      "programmes": [
+        {
+          "nom": "Diplôme National d'Ingénieur en Génie Mécanique - Compétences en génie mécanique",
+          "annee_niveau": 2,
+          "matieres": [
+            {
+              "code": "REFERENTIELMETIERS",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            }
+          ]
+        },
+        {
+          "nom": "Diplôme National d'Ingénieur en Génie Mécanique - Métiers du génie mécanique",
+          "annee_niveau": 3,
+          "matieres": [
+            {
+              "code": "PREREQUIS",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            }
+          ]
+        },
+        {
+          "nom": "Diplôme National d'Ingénieur en Génie Mécanique - Conditions d’accès au cycle ingénieur génie mécanique",
+          "annee_niveau": 4,
+          "matieres": [
+            {
+              "code": "AVOIRUNDIPLOMEDEPX12",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "ROUTEDETUNISKM10TECH",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "ROUTEMHARZAKM15SFAXT",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "21670282600",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "INFOIITTN",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            }
+          ]
+        }
+      ],
       "conditions": [
         {
           "type": "diplome",
@@ -507,13 +1447,110 @@
       "duree_annees": 3,
       "modalites": null,
       "langue": null,
-      "description": "La formation en génie industriel vise à former des professionnels capables d’optimiser les processus et les systèmes industriels pour améliorer l’efficacité, la qualité, la productivité et la compétitivité des entreprises.",
+      "description": "La formation en génie industriel forme des professionnels capables d’optimiser les processus et les systèmes industriels. Ils améliorent ainsi l’efficacité, la qualité, la productivité et la compétitivité des entreprises.",
       "debouches": null,
       "statut_publication": "publie",
       "source_url": "https://iit.tn/filieres-ingenieur/genie-industriel-2/",
-      "date_collecte": "2026-11-27",
+      "date_collecte": "2026-12-27",
       "specialites": [],
-      "programmes": [],
+      "programmes": [
+        {
+          "nom": "Diplôme National d'Ingénieur en Génie Industriel - Quel niveau faut-il pour entrer en génie industriel à l’IIT Sfax ?",
+          "annee_niveau": 1,
+          "matieres": [
+            {
+              "code": "PLANSDETUDES",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "RESULTATDAPPRENTISSA",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            }
+          ]
+        },
+        {
+          "nom": "Diplôme National d'Ingénieur en Génie Industriel - Compétences en génie industriel",
+          "annee_niveau": 2,
+          "matieres": [
+            {
+              "code": "REFERENTIELMETIERS",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            }
+          ]
+        },
+        {
+          "nom": "Diplôme National d'Ingénieur en Génie Industriel - Métiers du génie industriel par secteur",
+          "annee_niveau": 3,
+          "matieres": [
+            {
+              "code": "LOGISTIQUEETSUPPLYCH",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "SERVICESDESANTE",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            }
+          ]
+        },
+        {
+          "nom": "Diplôme National d'Ingénieur en Génie Industriel - Conseil, numérique et énergie",
+          "annee_niveau": 4,
+          "matieres": [
+            {
+              "code": "CONSULTINGENGESTIONE",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "TECHNOLOGIESDELINFOR",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "ENERGIEETENVIRONNEME",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "ROUTEDETUNISKM10TECH",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "ROUTEMHARZAKM15SFAXT",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "21670282600",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "INFOIITTN",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            }
+          ]
+        }
+      ],
       "conditions": [
         {
           "type": "diplome",
@@ -533,11 +1570,11 @@
       "duree_annees": 2,
       "modalites": null,
       "langue": null,
-      "description": "L’objectif de ce mastère est de former des experts en informatique et en nouvelles technologies afin de pouvoir relever les nouveaux défis des générations actuelles et futures des usines dites les usines de futur.",
+      "description": "Ce mastère forme des experts en informatique et en nouvelles technologies. Ils relèvent ainsi les nouveaux défis des usines du futur.",
       "debouches": null,
       "statut_publication": "publie",
       "source_url": "https://iit.tn/mastere/",
-      "date_collecte": "2026-11-27",
+      "date_collecte": "2026-12-27",
       "specialites": [],
       "programmes": [],
       "conditions": [],
@@ -556,7 +1593,7 @@
       "debouches": "La “Licence en Administration des Affaires (en Anglais)” de l’ISB Sfax prépare les étudiants à l’emploi dans des entreprises ou des agences privées ou publiques. Les diplômés peuvent également devenir des entrepreneurs indépendants ou travailler dans des cabinets de conseils. Ils peuvent agir aussi bien localement qu’à l’échelle internationale. Perspectives professionnelles Voici quelques options de carrière pour ce diplômé : Chef d’entreprise (niveau local ou international) Gestionnaire Chef des opérations Consultant en gestion Gestionnaire de projet Opérateur indépendant d’entreprise En tant que diplômé du “Licence en Administration des Affaires (en Anglais)”, vous pouvez également poursuivre une carrière universitaire en vous inscrivant aux Mastères en comptabilité, en finance, en marke",
       "statut_publication": "publie",
       "source_url": "https://isb.tn/programme-lba/",
-      "date_collecte": "2026-11-27",
+      "date_collecte": "2026-12-27",
       "specialites": [],
       "programmes": [
         {
@@ -618,7 +1655,7 @@
           "annee_niveau": 1,
           "matieres": [
             {
-              "code": "PRINCIPLESOFMANAGX8",
+              "code": "PRINCIPLESOFMANAGX26",
               "semestre": 2,
               "credits": null,
               "coefficient": null
@@ -907,9 +1944,22 @@
       "debouches": null,
       "statut_publication": "publie",
       "source_url": "https://isb.tn/mmd/",
-      "date_collecte": "2026-11-27",
+      "date_collecte": "2026-12-27",
       "specialites": [],
-      "programmes": [],
+      "programmes": [
+        {
+          "nom": "Mastère en Marketing Digital - Tableau 1",
+          "annee_niveau": 1,
+          "matieres": [
+            {
+              "code": "SEMESTRE1",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            }
+          ]
+        }
+      ],
       "conditions": [],
       "tarifs": [],
       "passerelles": []
@@ -926,9 +1976,22 @@
       "debouches": null,
       "statut_publication": "publie",
       "source_url": "https://isb.tn/program-mpc/",
-      "date_collecte": "2026-11-27",
+      "date_collecte": "2026-12-27",
       "specialites": [],
-      "programmes": [],
+      "programmes": [
+        {
+          "nom": "Mastère Professionnel en Comptabilité - Tableau 1",
+          "annee_niveau": 1,
+          "matieres": [
+            {
+              "code": "SEMESTRE1",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            }
+          ]
+        }
+      ],
       "conditions": [],
       "tarifs": [],
       "passerelles": []
@@ -945,9 +2008,461 @@
       "debouches": null,
       "statut_publication": "publie",
       "source_url": "https://isa.tn/formation-en-architecture-en-tunisie-cursus-diplome-isa-sfax/",
-      "date_collecte": "2026-11-27",
+      "date_collecte": "2026-12-27",
       "specialites": [],
-      "programmes": [],
+      "programmes": [
+        {
+          "nom": "Cursus et Diplôme en Architecture - ISA Sfax - Tableau 1",
+          "annee_niveau": 1,
+          "matieres": [
+            {
+              "code": "CS1",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "CS2",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "CS3",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "CS4",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "CS5",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "CS6",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "CS7",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "CS8",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "CS9",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "CS10",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "CS11",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "CS12",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "CS13",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "CS14",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "CS15",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "CS16",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            }
+          ]
+        }
+      ],
+      "conditions": [],
+      "tarifs": [],
+      "passerelles": []
+    },
+    {
+      "etablissement": "ISB",
+      "code": "ISB-MBA-EN-TUNISIE-INTERNATI",
+      "nom": "MBA en Tunisie | International School of Business – ISB Sfax",
+      "cycle": "autre",
+      "duree_annees": 2,
+      "modalites": null,
+      "langue": null,
+      "description": "les étudiants du Master en Digital Marketing apprennent les atouts de ce métier auprès des connaisseurs du domaine. Pour ceci, les cours sont assurés par des experts qui exercent le métier du digital depuis des années.",
+      "debouches": null,
+      "statut_publication": "publie",
+      "source_url": "https://isb.tn/program-mba/",
+      "date_collecte": "2026-12-27",
+      "specialites": [],
+      "programmes": [
+        {
+          "nom": "MBA en Tunisie | International School of Business – ISB Sfax - Tableau 1",
+          "annee_niveau": 1,
+          "matieres": [
+            {
+              "code": "SEMESTRE1",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            }
+          ]
+        }
+      ],
+      "conditions": [],
+      "tarifs": [],
+      "passerelles": []
+    },
+    {
+      "etablissement": "ISB",
+      "code": "ISB-MASTERE-FINANCE-INGENIER",
+      "nom": "Mastère Finance & Ingénierie Financière | ISB Sfax",
+      "cycle": "autre",
+      "duree_annees": 2,
+      "modalites": null,
+      "langue": null,
+      "description": "Le mastère finance d’entreprise et ingénierie financière de l’ISB à Sfax prépare les étudiants aux métiers de la finance et à des fonctions à responsabilité. Cette formation en finance et ingénierie financière associe enseignements académiques et applications pratiques. Elle propose une option finance digitale.",
+      "debouches": "Le mastère finance d’entreprise et ingénierie financière prépare notamment aux métiers suivants : Ingénieur financier. Auditeur financier. Gestionnaire des risques financiers (Risk Manager). Analyste financier ou analyste crédit. Gestionnaire de portefeuille. Inspecteur de banque. Chargé d’affaires en ingénierie financière. Chargé de mission en fusions-acquisitions. Avec l’expérience, les diplômés peuvent également évoluer vers des fonctions de directeur financier. Enfin, l’option finance digitale ouvre des perspectives dans les entreprises de la FinTech ou dans la création d’une startup spécialisée.",
+      "statut_publication": "publie",
+      "source_url": "https://isb.tn/program-minf/",
+      "date_collecte": "2026-12-27",
+      "specialites": [],
+      "programmes": [
+        {
+          "nom": "Mastère Finance & Ingénierie Financière | ISB Sfax - Conditions d’admission au mastère en finance et ingénierie financière",
+          "annee_niveau": 1,
+          "matieres": [
+            {
+              "code": "1EREANNEE",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "2EMEANNEE",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            }
+          ]
+        },
+        {
+          "nom": "Mastère Finance & Ingénierie Financière | ISB Sfax - Semestre 4",
+          "annee_niveau": 2,
+          "matieres": [
+            {
+              "code": "ECONOMIECONTEMPORAIN",
+              "semestre": 4,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "DROITDESAFFAIRES",
+              "semestre": 4,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "FISCALITEDESINSTRUME",
+              "semestre": 4,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "ANGLAISDESAFFAIRES1",
+              "semestre": 4,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "COMMUNICATIONDESAFFA",
+              "semestre": 4,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "DECISIONDINVESTISSEM",
+              "semestre": 4,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "DIAGNOSTICFINANCIERE",
+              "semestre": 4,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "MANAGEMENTETCG",
+              "semestre": 4,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "MICROSTRUCTUREETORGA",
+              "semestre": 4,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "FINANCEMENTDESOPERAT",
+              "semestre": 4,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "FINANCEINTERNATIONAL",
+              "semestre": 4,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "GESTIONDEPORTEFEUILL",
+              "semestre": 4,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "ANALYSEBOURSIERE",
+              "semestre": 4,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "ANGLAISDESAFFAIRES2",
+              "semestre": 4,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "COMMUNICATIONDESAX94",
+              "semestre": 4,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "SIMULATIONENSALLEDEM",
+              "semestre": 4,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "MODELISATIONFINANCIE",
+              "semestre": 4,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "PROGICIELSSTATISTIQU",
+              "semestre": 4,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "FINANCEISLAMIQUE",
+              "semestre": 4,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "ASSURANCE",
+              "semestre": 4,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "EVALUATIONDESENTREPR",
+              "semestre": 4,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "GESTIONDESRISQUESFIN",
+              "semestre": 4,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "GESTIONDESPRODUITSDE",
+              "semestre": 4,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "INGENIERIEFINANCIERE",
+              "semestre": 4,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "GESTIONBANCAIRE",
+              "semestre": 4,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "MODELISATIONFINANX5",
+              "semestre": 4,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "FINTECHBIGDATAARTIFI",
+              "semestre": 4,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "LEADERSHIP",
+              "semestre": 4,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "METHODOLOGIEDERECHER",
+              "semestre": 4,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "FINANCIALBUSINESSPLA",
+              "semestre": 4,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "CASDESYNTHESEENCOMPT",
+              "semestre": 4,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "AUDITFINANCIERETETHI",
+              "semestre": 4,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "COMMISSARIATAUXCOMPT",
+              "semestre": 4,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "GESTIONETMANAGEMENTD",
+              "semestre": 4,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "DROITDESAFFAIRES",
+              "semestre": 4,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "FISCALITE",
+              "semestre": 4,
+              "credits": null,
+              "coefficient": null
+            },
+            {
+              "code": "FINANCE",
+              "semestre": 4,
+              "credits": null,
+              "coefficient": null
+            }
+          ]
+        },
+        {
+          "nom": "Mastère Finance & Ingénierie Financière | ISB Sfax - Découvrez votre avenir avec l’ISB",
+          "annee_niveau": 3,
+          "matieres": [
+            {
+              "code": "PEUTONETUDIERLAFINAN",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "type": "diplome",
+          "description": "Pour intégrer ce mastère professionnel, option finance digitale, le candidat doit être titulaire d’une licence ou d’une maîtrise en gestion, finance ou comptabilité, ou d’un diplôme jugé équivalent. Tout d’abord, la commission du mastère examine le dossier de candidature. Le candidat est ensuite invité à un entretien de sélection. Enfin, la décision d’admission repose sur l’examen du dossier et cet entretien. 1ère année 2ème année",
+          "niveau_requis": null,
+          "statut_publication": "publie"
+        }
+      ],
+      "tarifs": [],
+      "passerelles": []
+    },
+    {
+      "etablissement": "ISB",
+      "code": "ISB-MASTER-OF-SCIENCE-IN-FIN",
+      "nom": "Master of Science in Finance | International School of Business",
+      "cycle": "autre",
+      "duree_annees": 2,
+      "modalites": null,
+      "langue": null,
+      "description": "“Embrace the evolving landscape of finance with cutting-edge skills and knowledge”",
+      "debouches": null,
+      "statut_publication": "publie",
+      "source_url": "https://isb.tn/program-msf/",
+      "date_collecte": "2026-12-27",
+      "specialites": [],
+      "programmes": [
+        {
+          "nom": "Master of Science in Finance | International School of Business - Tableau 1",
+          "annee_niveau": 1,
+          "matieres": [
+            {
+              "code": "SEMESTRE1",
+              "semestre": null,
+              "credits": null,
+              "coefficient": null
+            }
+          ]
+        }
+      ],
       "conditions": [],
       "tarifs": [],
       "passerelles": []

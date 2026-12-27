@@ -1,13 +1,21 @@
 # SA-18 - Sources des données réelles (sites publics des établissements du groupement NAPU).
-# Règles : pages publiques uniquement, robots.txt respecté, une requête toutes les `delay_s` secondes,
-# aucune donnée personnelle collectée (on ne garde ni noms ni e-mails de personnes).
 user_agent: "SmartCampusAI-ProjetUniversitaire/1.0 (projet etudiant IIT ; contact: amal.regaig@iit.ens.tn)"
 delay_s: 2.0
 timeout_s: 25
-max_depth: 0          # 0 = seulement les URLs listées ; 1 = suit aussi les liens internes filtrés par include_patterns
-max_pages_per_site: 60
+max_depth: 1
+max_pages_per_site: 80
 
 etablissements:
+  NAU:
+    nom: "North American Private University"
+    base_url: "https://nau.tn"
+    start_urls:
+      - https://nau.tn/
+      - https://nau.tn/formations/
+      - https://nau.tn/admission/
+    include_patterns: ["/formation", "/admission", "/ecole", "/napu", "/campus", "/etablissement"]
+    exclude_patterns: ["/wp-content/", "/wp-json/", "/tag/", "/category/", "/feed", "login.microsoftonline"]
+
   IIT:
     nom: "Institut International de Technologie"
     base_url: "https://iit.tn"

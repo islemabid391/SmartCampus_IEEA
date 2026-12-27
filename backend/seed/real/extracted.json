@@ -1,30 +1,40 @@
 [
   {
     "url": "https://iit.tn/filieres-ingenieur/cycle-preparatoire/",
-    "url_finale": "https://iit.tn/filieres-ingenieur/cycle-preparatoire/",
+    "url_finale": "https://iit.tn/prepa/",
     "etab": "IIT",
-    "titre": "Cycle Préparatoire",
-    "date_collecte": "2026-11-27",
-    "sha256": "079e2080f6893f977171b2da3ea2f4aa75532b54aafe473e2961a4582f92c92a",
+    "titre": "Cycle Préparatoire IIT Sfax | Préparez Vos Études d'Ingénieur",
+    "date_collecte": "2026-12-27",
+    "sha256": "278b38fb76965bbe06fe56fcd33e608a2dca9a49d27f195c5d915fb78994f065",
     "type": "formation",
-    "intro": "Le club travaille tout au long de l’année sur divers projets et compétitions dans le domaine de la robotique, dans le but de réaliser des robots autonomes ou téléguidés.",
-    "duree_annees": 2,
-    "frais": {
-      "brut": "5800DT/2900€",
-      "tnd": 5800.0,
-      "eur": 2900.0
-    },
+    "intro": "Réussir les classes préparatoires demande beaucoup de travail, d’endurance et d’abnégation. Ainsi, l’étudiant acquiert une solide formation et une personnalité affirmée. Il est donc prêt pour sa future carrière d’ingénieur.",
+    "duree_annees": null,
+    "frais": null,
     "acces": null,
     "debouches": null,
-    "groupes_modules": [],
+    "pdf_links": [],
+    "groupes_modules": [
+      {
+        "nom": "MP2",
+        "modules": [
+          "Route de tunis km 10, Technopole El Ons, Sfax",
+          "Route Mharza km 1,5 Sfax, Tunisie",
+          "(+216) 70 28 26 00",
+          "info@iit.tn"
+        ]
+      }
+    ],
     "sections": [
+      "Questions fréquentes sur le cycle préparatoire",
+      "Quel bac faut-il pour entrer en prépa à l’IIT Sfax ?",
+      "Quelles matières étudie-t-on en cycle préparatoire ?",
+      "Que faire après le cycle préparatoire ingénieur ?",
+      "Comment s’inscrire en prépa privée à Sfax ?",
       "MP1",
       "MP2"
     ],
     "alertes": [
-      "adresses e-mail non institutionnelles présentes sur la page (modèle de site ?) : ignorées",
-      "frais : période couverte (par an ou pour tout le cycle) non précisée, à vérifier",
-      "préfixes de type « GM 2 : » retirés des intitulés de modules (numérotation source incohérente ?)"
+      "adresses e-mail non institutionnelles présentes sur la page (modèle de site ?) : ignorées"
     ]
   },
   {
@@ -32,16 +42,23 @@
     "url_finale": "https://iit.tn/architecture-2/",
     "etab": "IIT",
     "titre": "École d'Architecture Privée à Sfax | IIT – ISA",
-    "date_collecte": "2026-11-27",
-    "sha256": "46747f560689065aa82bec200a8f885a7838fbe41dec8b85c8952fd080d48e33",
+    "date_collecte": "2026-12-27",
+    "sha256": "c040f1919cd19ac54cf43278eca26c942ad94e8cd18954c9b9749a65545e52a3",
     "type": "autre",
-    "intro": "Le cursus académique s’étale sur six (6) années réparties sur deux cycles d’étude (deux années au premier cycle et 4 années au deuxième cycle) qui seront couronnées par l’obtention du Diplôme National d’Architecte.",
+    "intro": "Les études d’architecture durent six (6) ans : deux années au premier cycle, puis quatre années au deuxième cycle. À la fin, l’étudiant obtient donc le Diplôme National d’Architecte.",
     "duree_annees": null,
     "frais": null,
     "acces": null,
     "debouches": null,
+    "pdf_links": [],
     "groupes_modules": [],
-    "sections": [],
+    "sections": [
+      "Comment s’inscrire en architecture ?",
+      "Questions fréquentes sur les études d’architecture",
+      "Combien d’années durent les études d’architecture à l’IIT ?",
+      "Quel diplôme obtient-on ?",
+      "Où étudier l’architecture à Sfax ?"
+    ],
     "alertes": [
       "adresses e-mail non institutionnelles présentes sur la page (modèle de site ?) : ignorées"
     ]
@@ -51,18 +68,36 @@
     "url_finale": "https://iit.tn/licences/",
     "etab": "IIT",
     "titre": "Licences IIT Sfax | Informatique, Technologie et Innovation Copier",
-    "date_collecte": "2026-11-27",
-    "sha256": "47f8645e774ef9b51549edaf707186cbe89ba8eca72498135de6ed280286fcac",
-    "type": "autre",
-    "intro": "Nous utilisons des cookies pour vous garantir la meilleure expérience sur notre site web. Si vous continuez à utiliser ce site, nous supposerons que vous en êtes satisfait.",
+    "date_collecte": "2026-12-27",
+    "sha256": "01ad7a630a24b22cfdec0b5d6430e802622be3b0afdc22167743008be685951f",
+    "type": "formation",
+    "intro": "Vous cherchez une licence universitaire privée à Sfax ? L’IIT propose six licences ouvertes aux bacheliers : quatre parcours en informatique et deux parcours technologiques. Les cours sont donnés en français ou en anglais. Après la licence, une passerelle mène vers le cycle ingénieur de l’IIT.",
     "duree_annees": null,
     "frais": null,
     "acces": null,
     "debouches": null,
-    "groupes_modules": [],
+    "pdf_links": [],
+    "groupes_modules": [
+      {
+        "nom": "Quelles licences technologiques à l’IIT Sfax ?",
+        "modules": [
+          "Licence en mécatronique et systèmes intelligents"
+        ]
+      },
+      {
+        "nom": "Comment s’inscrire en licence universitaire privée ?",
+        "modules": [
+          "Route de tunis km 10, Technopole El Ons, Sfax",
+          "Route Mharza km 1,5 Sfax, Tunisie",
+          "(+216) 70 28 26 00",
+          "info@iit.tn"
+        ]
+      }
+    ],
     "sections": [
-      "LICENCES TECHNOLOGIQUES",
-      "LICENCES EN INFORMATIQUE"
+      "Quelles licences en informatique à l’IIT Sfax ?",
+      "Quelles licences technologiques à l’IIT Sfax ?",
+      "Comment s’inscrire en licence universitaire privée ?"
     ],
     "alertes": []
   },
@@ -71,16 +106,52 @@
     "url_finale": "https://iit.tn/licence-en-systemes-electriques-intelligents-energies-renouvelables/",
     "etab": "IIT",
     "titre": "Licence Énergies Renouvelables IIT Sfax | Formation SEIER",
-    "date_collecte": "2026-11-27",
-    "sha256": "3233785e96ac29b0ec404906f7404741e5b3feaeb4b2a13b7bf84851f71e34d6",
-    "type": "autre",
-    "intro": "La Licence en Systèmes Électriques Intelligents & Énergies Renouvelables forme des diplômés capables de concevoir, exploiter et maintenir les systèmes électriques modernes intégrant les technologies numériques et les énergies renouvelables.",
+    "date_collecte": "2026-12-27",
+    "sha256": "b1353bd59845d6a86a634869f87999f6d89163bc50a189d16bd39fb4ff847140",
+    "type": "formation",
+    "intro": "La Licence en Systèmes Électriques Intelligents & Énergies Renouvelables forme des spécialistes des systèmes électriques modernes. Ils savent les concevoir, puis les exploiter et les maintenir.",
     "duree_annees": null,
     "frais": null,
     "acces": null,
-    "debouches": null,
-    "groupes_modules": [],
-    "sections": [],
+    "debouches": "Les diplômés peuvent exercer notamment comme : Ingénieur en systèmes électriques intelligents, en énergies renouvelables, ou encore en Smart Grids et réseaux électriques Ingénieur en automatisme et contrôle industriel, mais aussi en exploitation et maintenance des installations électriques Responsable efficacité énergétique et aussi expert en gestion énergétique des bâtiments et des industries Chef de projet en énergie, chargé d’études en ingénierie, ou encore consultant en transition énergétique",
+    "pdf_links": [],
+    "groupes_modules": [
+      {
+        "nom": "Principaux modules",
+        "modules": [
+          "Résultat d'apprentissage"
+        ]
+      },
+      {
+        "nom": "Compétences clés",
+        "modules": [
+          "À la fin de la formation, le diplômé sait :",
+          "Référentiel métiers"
+        ]
+      },
+      {
+        "nom": "Débouchés professionnels",
+        "modules": [
+          "Les diplômés peuvent exercer notamment comme :"
+        ]
+      },
+      {
+        "nom": "Secteurs d’activité",
+        "modules": [
+          "Route de tunis km 10, Technopole El Ons, Sfax",
+          "Route Mharza km 1,5 Sfax, Tunisie",
+          "(+216) 70 28 26 00",
+          "info@iit.tn"
+        ]
+      }
+    ],
+    "sections": [
+      "Objectif de la licence énergies renouvelables",
+      "Principaux modules",
+      "Compétences clés",
+      "Débouchés professionnels",
+      "Secteurs d’activité"
+    ],
     "alertes": [
       "adresses e-mail non institutionnelles présentes sur la page (modèle de site ?) : ignorées"
     ]
@@ -90,16 +161,52 @@
     "url_finale": "https://iit.tn/licence-en-mecatronique-systemes-intelligents/",
     "etab": "IIT",
     "titre": "Licence Mécatronique IIT Sfax | Robotique et Systèmes Intelligents",
-    "date_collecte": "2026-11-27",
-    "sha256": "9b0b637ac80ee53f05de679ce6963776a507e1cc25cf74c4b83c910bcaa17e3b",
-    "type": "autre",
-    "intro": "La Licence en Mécatronique & Systèmes Intelligents forme des spécialistes capables de concevoir, programmer, intégrer et maintenir des systèmes intelligents combinant mécanique, électronique, informatique industrielle et intelligence artificielle.",
+    "date_collecte": "2026-12-27",
+    "sha256": "acfbdcc0e1867bf89ec272f541affb35d271ab1ec054bc099690f58bd098568f",
+    "type": "formation",
+    "intro": "La Licence en Mécatronique & Systèmes Intelligents forme des spécialistes des systèmes intelligents. Ils savent les concevoir et les programmer, puis les intégrer et les maintenir. Pour cela, la formation combine mécanique, électronique, informatique industrielle et intelligence artificielle.",
     "duree_annees": null,
     "frais": null,
     "acces": null,
-    "debouches": null,
-    "groupes_modules": [],
-    "sections": [],
+    "debouches": "Les diplômés peuvent exercer dans de nombreux secteurs industriels et technologiques : Robotique et automatisme : ingénieur en mécatronique, en robotique, en automatisme et contrôle, ou encore en vision industrielle Numérique : ingénieur systèmes embarqués, ingénieur IoT industriel, mais aussi ingénieur en intelligence artificielle pour l’industrie Industrie : ingénieur maintenance 4.0, ingénieur R&D et aussi chef de projet en automatisation industrielle Conseil et création : consultant en transformation digitale industrielle, ou entrepreneur dans les technologies innovantes",
+    "pdf_links": [],
+    "groupes_modules": [
+      {
+        "nom": "Objectif de la licence mécatronique",
+        "modules": [
+          "Plans d'études"
+        ]
+      },
+      {
+        "nom": "Principaux modules",
+        "modules": [
+          "Résultat d'apprentissage"
+        ]
+      },
+      {
+        "nom": "Compétences clés",
+        "modules": [
+          "À la fin de la formation, les diplômés savent :",
+          "Référentiel métiers"
+        ]
+      },
+      {
+        "nom": "Secteurs d’activité",
+        "modules": [
+          "Route de tunis km 10, Technopole El Ons, Sfax",
+          "Route Mharza km 1,5 Sfax, Tunisie",
+          "(+216) 70 28 26 00",
+          "info@iit.tn"
+        ]
+      }
+    ],
+    "sections": [
+      "Objectif de la licence mécatronique",
+      "Principaux modules",
+      "Compétences clés",
+      "Débouchés professionnels",
+      "Secteurs d’activité"
+    ],
     "alertes": [
       "adresses e-mail non institutionnelles présentes sur la page (modèle de site ?) : ignorées"
     ]
@@ -109,16 +216,57 @@
     "url_finale": "https://iit.tn/reseaux-et-cybersecurite/",
     "etab": "IIT",
     "titre": "Licence Réseaux et Cybersécurité IIT Sfax | Cloud & DevSecOps",
-    "date_collecte": "2026-11-27",
-    "sha256": "103b43a5d168c9b4ede5e6ca4252c8e7cbd784ef69530cc2af6716d5d52b3716",
-    "type": "autre",
-    "intro": "La Licence Réseaux & Cybersécurité forme des experts capables de concevoir, administrer et sécuriser les infrastructures informatiques modernes. Les étudiants développent des compétences avancées en réseaux, cybersécurité, cloud computing et protection des systèmes d’information face aux cybermenaces",
+    "date_collecte": "2026-12-27",
+    "sha256": "2194ad71cdd504edb19b9bfb8c0d18f4f2aff69c8f8b013555150912ff05ccdc",
+    "type": "formation",
+    "intro": "La licence en cybersécurité forme des experts capables de concevoir, d’administrer et de sécuriser une infrastructure informatique moderne. Les étudiants progressent en réseaux, en cloud computing et en protection des systèmes d’information.",
     "duree_annees": null,
     "frais": null,
     "acces": null,
-    "debouches": null,
-    "groupes_modules": [],
-    "sections": [],
+    "debouches": "Analyse et audit : Cybersecurity Analyst, auditeur sécurité et aussi consultant cybersécurité Administration : administrateur réseaux, mais aussi administrateur systèmes Ingénierie : Security Engineer, Cloud Security Engineer ou encore DevSecOps Engineer",
+    "pdf_links": [],
+    "groupes_modules": [
+      {
+        "nom": "Quels métiers après une licence en cybersécurité ?",
+        "modules": [
+          "Plans d'études"
+        ]
+      },
+      {
+        "nom": "Principaux modules",
+        "modules": [
+          "Résultat d'apprentissage"
+        ]
+      },
+      {
+        "nom": "Compétences clés",
+        "modules": [
+          "Administrer les réseaux, puis mener un audit de sécurité",
+          "Référentiel métiers"
+        ]
+      },
+      {
+        "nom": "Peut-on devenir ingénieur après cette licence ?",
+        "modules": [
+          "Route de tunis km 10, Technopole El Ons, Sfax",
+          "Route Mharza km 1,5 Sfax, Tunisie",
+          "(+216) 70 28 26 00",
+          "info@iit.tn"
+        ]
+      }
+    ],
+    "sections": [
+      "Que fait-on en licence cybersécurité à l’IIT ?",
+      "Quels métiers après une licence en cybersécurité ?",
+      "Principaux modules",
+      "Compétences clés",
+      "Débouchés professionnels",
+      "Questions fréquentes sur la licence en cybersécurité",
+      "Quel bac faut-il pour une licence en cybersécurité à l’IIT Sfax ?",
+      "Peut-on suivre la licence en cybersécurité en anglais ?",
+      "Quelles matières étudie-t-on ?",
+      "Peut-on devenir ingénieur après cette licence ?"
+    ],
     "alertes": [
       "adresses e-mail non institutionnelles présentes sur la page (modèle de site ?) : ignorées"
     ]
@@ -128,16 +276,47 @@
     "url_finale": "https://iit.tn/systemes-embarques-internet-des-objets-iot/",
     "etab": "IIT",
     "titre": "Licence Systèmes Embarqués & IoT IIT Sfax | Objets Connectés",
-    "date_collecte": "2026-11-27",
-    "sha256": "1437b7cc36fb412db317c229a03f1034b51d840b097d0ab6a806703a5bc3bdf3",
-    "type": "autre",
-    "intro": "Cette licence forme des ingénieurs techniciens spécialisés dans la conception de systèmes embarqués et d’objets connectés. Les étudiants acquièrent des compétences en électronique, programmation embarquée, Internet des Objets, systèmes temps réel et intelligence artificielle embarquée pour répondre aux besoins de l’Industrie 4.0.",
+    "date_collecte": "2026-12-27",
+    "sha256": "d3b5f87675dab1ae22d15796ea87ba76d3d239f92282bee403ef8a3d794343ed",
+    "type": "formation",
+    "intro": "Cette licence forme des techniciens spécialisés dans les systèmes embarqués et les objets connectés. D’abord, les étudiants étudient l’électronique et la programmation embarquée. Ensuite, ils découvrent l’Internet des Objets, les systèmes temps réel et l’intelligence artificielle embarquée. Ils répondent ainsi aux besoins de l’Industrie 4.0.",
     "duree_annees": null,
     "frais": null,
     "acces": null,
-    "debouches": null,
-    "groupes_modules": [],
-    "sections": [],
+    "debouches": "Embarqué : Embedded Systems Engineer, Firmware Developer et aussi ingénieur électronique embarquée Objets connectés : IoT Engineer, consultant IoT, mais aussi Edge AI Engineer Industrie : automaticien ou ingénieur Industrie 4.0 Route de tunis km 10, Technopole El Ons, Sfax Route Mharza km 1,5 Sfax, Tunisie (+216) 70 28 26 00 info@iit.tn Copyright by IIT Developers © All rights reserved. Nous utilisons des cookies pour vous garantir la meilleure expérience sur notre site web. Si vous continuez à utiliser ce site, nous supposerons que vous en êtes satisfait.",
+    "pdf_links": [],
+    "groupes_modules": [
+      {
+        "nom": "Principaux modules",
+        "modules": [
+          "Résultat d'apprentissage"
+        ]
+      },
+      {
+        "nom": "Compétences clés",
+        "modules": [
+          "Maîtriser l’électronique numérique et aussi les réseaux de capteurs",
+          "Appliquer ces savoir-faire dans l’Industrie 4.0",
+          "Référentiel métiers"
+        ]
+      },
+      {
+        "nom": "Débouchés professionnels",
+        "modules": [
+          "Industrie : automaticien ou ingénieur Industrie 4.0",
+          "Route de tunis km 10, Technopole El Ons, Sfax",
+          "Route Mharza km 1,5 Sfax, Tunisie",
+          "(+216) 70 28 26 00",
+          "info@iit.tn"
+        ]
+      }
+    ],
+    "sections": [
+      "Objectif de la licence systèmes embarqués",
+      "Principaux modules",
+      "Compétences clés",
+      "Débouchés professionnels"
+    ],
     "alertes": [
       "adresses e-mail non institutionnelles présentes sur la page (modèle de site ?) : ignorées"
     ]
@@ -147,16 +326,44 @@
     "url_finale": "https://iit.tn/big-data-et-analyse-de-donnees/",
     "etab": "IIT",
     "titre": "Licence Big Data IIT Sfax | Data Science et Intelligence Artificielle",
-    "date_collecte": "2026-11-27",
-    "sha256": "3302b19b419ef935a1a3aedac07416a06fd9284aacbb4e02540d4862de500fed",
-    "type": "autre",
-    "intro": "La Licence Big Data & Intelligence Artificielle forme des spécialistes capables de collecter, analyser et valoriser les données afin de développer des solutions d’intelligence artificielle répondant aux besoins des entreprises. La formation combine programmation, data science, machine learning, cloud computing et intelligence artificielle appliquée pour préparer les étudiants aux métiers de la transformation numérique.",
+    "date_collecte": "2026-12-27",
+    "sha256": "9c3df3b9e0cf7d9ca626306f3c1b1433c0e3cf6e24c0b129e03c17dc017ff16b",
+    "type": "formation",
+    "intro": "La Licence Big Data & Intelligence Artificielle forme des spécialistes de la donnée. Ainsi, ils savent collecter, analyser et valoriser les données des entreprises. Ils développent ensuite des solutions d’intelligence artificielle adaptées aux besoins. La formation combine donc programmation, data science, machine learning et cloud computing. Enfin, elle prépare aux métiers de la transformation numérique.",
     "duree_annees": null,
     "frais": null,
     "acces": null,
-    "debouches": null,
-    "groupes_modules": [],
-    "sections": [],
+    "debouches": "Métiers de la donnée : Data Scientist, Data Analyst, Data Engineer et aussi Business Intelligence Developer Métiers de l’IA : AI Engineer, Machine Learning Engineer, Computer Vision Engineer, mais aussi Consultant en Intelligence Artificielle Route de tunis km 10, Technopole El Ons, Sfax Route Mharza km 1,5 Sfax, Tunisie (+216) 70 28 26 00 info@iit.tn Copyright by IIT Developers © All rights reserved. Nous utilisons des cookies pour vous garantir la meilleure expérience sur notre site web. Si vous continuez à utiliser ce site, nous supposerons que vous en êtes satisfait.",
+    "pdf_links": [],
+    "groupes_modules": [
+      {
+        "nom": "Principaux modules",
+        "modules": [
+          "Résultat d'apprentissage"
+        ]
+      },
+      {
+        "nom": "Compétences clés",
+        "modules": [
+          "Référentiel métiers"
+        ]
+      },
+      {
+        "nom": "Débouchés professionnels",
+        "modules": [
+          "Route de tunis km 10, Technopole El Ons, Sfax",
+          "Route Mharza km 1,5 Sfax, Tunisie",
+          "(+216) 70 28 26 00",
+          "info@iit.tn"
+        ]
+      }
+    ],
+    "sections": [
+      "Objectif de la licence Big Data",
+      "Principaux modules",
+      "Compétences clés",
+      "Débouchés professionnels"
+    ],
     "alertes": [
       "adresses e-mail non institutionnelles présentes sur la page (modèle de site ?) : ignorées"
     ]
@@ -166,16 +373,47 @@
     "url_finale": "https://iit.tn/genie-logiciel-systemes-intelligents/",
     "etab": "IIT",
     "titre": "Licence Génie Logiciel à Sfax | Web et Mobile – IIT",
-    "date_collecte": "2026-11-27",
-    "sha256": "ecaa17c1279b1eadbeaabbd822e1a7602844be250fc3477f4f60579c6597fef6",
-    "type": "autre",
-    "intro": "Cette licence prépare les étudiants à concevoir, développer, tester et déployer des applications logicielles modernes répondant aux besoins des entreprises. Elle couvre l’ensemble du cycle de développement logiciel en intégrant les technologies web, mobiles, cloud et les approches de développement intelligent.",
+    "date_collecte": "2026-12-27",
+    "sha256": "84b70b9c7b25ef43df378fa3c1bcf64363a538940db4188b7d61ac8d0460580d",
+    "type": "formation",
+    "intro": "Cette licence couvre tout le cycle de développement logiciel. D’abord, les étudiants apprennent à concevoir et à développer des applications modernes. Ensuite, ils apprennent à les tester et à les déployer selon les besoins des entreprises. La formation intègre donc les technologies web, mobiles et cloud. Elle aborde également les approches de développement intelligent.",
     "duree_annees": null,
     "frais": null,
     "acces": null,
-    "debouches": null,
-    "groupes_modules": [],
-    "sections": [],
+    "debouches": "Développement : Software Engineer, Full Stack Developer, développeur web et aussi développeur mobile Infrastructure et projet : ingénieur DevOps, chef de projet informatique, mais aussi analyste fonctionnel Conseil : consultant en transformation digitale Route de tunis km 10, Technopole El Ons, Sfax Route Mharza km 1,5 Sfax, Tunisie (+216) 70 28 26 00 info@iit.tn Copyright by IIT Developers © All rights reserved. Nous utilisons des cookies pour vous garantir la meilleure expérience sur notre site web. Si vous continuez à utiliser ce site, nous supposerons que vous en êtes satisfait.",
+    "pdf_links": [],
+    "groupes_modules": [
+      {
+        "nom": "Principaux modules",
+        "modules": [
+          "Résultat d'apprentissage"
+        ]
+      },
+      {
+        "nom": "Compétences clés",
+        "modules": [
+          "Gérer des bases de données relationnelles et aussi NoSQL",
+          "Développer pour le cloud, notamment avec les pratiques DevOps",
+          "Référentiel métiers"
+        ]
+      },
+      {
+        "nom": "Débouchés professionnels",
+        "modules": [
+          "Conseil : consultant en transformation digitale",
+          "Route de tunis km 10, Technopole El Ons, Sfax",
+          "Route Mharza km 1,5 Sfax, Tunisie",
+          "(+216) 70 28 26 00",
+          "info@iit.tn"
+        ]
+      }
+    ],
+    "sections": [
+      "Objectif de la licence génie logiciel",
+      "Principaux modules",
+      "Compétences clés",
+      "Débouchés professionnels"
+    ],
     "alertes": [
       "adresses e-mail non institutionnelles présentes sur la page (modèle de site ?) : ignorées"
     ]
@@ -185,16 +423,21 @@
     "url_finale": "https://iit.tn/mastere/",
     "etab": "IIT",
     "titre": "Mastère Industrie 4.0 à Sfax | IIT Tunisie",
-    "date_collecte": "2026-11-27",
-    "sha256": "5a2569ed9135f81622e13605ce4a9ac9a79d34e97978c31f29834ad3b0c9cd4b",
+    "date_collecte": "2026-12-27",
+    "sha256": "9df0e08d2d3f3834bcda815b435b8fdb1b6e06c1bc4bca1a11c9370eb190a385",
     "type": "autre",
-    "intro": "L’objectif de ce mastère est de former des experts en informatique et en nouvelles technologies afin de pouvoir relever les nouveaux défis des générations actuelles et futures des usines dites les usines de futur.",
+    "intro": "Ce mastère forme des experts en informatique et en nouvelles technologies. Ils relèvent ainsi les nouveaux défis des usines du futur.",
     "duree_annees": null,
     "frais": null,
     "acces": null,
     "debouches": null,
+    "pdf_links": [],
     "groupes_modules": [],
-    "sections": [],
+    "sections": [
+      "Objectifs du mastère Industrie 4.0",
+      "Points forts du mastère",
+      "Les futurs métiers"
+    ],
     "alertes": [
       "adresses e-mail non institutionnelles présentes sur la page (modèle de site ?) : ignorées"
     ]
@@ -204,16 +447,27 @@
     "url_finale": "https://iit.tn/filieres-ingenieur/genie-civil/",
     "etab": "IIT",
     "titre": "Cycle Ingénieur Génie Civil IIT Sfax | BTP et Construction",
-    "date_collecte": "2026-11-27",
-    "sha256": "8627a718d263087d6d8fc37937646b2e31ec5c6870071761d713309a1c84c1bc",
+    "date_collecte": "2026-12-27",
+    "sha256": "56c2f45ac1b78aa4aa53d6b6d43dcd3b898417c4e5b7308fbff3b85a29556848",
     "type": "autre",
-    "intro": "Le génie civil est l’ensemble des activités techniques nécessaires à la réalisation de constructions civiles.L’ingénieur civil s’occupe de la conception, de la construction, de la gestion, de l’entretien et de la réparation des ouvrages en domaine de bâtiments et travaux publics BTP.",
+    "intro": "Le génie civil réunit les activités techniques nécessaires à la réalisation de constructions civiles. L’ingénieur civil s’occupe d’abord de la conception et de la construction des ouvrages. Ensuite, il assure leur gestion, leur entretien et leur réparation dans le secteur du bâtiment et des travaux publics (BTP).",
     "duree_annees": null,
     "frais": null,
-    "acces": null,
+    "acces": "– Avoir un diplôme de préparatoire (MP/PC/PT), ou – Avoir une licence dans les spécialités : Maintenance industrielle, Gestion des systèmes industriels, Logistique industrielle, mathématiques, mathématiques appliquées, physique et chimie, Physique, Logistique des opérations internationales, Logistique de la distribution, Maîtrise et gestion de la qualité, Optimisation et recherche opérationnelle, Mathématiques et informatique, Industries des plastiques, Conception et fabrication mécaniques, Mécanique et informatique industrielle, Énergie et environnement Ilhem Borcheni Email: ilhem.borcheni@ii",
     "debouches": null,
+    "pdf_links": [],
     "groupes_modules": [],
-    "sections": [],
+    "sections": [
+      "Objectif du cycle ingénieur génie civil",
+      "Connaissances et compréhension",
+      "Application des connaissances",
+      "Jugement et prise de décision",
+      "Communication",
+      "Compétences d’apprentissage",
+      "Métiers du génie civil",
+      "Conseil, secteur public et recherche",
+      "Conditions d’accès au cycle ingénieur génie civil"
+    ],
     "alertes": [
       "adresses e-mail non institutionnelles présentes sur la page (modèle de site ?) : ignorées"
     ]
@@ -223,16 +477,64 @@
     "url_finale": "https://iit.tn/genie-des-procedes/",
     "etab": "IIT",
     "titre": "Génie des Procédés IIT Sfax | Formation d'Ingénieur",
-    "date_collecte": "2026-11-27",
-    "sha256": "7e5fee312f712bbf3e62ecccb7f359ee7ac3336361a2be4cae037bc0df1cef18",
-    "type": "autre",
-    "intro": "Le génie des procédés peut être définie comme la convergence de plusieurs disciplines qui combinent les connaissances et l’expertise nécessaires pour soutenir la transformation industrielle de matériaux bruts ou synthétiques en un ou plusieurs produits manufacturés en utilisant des opérations unitaires.",
+    "date_collecte": "2026-12-27",
+    "sha256": "f88074e3df19fafe34d2bd5d773bba72bde2499fc6768024d644717dd0fef461",
+    "type": "formation",
+    "intro": "Le génie des procédés réunit plusieurs disciplines. Il combine les connaissances nécessaires pour transformer des matériaux bruts ou synthétiques en produits manufacturés. Pour cela, il utilise des opérations unitaires.",
     "duree_annees": null,
     "frais": null,
     "acces": null,
     "debouches": null,
-    "groupes_modules": [],
-    "sections": [],
+    "pdf_links": [],
+    "groupes_modules": [
+      {
+        "nom": "Pourquoi cette formation à l’IIT ?",
+        "modules": [
+          "Plans d'études",
+          "Résultat d'apprentissage"
+        ]
+      },
+      {
+        "nom": "Pratique d’ingénierie",
+        "modules": [
+          "Référentiel métiers"
+        ]
+      },
+      {
+        "nom": "Secteurs d’activité du génie des procédés",
+        "modules": [
+          "Le génie des procédés à l’IIT vise les secteurs suivants :",
+          "Pré-Requis",
+          "Génie des procédés",
+          "Avoir un diplôme de préparatoire (MP/PC/PT), ou",
+          "Avoir une licence dans les spécialités :"
+        ]
+      },
+      {
+        "nom": "Comment s’inscrire ?",
+        "modules": [
+          "Route de tunis km 10, Technopole El Ons, Sfax",
+          "Route Mharza km 1,5 Sfax, Tunisie",
+          "(+216) 70 28 26 00",
+          "info@iit.tn"
+        ]
+      }
+    ],
+    "sections": [
+      "Qu’est-ce que le génie des procédés ?",
+      "Le rôle de l’ingénieur en génie des procédés",
+      "Pourquoi cette formation à l’IIT ?",
+      "Connaissances et compréhension",
+      "Analyse d’ingénierie",
+      "Conception d’ingénierie",
+      "Recherches et évaluations",
+      "Pratique d’ingénierie",
+      "Secteurs d’activité du génie des procédés",
+      "Questions fréquentes sur le cycle ingénieur génie des procédés",
+      "Qui peut entrer en génie des procédés à l’IIT Sfax ?",
+      "Dans quels secteurs travaille un ingénieur en génie des procédés ?",
+      "Comment s’inscrire ?"
+    ],
     "alertes": [
       "adresses e-mail non institutionnelles présentes sur la page (modèle de site ?) : ignorées"
     ]
@@ -242,16 +544,71 @@
     "url_finale": "https://iit.tn/filieres-ingenieur/genie-informatique-2/",
     "etab": "IIT",
     "titre": "Génie Informatique IIT Sfax | Logiciel, Cybersécurité et IA",
-    "date_collecte": "2026-11-27",
-    "sha256": "3ea1cc823f651748b69ab60cb3193623cb390bd82c1ee9990f6ae76cf0973a32",
-    "type": "autre",
+    "date_collecte": "2026-12-27",
+    "sha256": "7481bb2b1fe4af476b3672164a23af4b14726155b853002e7313f12a92e7f16c",
+    "type": "formation",
     "intro": "Le Groupe Universitaire NAU propose un diplôme en Génie Informatique, autorisé par le Ministère de l’Enseignement Supérieur depuis 2012. Ce programme de Génie Informatique est accrédité depuis 2020 par l’agence allemande d’accréditation ASIIN, sous le label Euro-Inf – niveau Master.",
     "duree_annees": null,
     "frais": null,
     "acces": null,
     "debouches": null,
-    "groupes_modules": [],
-    "sections": [],
+    "pdf_links": [],
+    "groupes_modules": [
+      {
+        "nom": "Trois parcours de spécialisation",
+        "modules": [
+          "Le programme propose trois parcours complémentaires :"
+        ]
+      },
+      {
+        "nom": "Une formation en français et en anglais",
+        "modules": [
+          "Plans d'études",
+          "Résultat d'apprentissage"
+        ]
+      },
+      {
+        "nom": "Compétences en génie informatique",
+        "modules": [
+          "À l’issue de la formation, les diplômés savent :",
+          "Référentiel métiers"
+        ]
+      },
+      {
+        "nom": "Métiers de la Science des Données et de l’Intelligence Artificielle (SDIA)",
+        "modules": [
+          "Pré-Requis",
+          "Génie Informatique",
+          "Avoir un diplôme de préparatoire, ou",
+          "Avoir une licence dans les spécialités :"
+        ]
+      },
+      {
+        "nom": "Comment s’inscrire ?",
+        "modules": [
+          "Route de tunis km 10, Technopole El Ons, Sfax",
+          "Route Mharza km 1,5 Sfax, Tunisie",
+          "(+216) 70 28 26 00",
+          "info@iit.tn"
+        ]
+      }
+    ],
+    "sections": [
+      "Un diplôme d’ingénieur en génie informatique",
+      "Trois parcours de spécialisation",
+      "Une formation solide et pratique",
+      "Une formation en français et en anglais",
+      "Compétences en génie informatique",
+      "Métiers du génie informatique",
+      "Métiers du Génie Logiciel et de l’Informatique Décisionnelle (GLID)",
+      "Administration Réseau et Sécurité Informatique (ARSI) : les métiers",
+      "Métiers de la Science des Données et de l’Intelligence Artificielle (SDIA)",
+      "Questions fréquentes sur le cycle ingénieur génie informatique",
+      "Qui peut entrer en cycle ingénieur informatique à l’IIT Sfax ?",
+      "Quels parcours sont proposés en génie informatique ?",
+      "Dans quelle langue sont donnés les cours ?",
+      "Comment s’inscrire ?"
+    ],
     "alertes": [
       "adresses e-mail non institutionnelles présentes sur la page (modèle de site ?) : ignorées"
     ]
@@ -261,16 +618,53 @@
     "url_finale": "https://iit.tn/filieres-ingenieur/genie-mecanique-2/",
     "etab": "IIT",
     "titre": "Génie Mécanique IIT Sfax | Formation d'Ingénieur",
-    "date_collecte": "2026-11-27",
-    "sha256": "248184e99c839a8dc2ad28192ac7867cb6cd867154d6b75280f4dbbde3af67bc",
-    "type": "autre",
-    "intro": "Notre département de mécanique vise à fournir une formation de qualité, préparant nos étudiants à exceller dans l’ingénierie mécanique moderne. Nous concentrons notre enseignement sur l’acquisition de solides bases scientifiques, le développement de compétences techniques avancées et la promotion de la créativité. En encourageant le travail d’équipe et en mettant l’accent sur l’éthique professionnelle, nous préparons nos étudiants à des carrières réussies en tant qu’ingénieurs mécaniciens compétents et innovants.",
+    "date_collecte": "2026-12-27",
+    "sha256": "ee3f40b3e2bc6a1217bc8c8282639b24b1a126041ed29be1c5bf276a0a99bbfc",
+    "type": "formation",
+    "intro": "Notre département de mécanique offre une formation de qualité en ingénierie mécanique moderne. D’abord, les étudiants acquièrent de solides bases scientifiques. Ensuite, ils développent des compétences techniques avancées et leur créativité. Nous encourageons aussi le travail d’équipe et l’éthique professionnelle. Ainsi, nos étudiants se préparent à une carrière d’ingénieur mécanicien compétent et innovant.",
     "duree_annees": null,
     "frais": null,
-    "acces": null,
+    "acces": "– Avoir un diplôme de préparatoire (MP/PC/PT), ou – Avoir une licence dans les spécialités : génie mécanique : Maintenance industrielle, électromécanique, Conception et fabrication mécaniques, Conception et production intégrées, Construction mécanique et fabrication, Industrie des plastiques, Mécatronique, Conception et production intégrées, Construction métallique, Sciences et ingénierie des matériaux, Hydroélectromécanique, Structures métalliques et forge, Énergie, Entretien automobile, Mécanique industrielle Route de tunis km 10, Technopole El Ons, Sfax Route Mharza km 1,5 Sfax, Tunisie (+2",
     "debouches": null,
-    "groupes_modules": [],
-    "sections": [],
+    "pdf_links": [],
+    "groupes_modules": [
+      {
+        "nom": "Objectif du cycle ingénieur génie mécanique",
+        "modules": [
+          "Plans d'études",
+          "Résultat d'apprentissage"
+        ]
+      },
+      {
+        "nom": "Compétences en génie mécanique",
+        "modules": [
+          "Référentiel métiers"
+        ]
+      },
+      {
+        "nom": "Métiers du génie mécanique",
+        "modules": [
+          "Pré-Requis"
+        ]
+      },
+      {
+        "nom": "Conditions d’accès au cycle ingénieur génie mécanique",
+        "modules": [
+          "Avoir un diplôme de préparatoire (MP/PC/PT), ou",
+          "Avoir une licence dans les spécialités :",
+          "Route de tunis km 10, Technopole El Ons, Sfax",
+          "Route Mharza km 1,5 Sfax, Tunisie",
+          "(+216) 70 28 26 00",
+          "info@iit.tn"
+        ]
+      }
+    ],
+    "sections": [
+      "Objectif du cycle ingénieur génie mécanique",
+      "Compétences en génie mécanique",
+      "Métiers du génie mécanique",
+      "Conditions d’accès au cycle ingénieur génie mécanique"
+    ],
     "alertes": [
       "adresses e-mail non institutionnelles présentes sur la page (modèle de site ?) : ignorées"
     ]
@@ -280,16 +674,59 @@
     "url_finale": "https://iit.tn/filieres-ingenieur/genie-industriel-2/",
     "etab": "IIT",
     "titre": "Génie Industriel IIT Sfax | Formation d'Ingénieur",
-    "date_collecte": "2026-11-27",
-    "sha256": "8071921fbff47019438f555b0a0940924e82d0650bca4a08737dcd4e5d9dc898",
-    "type": "autre",
-    "intro": "La formation en génie industriel vise à former des professionnels capables d’optimiser les processus et les systèmes industriels pour améliorer l’efficacité, la qualité, la productivité et la compétitivité des entreprises.",
+    "date_collecte": "2026-12-27",
+    "sha256": "6bd47b408f6056a1506d949b086c3aad68f6ba517110a9ebcccb7545a5d9c959",
+    "type": "formation",
+    "intro": "La formation en génie industriel forme des professionnels capables d’optimiser les processus et les systèmes industriels. Ils améliorent ainsi l’efficacité, la qualité, la productivité et la compétitivité des entreprises.",
     "duree_annees": null,
     "frais": null,
     "acces": null,
     "debouches": null,
-    "groupes_modules": [],
-    "sections": [],
+    "pdf_links": [],
+    "groupes_modules": [
+      {
+        "nom": "Quel niveau faut-il pour entrer en génie industriel à l’IIT Sfax ?",
+        "modules": [
+          "Plans d'études",
+          "Résultat d'apprentissage"
+        ]
+      },
+      {
+        "nom": "Compétences en génie industriel",
+        "modules": [
+          "Référentiel métiers"
+        ]
+      },
+      {
+        "nom": "Métiers du génie industriel par secteur",
+        "modules": [
+          "Logistique et supply chain",
+          "Services de santé"
+        ]
+      },
+      {
+        "nom": "Conseil, numérique et énergie",
+        "modules": [
+          "Consulting en gestion et ingénierie",
+          "Technologies de l’information et de la communication (TIC)",
+          "Énergie et environnement",
+          "Route de tunis km 10, Technopole El Ons, Sfax",
+          "Route Mharza km 1,5 Sfax, Tunisie",
+          "(+216) 70 28 26 00",
+          "info@iit.tn"
+        ]
+      }
+    ],
+    "sections": [
+      "Objectif du cycle ingénieur génie industriel",
+      "Questions fréquentes sur le cycle ingénieur génie industriel",
+      "Que fait un ingénieur en génie industriel ?",
+      "Dans quels secteurs peut-il travailler ?",
+      "Quel niveau faut-il pour entrer en génie industriel à l’IIT Sfax ?",
+      "Compétences en génie industriel",
+      "Métiers du génie industriel par secteur",
+      "Conseil, numérique et énergie"
+    ],
     "alertes": [
       "adresses e-mail non institutionnelles présentes sur la page (modèle de site ?) : ignorées"
     ]
@@ -299,18 +736,21 @@
     "url_finale": "https://iit.tn/test/procedure-et-frais-dinscription/",
     "etab": "IIT",
     "titre": "Admission IIT Sfax | Procédure et Frais d'Inscription",
-    "date_collecte": "2026-11-27",
-    "sha256": "c2fb376c9472909faf8788c9b9d55b5cab4543168539a6fa8944b167fb8cc4c2",
+    "date_collecte": "2026-12-27",
+    "sha256": "35249ca5a7d953a47c403aa187c2a4edd053db5fcef39f2bf0da1944f964a4bb",
     "type": "autre",
-    "intro": "La candidature à toutes les filières d’ingénierie se fait par le biais d’une préinscription en ligne. Le site web de l’IIT comporte une fenêtre appropriée destinée aux candidats tunisiens et internationaux. Pour chaque filière de formation, une commission composée d’au moins trois enseignants permanents désignés par la direction des études se charge d’effectuer un premier tri selon des critères bien établis que nous développerons dans une autre sous partie.",
+    "intro": "Pour toutes les filières d’ingénierie, la candidature commence par une préinscription en ligne. Le site web de l’IIT propose donc une fenêtre dédiée aux candidats tunisiens et internationaux. Ensuite, une commission effectue un premier tri selon des critères bien établis. Elle réunit au moins trois enseignants permanents, que la direction des études désigne pour chaque filière.",
     "duree_annees": null,
     "frais": null,
-    "acces": "La candidature à toutes les filières d’ingénierie se fait par le biais d’une préinscription en ligne. Le site web de l’IIT comporte une fenêtre appropriée destinée aux candidats tunisiens et internationaux. Pour chaque filière de formation, une commission composée d’au moins trois enseignants permanents désignés par la direction des études se charge d’effectuer un premier tri selon des critères bien établis que nous développerons dans une autre sous partie. Pour les cinq filières d’ingénierie existantes à l’IIT, l’admission est effectuée par concours sur dossier suivie d’un entretien de valida",
+    "acces": "Pour toutes les filières d’ingénierie, la candidature commence par une préinscription en ligne. Le site web de l’IIT propose donc une fenêtre dédiée aux candidats tunisiens et internationaux. Ensuite, une commission effectue un premier tri selon des critères bien établis. Elle réunit au moins trois enseignants permanents, que la direction des études désigne pour chaque filière. Les cinq filières d’ingénierie de l’IIT recrutent par concours sur dossier. Le candidat passe aussi un entretien de validation et un test d’admission. Document complémentaire : Consulter le document des critères d’admis",
     "debouches": null,
+    "pdf_links": [
+      "https://iit.tn/wp-content/uploads/2026/10/Criteres_d_admission.pdf"
+    ],
     "groupes_modules": [],
     "sections": [
-      "Procédure d’admission:",
-      "Frais D’inscription:"
+      "Procédure d’admission :",
+      "Frais d’inscription IIT Sfax :"
     ],
     "alertes": []
   },
@@ -319,18 +759,20 @@
     "url_finale": "https://iit.tn/test/bourse/",
     "etab": "IIT",
     "titre": "Bourses d'Études IIT Sfax | Types et Conditions",
-    "date_collecte": "2026-11-27",
-    "sha256": "dfff58177358c8934a910fb05ff03ea189a2a758758abc2e03fa19ced326f0ea",
+    "date_collecte": "2026-12-27",
+    "sha256": "12874c5d16caaf2bf1be2a4b968631521338cf07199fb3c327db7b86180dafc9",
     "type": "autre",
-    "intro": "Aide sociale et Besoins spéciaux après avis de la commission et selon les modalités et les limites fixées",
+    "intro": "Les bourses d’études IIT Sfax aident les étudiants à financer leur formation à l’Institut International de Technologie.",
     "duree_annees": null,
     "frais": null,
     "acces": null,
     "debouches": null,
+    "pdf_links": [],
     "groupes_modules": [],
     "sections": [
       "L’IIT accorde quatre types de bourses",
-      "Note :"
+      "Note :",
+      "Demander une bourse d’études à l’IIT Sfax"
     ],
     "alertes": []
   },
@@ -339,14 +781,15 @@
     "url_finale": "https://isb.tn/licences-program/",
     "etab": "ISB",
     "titre": "Nos Programmes de Licence en Tunisie - International School of Business",
-    "date_collecte": "2026-11-27",
-    "sha256": "53b0f04455c5c0490ee15275bfe43f701b97a0d68a3e7b6eee5b9776de8e8af2",
+    "date_collecte": "2026-12-27",
+    "sha256": "2081a1cb03b89afcf4552cb8d498de3b1be979f53dae3cf676e535e47d3ef4cf",
     "type": "formation",
     "intro": "La “Licence en Administration des Affaires” de l’ISB couvre les disciplines suivantes : comptabilité, finance, marketing,…",
     "duree_annees": null,
     "frais": null,
     "acces": null,
     "debouches": null,
+    "pdf_links": [],
     "groupes_modules": [
       {
         "nom": "",
@@ -465,14 +908,15 @@
     "url_finale": "https://isb.tn/programme-lba/",
     "etab": "ISB",
     "titre": "Licence Business Administration | International School of Business",
-    "date_collecte": "2026-11-27",
-    "sha256": "27584346b4d2ad64852d881419f49ad203704e392fca3222574cc2de6a4ccb7a",
+    "date_collecte": "2026-12-27",
+    "sha256": "8ee060bb091aeec8e4b354d0b215d2996420ea9267f1bc8587bc9f7386f46dfb",
     "type": "formation",
     "intro": "Différents points mettent le programme “Licence en Administration des Affaires (en Anglais)” attractif:",
     "duree_annees": null,
     "frais": null,
     "acces": "Pour pouvoir prendre part au programme du “Licence en Administration des Affaires (en Anglais)” de l’ISB, les candidats doivent répondre aux exigences minimales suivantes: Avoir un diplôme d’études secondaires (baccalauréat). De bons résultats aux épreuves d’anglais et de mathématiques au baccalauréat et un bon niveau dans ces deux domaines. (tous les cours du programme sont enseignés en anglais). L’admission de ce programme est soumise à l’approbation de la Commission d’admission du programme de premier cycle.",
     "debouches": "La “Licence en Administration des Affaires (en Anglais)” de l’ISB Sfax prépare les étudiants à l’emploi dans des entreprises ou des agences privées ou publiques. Les diplômés peuvent également devenir des entrepreneurs indépendants ou travailler dans des cabinets de conseils. Ils peuvent agir aussi bien localement qu’à l’échelle internationale. Perspectives professionnelles Voici quelques options de carrière pour ce diplômé : Chef d’entreprise (niveau local ou international) Gestionnaire Chef des opérations Consultant en gestion Gestionnaire de projet Opérateur indépendant d’entreprise En tant que diplômé du “Licence en Administration des Affaires (en Anglais)”, vous pouvez également poursuivre une carrière universitaire en vous inscrivant aux Mastères en comptabilité, en finance, en marke",
+    "pdf_links": [],
     "groupes_modules": [
       {
         "nom": "Employablity Rate",
@@ -630,14 +1074,15 @@
     "url_finale": "https://isb.tn/program/",
     "etab": "ISB",
     "titre": "Nos Programmes de Master en Tunisie - International School of Business",
-    "date_collecte": "2026-11-27",
-    "sha256": "ffa987295b1fb2025aad8a38223a586e5f4e698421b543de946678b04fc99f6b",
+    "date_collecte": "2026-12-27",
+    "sha256": "4fa416b2cd56c5a15bcac5b0408449e6e73bfd72df7794d7e1e3ab3c006e3df6",
     "type": "formation",
     "intro": null,
     "duree_annees": null,
     "frais": null,
     "acces": null,
     "debouches": null,
+    "pdf_links": [],
     "groupes_modules": [
       {
         "nom": "",
@@ -752,15 +1197,26 @@
     "url_finale": "https://isb.tn/mmd/",
     "etab": "ISB",
     "titre": "Mastère Marketing Digital | International School of Business",
-    "date_collecte": "2026-11-27",
-    "sha256": "c04bd942864e7f00c501e43c50e062b310b1450f6918f5ff48f0b0dbf0fa5a85",
+    "date_collecte": "2026-12-27",
+    "sha256": "00be3b6ccca5cfc8d3eff2cfca5b3a0c5e5436e6888f50f3c886e26d431d6374",
     "type": "formation",
     "intro": "les étudiants du Master en Digital Marketing apprennent les atouts de ce métier auprès des connaisseurs du domaine. Pour ceci, les cours sont assurés par des experts qui exercent le métier du digital depuis des années.",
     "duree_annees": 2,
     "frais": null,
     "acces": null,
     "debouches": null,
-    "groupes_modules": [],
+    "pdf_links": [
+      "https://isb.tn/wp-content/uploads/marketing-FR-WEB.pdf"
+    ],
+    "groupes_modules": [
+      {
+        "nom": "Tableau 1",
+        "modules": [
+          "Semestre 1",
+          "Introduction au Marketing Digital Branding: Image de marque Anglais des affaires 1 Création et animation graphique E-CRM Media Planning Digital (Création publicitaire) Marketing direct et e-mailing Analyse des outils quantitatifs en Marketing Marketing international"
+        ]
+      }
+    ],
     "sections": [
       "Master",
       "Français",
@@ -788,15 +1244,26 @@
     "url_finale": "https://isb.tn/program-mpc/",
     "etab": "ISB",
     "titre": "Mastère Professionnel en Comptabilité en Tunisie | ISB",
-    "date_collecte": "2026-11-27",
-    "sha256": "e8fd0382dae9a2c96bc867f7fcd0a53ad66388b509b702e7817b9cf9acacc529",
+    "date_collecte": "2026-12-27",
+    "sha256": "3f2a7ddd522587633d1d0bff2bbbc0947eafe09dce0771a5e76f94c08bff1e81",
     "type": "formation",
     "intro": "les étudiants du Master en Digital Marketing apprennent les atouts de ce métier auprès des connaisseurs du domaine. Pour ceci, les cours sont assurés par des experts qui exercent le métier du digital depuis des années.",
     "duree_annees": 2,
     "frais": null,
     "acces": null,
     "debouches": null,
-    "groupes_modules": [],
+    "pdf_links": [
+      "https://isb.tn/wp-content/uploads/MPC-WEB.pdf"
+    ],
+    "groupes_modules": [
+      {
+        "nom": "Tableau 1",
+        "modules": [
+          "Semestre 1",
+          "Normes internationales d’information financière -1- Évaluation et regroupements d’entreprises Droit des sociétés commerciales approfondi Fiscalité approfondie Marchés financiers et évaluation des actifs Contrôle de gestion (approfondi et stratégique) Économie internationale Anglais des affaires"
+        ]
+      }
+    ],
     "sections": [
       "Mastère Professionnel En Comptabilité",
       "Français",
@@ -823,14 +1290,15 @@
     "url_finale": "https://isa.tn/formations/",
     "etab": "ISA",
     "titre": "Formations - ISA",
-    "date_collecte": "2026-11-27",
-    "sha256": "0ac1f936256154597b64c07bbfec482c05669000941bc3154f826d8cee6aa104",
+    "date_collecte": "2026-12-27",
+    "sha256": "0a2e8c21d04dc139ea1d00e1879bdacb68a1dbdd4c00a6bf7fe04e37c213ff5d",
     "type": "autre",
     "intro": "L’Institut International de Technologie de Sfax (IIT), porté par l’ambition de la qualité et le souci de l’excellence, a su et pu se faire un nom et une renommée dans le monde universitaire national et international. Durant ces quelques années, IIT a acquiert une réputation de rigueur et notamment d’ouverture à l’international. La mission principale demeure celle de doter ses diplômés, grâce à la qualité des enseignements, et aux nombreuses certifications, des meilleures chances de faire face aux nouvelles exigences d’un monde professionnel internationalisé.",
     "duree_annees": null,
     "frais": null,
     "acces": null,
     "debouches": null,
+    "pdf_links": [],
     "groupes_modules": [],
     "sections": [
       "Accréditation",
@@ -847,15 +1315,38 @@
     "url_finale": "https://isa.tn/formation-en-architecture-en-tunisie-cursus-diplome-isa-sfax/",
     "etab": "ISA",
     "titre": "Formation en architecture en Tunisie | Cursus & Diplôme - ISA",
-    "date_collecte": "2026-11-27",
-    "sha256": "8532c3583a5f2f460dbaa894f3072f4c399cb56ad011462122259fe2d560a5fe",
-    "type": "autre",
+    "date_collecte": "2026-12-27",
+    "sha256": "af702afb50f0bc2338ae22f9cf0edff4b677c0f4a98e4492020f5c686b395cec",
+    "type": "formation",
     "intro": "Le processus de création de la filière « Architecture » au sein de l’IIT a été basé sur des études approfondies des besoins du marché de l’emploi. Les concertations ont été menées avec des professionnels du domaine tout en étant ouvert sur les expériences nationales et internationales dans l’enseignement de l’architecture notamment en s’inspirant du programme",
     "duree_annees": null,
     "frais": null,
     "acces": null,
     "debouches": null,
-    "groupes_modules": [],
+    "pdf_links": [],
+    "groupes_modules": [
+      {
+        "nom": "Tableau 1",
+        "modules": [
+          "CS1",
+          "CS2",
+          "CS3",
+          "CS4",
+          "CS5",
+          "CS6",
+          "CS7",
+          "CS8",
+          "CS9",
+          "CS10",
+          "CS11",
+          "CS12",
+          "CS13",
+          "CS14",
+          "CS15",
+          "CS16"
+        ]
+      }
+    ],
     "sections": [
       "",
       "",
@@ -870,14 +1361,15 @@
     "url_finale": "https://isa.tn/iit/",
     "etab": "ISA",
     "titre": "École d'architecture en Tunisie – À propos d'ISA Sfax",
-    "date_collecte": "2026-11-27",
-    "sha256": "1f1f731f2077a89d33832e1373819373d9ecbe1ed8511f73f3a14c5e309546b6",
+    "date_collecte": "2026-12-27",
+    "sha256": "f13d8a608a327b2c796f7c32f55e91ddabdc140a6effe91f2d3564677809f019",
     "type": "autre",
     "intro": "Des formations solides et concrètes en adéquation avec les réalités du marché du travail tunisien et étranger.",
     "duree_annees": null,
     "frais": null,
     "acces": null,
     "debouches": null,
+    "pdf_links": [],
     "groupes_modules": [],
     "sections": [
       "International School of Architecture (ISA)",
@@ -890,5 +1382,361 @@
       "Dr. Chafik Abid — Directeur général"
     ],
     "alertes": []
+  },
+  {
+    "url": "https://nau.tn/",
+    "url_finale": "https://nau.tn/",
+    "etab": "NAU",
+    "titre": "NAU",
+    "date_collecte": "2026-12-27",
+    "sha256": "a4b2f0ec27ff4ef55208dbe896491b49147d761c9d1519decf38aa45eaf896ec",
+    "type": "autre",
+    "intro": "Every day at the NAU Group is like a blessing with the active students and talented staff members around.",
+    "duree_annees": null,
+    "frais": null,
+    "acces": null,
+    "debouches": null,
+    "pdf_links": [],
+    "groupes_modules": [],
+    "sections": [
+      "North American Private University Co.",
+      "International Institute of Technology",
+      "International School of Business",
+      "IIT Section of Architecture",
+      "NAU Executive Training Institute",
+      "International Institute of Health Sciences",
+      "Dr. Chafik Abid — CEO"
+    ],
+    "alertes": [
+      "adresses e-mail non institutionnelles présentes sur la page (modèle de site ?) : ignorées"
+    ]
+  },
+  {
+    "url": "https://iit.tn/filieres-ingenieur/",
+    "url_finale": "https://iit.tn/filieres-ingenieur/",
+    "etab": "IIT",
+    "titre": "Filières Ingénieur IIT Sfax | Découvrez Nos Formations",
+    "date_collecte": "2026-12-27",
+    "sha256": "d3a286ac8c845a8caaaebed3df8a1a57d4342bb0ad3021b3f3e20542c9915420",
+    "type": "autre",
+    "intro": "Nous utilisons des cookies pour vous garantir la meilleure expérience sur notre site web. Si vous continuez à utiliser ce site, nous supposerons que vous en êtes satisfait.",
+    "duree_annees": null,
+    "frais": null,
+    "acces": null,
+    "debouches": null,
+    "pdf_links": [],
+    "groupes_modules": [],
+    "sections": [],
+    "alertes": []
+  },
+  {
+    "url": "https://iit.tn/test/",
+    "url_finale": "https://iit.tn/test/",
+    "etab": "IIT",
+    "titre": "ADMISSION",
+    "date_collecte": "2026-12-27",
+    "sha256": "481d024d7a00a73b656d1338b772564f4f71fa4d962f3539c2932c33c3b35be2",
+    "type": "autre",
+    "intro": "L’admission à l’IIT Sfax commence par une préinscription en ligne. Une commission pédagogique étudie ensuite votre dossier.",
+    "duree_annees": null,
+    "frais": null,
+    "acces": null,
+    "debouches": null,
+    "pdf_links": [],
+    "groupes_modules": [],
+    "sections": [],
+    "alertes": [
+      "adresses e-mail non institutionnelles présentes sur la page (modèle de site ?) : ignorées"
+    ]
+  },
+  {
+    "url": "https://iit.tn/test/inscription/",
+    "url_finale": "https://iit.tn/test/inscription/",
+    "etab": "IIT",
+    "titre": "Inscription IIT Sfax | Déposez Votre Demande d'Admission",
+    "date_collecte": "2026-12-27",
+    "sha256": "aff4d998ad961d7d5f4d3a75f6de5b408b5cc2f9ba38dd55dd1b3b9fc2acfe21",
+    "type": "autre",
+    "intro": "Inscription IIT Sfax : la préinscription en ligne est la manière la plus rapide de déposer votre demande d’admission à l’Institut International de Technologie de Sfax. Cliquez sur le bouton Pré-Inscription, puis remplissez le formulaire.",
+    "duree_annees": null,
+    "frais": null,
+    "acces": null,
+    "debouches": null,
+    "pdf_links": [],
+    "groupes_modules": [],
+    "sections": [
+      "Inscription à l’IIT Sfax : les étapes",
+      "Quelle formation choisir avant votre inscription ?",
+      "Vos données personnelles",
+      "Besoin d’aide pour l’inscription IIT Sfax ?"
+    ],
+    "alertes": []
+  },
+  {
+    "url": "https://iit.tn/test/guide-etudiants-reglement-interieur/",
+    "url_finale": "https://iit.tn/test/guide-etudiants-reglement-interieur/",
+    "etab": "IIT",
+    "titre": "Règlement Intérieur IIT Sfax | Guide Étudiant",
+    "date_collecte": "2026-12-27",
+    "sha256": "c3cb8c3cb6013755e8f6cffd9284d7f25c869bef5dffdab7f2eafc0d1a9eafb2",
+    "type": "autre",
+    "intro": "Le règlement intérieur de l’IIT Sfax fixe les règles de la vie à l’institut. Vous pouvez le lire directement sur cette page. Il concerne notamment les absences, les examens, les rattrapages, les obligations financières et les conditions de réussite. Seul le document officiel fait foi : lisez-le donc en entier.",
+    "duree_annees": null,
+    "frais": null,
+    "acces": null,
+    "debouches": null,
+    "pdf_links": [],
+    "groupes_modules": [],
+    "sections": [
+      "Règlement intérieur IIT Sfax : le guide de l’étudiant",
+      "Quand lire le règlement intérieur de l’IIT ?",
+      "Comment consulter le document ?",
+      "Les pages utiles aux étudiants",
+      "Une question sur le règlement intérieur de l’IIT Sfax ?"
+    ],
+    "alertes": []
+  },
+  {
+    "url": "https://isb.tn/program-lba/",
+    "url_finale": "https://isb.tn/program-lba/",
+    "etab": "ISB",
+    "titre": "Licence Business Administration | International School of Business",
+    "date_collecte": "2026-12-27",
+    "sha256": "d2f4ddea2911dd6ca3c3ff5873de965c3b88f5564e683c8b85eedaec3b3bda01",
+    "type": "formation",
+    "intro": "Cette licence permet aux étudiants d’acquérir une formation spécialisée dans le domaine de management. Les cours concilient entre l’enseignement des fondements théoriques et les activités pratiques telles que les études de cas d’entreprise réelles, simulation de situation d’entreprise, stage et projet de fin d’étude. En effet, au-delà de la maîtrise des outils, cette formation entend également développer une ouverture d’esprit, et une capacité d’analyse critique et aptitudes personnelles d’autoformation indispensables pour exercer des métiers en constante évolution.",
+    "duree_annees": 3,
+    "frais": null,
+    "acces": null,
+    "debouches": null,
+    "pdf_links": [
+      "https://isb.tn/wp-content/uploads/LBA-WEB.pdf"
+    ],
+    "groupes_modules": [
+      {
+        "nom": "Tableau 1",
+        "modules": [
+          "Semestre 1",
+          "Principles of Management I Financial Accounting I Microeconomics Mathematics I Introduction to law Financial mathematics Professional French I Study Skills Digital Skills I"
+        ]
+      }
+    ],
+    "sections": [
+      "License in Business",
+      "Anglais",
+      "180",
+      "15 Septembre",
+      "Autres Licences :",
+      "Licence Nationale En Gestion",
+      "Licence En Business Intelligence",
+      "License in Business Administration",
+      "Découvrez votre avenir avec l’ISB",
+      "Brochure Licence Nationale En Gestion",
+      "Prenez votre avenir en main ...",
+      "Brochure License in Business Administration",
+      "The First and only LBA Program in Sfax – Tunisia",
+      "Brochure Master Digital Marketing",
+      "» Digitalisez la Réalité… «"
+    ],
+    "alertes": [
+      "adresses e-mail non institutionnelles présentes sur la page (modèle de site ?) : ignorées"
+    ]
+  },
+  {
+    "url": "https://isb.tn/program-mba/",
+    "url_finale": "https://isb.tn/program-mba/",
+    "etab": "ISB",
+    "titre": "MBA en Tunisie | International School of Business – ISB Sfax",
+    "date_collecte": "2026-12-27",
+    "sha256": "21777a7cd1a2e3f560f0654bd5a98702a1ec1c244cb9e24faeba9453f349bf0b",
+    "type": "formation",
+    "intro": "les étudiants du Master en Digital Marketing apprennent les atouts de ce métier auprès des connaisseurs du domaine. Pour ceci, les cours sont assurés par des experts qui exercent le métier du digital depuis des années.",
+    "duree_annees": 2,
+    "frais": null,
+    "acces": null,
+    "debouches": null,
+    "pdf_links": [
+      "https://isb.tn/wp-content/uploads/flyer-MBA-copie.pdf"
+    ],
+    "groupes_modules": [
+      {
+        "nom": "Tableau 1",
+        "modules": [
+          "Semestre 1",
+          "Business Foundations Business English Business Economics Financial Accounting Financial Management Business Statistics Marketing Management Conflict Management and Negotiations"
+        ]
+      }
+    ],
+    "sections": [
+      "Master of Business",
+      "Anglais",
+      "120",
+      "01 Octobre",
+      "Autres Mastères :",
+      "Master Marketing Digital Fr",
+      "Licence En Business Intelligence",
+      "License in Business Administration",
+      "Découvrez votre avenir avec l’ISB",
+      "Brochure Licence Nationale En Gestion",
+      "Prenez votre avenir en main ...",
+      "Brochure License in Business Administration",
+      "The First and only LBA Program in Sfax – Tunisia",
+      "Brochure Master Digital Marketing",
+      "» Digitalisez la Réalité… «"
+    ],
+    "alertes": [
+      "adresses e-mail non institutionnelles présentes sur la page (modèle de site ?) : ignorées"
+    ]
+  },
+  {
+    "url": "https://isb.tn/program-minf/",
+    "url_finale": "https://isb.tn/program-minf/",
+    "etab": "ISB",
+    "titre": "Mastère Finance & Ingénierie Financière | ISB Sfax",
+    "date_collecte": "2026-12-27",
+    "sha256": "31c9c664e6727fe6d004cc2ff9639dfca01a4120c316d50737f9a8e38df974bf",
+    "type": "formation",
+    "intro": "Le mastère finance d’entreprise et ingénierie financière de l’ISB à Sfax prépare les étudiants aux métiers de la finance et à des fonctions à responsabilité. Cette formation en finance et ingénierie financière associe enseignements académiques et applications pratiques. Elle propose une option finance digitale.",
+    "duree_annees": null,
+    "frais": null,
+    "acces": "Pour intégrer ce mastère professionnel, option finance digitale, le candidat doit être titulaire d’une licence ou d’une maîtrise en gestion, finance ou comptabilité, ou d’un diplôme jugé équivalent. Tout d’abord, la commission du mastère examine le dossier de candidature. Le candidat est ensuite invité à un entretien de sélection. Enfin, la décision d’admission repose sur l’examen du dossier et cet entretien. 1ère année 2ème année",
+    "debouches": "Le mastère finance d’entreprise et ingénierie financière prépare notamment aux métiers suivants : Ingénieur financier. Auditeur financier. Gestionnaire des risques financiers (Risk Manager). Analyste financier ou analyste crédit. Gestionnaire de portefeuille. Inspecteur de banque. Chargé d’affaires en ingénierie financière. Chargé de mission en fusions-acquisitions. Avec l’expérience, les diplômés peuvent également évoluer vers des fonctions de directeur financier. Enfin, l’option finance digitale ouvre des perspectives dans les entreprises de la FinTech ou dans la création d’une startup spécialisée.",
+    "pdf_links": [
+      "https://isb.tn/wp-content/uploads/flyer-Master-Finance-1.pdf"
+    ],
+    "groupes_modules": [
+      {
+        "nom": "Conditions d’admission au mastère en finance et ingénierie financière",
+        "modules": [
+          "1ère année",
+          "2ème année"
+        ]
+      },
+      {
+        "nom": "Semestre 4",
+        "modules": [
+          "Économie contemporaine*",
+          "Droit des affaires",
+          "Fiscalité des instruments financiers",
+          "Anglais des affaires 1*",
+          "Communication des affaires 1*",
+          "Décision d’investissement et de financement",
+          "Diagnostic financier et Gestion de trésorerie",
+          "Management et CG",
+          "Microstructure et organisation des marchés financiers",
+          "Financement des opérations du commerce international",
+          "Finance internationale",
+          "Gestion de portefeuille",
+          "Analyse boursière",
+          "Anglais des affaires 2*",
+          "Communication des affaires 2*",
+          "Simulation en salle de marché de change*",
+          "Modélisation financière : VBA Excel*",
+          "Progiciels statistiques appliqués à la finance*",
+          "Finance islamique",
+          "Assurance",
+          "Évaluation des entreprises",
+          "Gestion des risques financiers",
+          "Gestion des produits dérivés",
+          "Ingénierie financière",
+          "Gestion bancaire",
+          "Modélisation financière : PYTHON pour finance*",
+          "FINTECH : Big data, Artificial Intelligence, Blockchain*",
+          "Leadership*",
+          "Méthodologie de recherche*",
+          "Financial Business Plan*",
+          "Cas de synthèse en Comptabilité",
+          "Audit financier et éthique professionnelle",
+          "Commissariat aux comptes",
+          "Gestion et management des systèmes d’information",
+          "Droit des affaires",
+          "Fiscalité",
+          "Finance"
+        ]
+      },
+      {
+        "nom": "Découvrez votre avenir avec l’ISB",
+        "modules": [
+          "Peut-on étudier la Finance Digitale et la FinTech en Tunisie ?",
+          "Admission",
+          "Espace étudiant",
+          "Actualités",
+          "International",
+          "Vidéothéque",
+          "Visite virtuelle du Campus 3D"
+        ]
+      }
+    ],
+    "sections": [
+      "Mastère Professionnel En Finance D’entreprise",
+      "Français",
+      "120",
+      "16 Septembre",
+      "Mastère finance d’entreprise et ingénierie financière à l’ISB Sfax",
+      "Une formation tournée vers la pratique",
+      "Un mastère en ingénierie financière en Tunisie",
+      "Étudier la finance digitale à Sfax",
+      "Conditions d’admission au mastère en finance et ingénierie financière",
+      "Semestre 1",
+      "Semestre 2",
+      "Semestre 3",
+      "Semestre 4",
+      "Une ouverture sur les études à l’international",
+      "Les débouchés professionnels en finance",
+      "Découvrez votre avenir avec l’ISB",
+      "Brochure Licence Nationale En Gestion",
+      "Prenez votre avenir en main ...",
+      "Brochure License in Business Administration",
+      "The First and only LBA Program in Sfax – Tunisia"
+    ],
+    "alertes": [
+      "adresses e-mail non institutionnelles présentes sur la page (modèle de site ?) : ignorées"
+    ]
+  },
+  {
+    "url": "https://isb.tn/program-msf/",
+    "url_finale": "https://isb.tn/program-msf/",
+    "etab": "ISB",
+    "titre": "Master of Science in Finance | International School of Business",
+    "date_collecte": "2026-12-27",
+    "sha256": "dc14b7c704b813ecf90ccbe6229119cadda4e927b3c72ad30bb6b0908e1e9343",
+    "type": "formation",
+    "intro": "“Embrace the evolving landscape of finance with cutting-edge skills and knowledge”",
+    "duree_annees": 2,
+    "frais": null,
+    "acces": null,
+    "debouches": null,
+    "pdf_links": [
+      "https://isb.tn/wp-content/uploads/flyer-MSC-in-finance.pdf"
+    ],
+    "groupes_modules": [
+      {
+        "nom": "Tableau 1",
+        "modules": [
+          "Semestre 1",
+          "Contemporary Economy Business Law Taxation of Financial Instruments Business English 1 Business Communication 1 Investment And Financing Decision Financial Diagnosis and Cash Management Management Control Market Microstructure International Trade Finance"
+        ]
+      }
+    ],
+    "sections": [
+      "Master of Science",
+      "Anglais",
+      "120",
+      "01 Octobre",
+      "Autres Mastères :",
+      "Master Marketing Digital Fr",
+      "Licence En Business Intelligence",
+      "License in Business Administration",
+      "Découvrez votre avenir avec l’ISB",
+      "Brochure Licence Nationale En Gestion",
+      "Prenez votre avenir en main ...",
+      "Brochure License in Business Administration",
+      "The First and only LBA Program in Sfax – Tunisia",
+      "Brochure Master Digital Marketing",
+      "» Digitalisez la Réalité… «"
+    ],
+    "alertes": [
+      "adresses e-mail non institutionnelles présentes sur la page (modèle de site ?) : ignorées"
+    ]
   }
 ]
