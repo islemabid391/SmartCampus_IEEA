@@ -87,6 +87,7 @@ describe("Reprise automatique quand la conversation n'existe plus côté serveur
     window.localStorage.setItem("smartcampus_guest_conversations", JSON.stringify([{ id: 5 }]));
     const { calls } = mockBackend({
       "GET /health": () => json({ status: "ok" }),
+      "GET /sessions/me": () => json({ statut: "active" }),
       "GET /conversations/5/messages": () => json([{ id: 1, role: "user", contenu: "Bonjour" }]),
     });
     afficherApp();

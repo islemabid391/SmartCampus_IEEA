@@ -92,7 +92,7 @@ from app.api.v1.endpoints import equivalences
 api_router.include_router(equivalences.router)
 
 # Responsables : consultation et décision sur les rapports d'équivalence (SA-72)
-api_router.include_router(equivalences.router)
+# (le routeur candidat est déjà inclus ci-dessus : l'inclure deux fois dupliquait ses routes)
 api_router.include_router(equivalences.responsable_router)
 
 from app.api.v1.endpoints import banque_entretien

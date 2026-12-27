@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { ApiError } from "@/src/lib/api";
 import { getMe, login, register } from "@/src/lib/auth";
 import {
@@ -38,6 +38,7 @@ function pluriel(n: number, mot: string): string {
 
 export function AuthFlow({ initialMode = "signin", reason, onSuccess, onCancel }: AuthFlowProps) {
   const router = useRouter();
+  const pathname = usePathname();
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [step, setStep] = useState<"form" | "rattachement">("form");
   const [prenom, setPrenom] = useState("");
@@ -74,7 +75,10 @@ export function AuthFlow({ initialMode = "signin", reason, onSuccess, onCancel }
       try {
         const me = await getMe();
         if (me.role?.toLowerCase().trim() === "responsable") {
-          window.location.replace("/backoffice");
+          // Le responsable n'a pas de conversation visiteur à rattacher : il rejoint son espace,
+          // sauf s'il s'est connecté depuis une page de cet espace (il y reste).
+          onSuccess({ attached: 0 });
+          if (!/^\/(backoffice|dashboard)(\/|$)/.test(pathname ?? "")) router.push("/backoffice");
           return;
         }
       } catch {

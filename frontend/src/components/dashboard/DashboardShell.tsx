@@ -57,6 +57,14 @@ export function DashboardShell({ actif, titre, intro, children }: Props) {
                   </li>
                 ))}
               </ul>
+              <h2 className="sc-rail-heading">Gestion</h2>
+              <ul className="sc-shortcuts">
+                <li>
+                  <Link href="/backoffice" onClick={() => setRailOpen(false)}>
+                    Gestion académique
+                  </Link>
+                </li>
+              </ul>
             </div>
           </nav>
 

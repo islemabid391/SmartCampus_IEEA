@@ -1,4 +1,5 @@
 import { apiFetch } from "./api";
+import { messageErreur as traduireErreur } from "./erreurs";
 
 export type Etablissement = { id: number; code: string; nom: string };
 
@@ -100,6 +101,7 @@ export function formaterDate(iso: string | null): string | null {
     : d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
 }
 
+/** Message d'erreur lisible : même traduction que le reste de l'application (voir lib/erreurs). */
 export function messageErreur(e: unknown): string {
-  return e instanceof Error && e.message ? e.message : "Une erreur est survenue.";
+  return traduireErreur(e, "public");
 }

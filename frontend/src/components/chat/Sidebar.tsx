@@ -90,12 +90,17 @@ export function Sidebar({
             <li>
               <Link href="/orientation">Orientation personnalisée</Link>
             </li>
-            <li>
-              <Link href="/preinscription">Préinscription</Link>
-            </li>
-            <li>
-              <Link href="/rendez-vous">Prendre rendez-vous</Link>
-            </li>
+            {/* Démarches candidat : inutiles (et refusées par l'API) pour un compte responsable. */}
+            {user?.role !== "responsable" && (
+              <>
+                <li>
+                  <Link href="/preinscription">Préinscription</Link>
+                </li>
+                <li>
+                  <Link href="/rendez-vous">Prendre rendez-vous</Link>
+                </li>
+              </>
+            )}
           </ul>
 
           {user?.role === "responsable" && (
@@ -107,6 +112,9 @@ export function Sidebar({
                 </li>
                 <li>
                   <Link href="/dashboard/suivi">Suivi du traitement</Link>
+                </li>
+                <li>
+                  <Link href="/backoffice">Gestion académique</Link>
                 </li>
               </ul>
             </>

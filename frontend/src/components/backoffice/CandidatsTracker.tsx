@@ -6,10 +6,14 @@ import {
   annulerRendezVous,
   confirmerRendezVous,
   type CandidatSuiviItem,
+  type FormationItem,
 } from "@/src/lib/backoffice";
+import { messageErreur } from "@/src/lib/erreurs";
 
 interface CandidatsTrackerProps {
   candidats: CandidatSuiviItem[];
+  /** Sert à afficher le nom de la formation quand l'API ne renvoie que son identifiant. */
+  formations?: FormationItem[];
 }
 
 function extractRdvNumericId(id: string): number | null {
@@ -19,19 +23,25 @@ function extractRdvNumericId(id: string): number | null {
   return Number.isSafeInteger(num) && num > 0 ? num : null;
 }
 
-export function CandidatsTracker({ candidats }: CandidatsTrackerProps) {
+function nommerFormation(item: CandidatSuiviItem, formations: FormationItem[]): CandidatSuiviItem {
+  const id = /^Formation #(\d+)$/.exec(item.formation)?.[1];
+  const nom = id ? formations.find((f) => f.id === Number(id))?.titre : undefined;
+  return nom ? { ...item, formation: nom } : item;
+}
+
+export function CandidatsTracker({ candidats, formations = [] }: CandidatsTrackerProps) {
   const [overrides, setOverrides] = useState<Record<string, string>>({});
   const [filterSource, setFilterSource] = useState<string>("all");
   const [query, setQuery] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{ type: "ok" | "erreur"; texte: string } | null>(null);
 
   const rows = useMemo(
     () =>
-      candidats.map((item) =>
-        overrides[item.id] ? { ...item, etat: overrides[item.id] } : item
-      ),
-    [candidats, overrides]
+      candidats
+        .map((item) => nommerFormation(item, formations))
+        .map((item) => (overrides[item.id] ? { ...item, etat: overrides[item.id] } : item)),
+    [candidats, formations, overrides]
   );
 
   const filtered = useMemo(() => {
@@ -47,13 +57,10 @@ export function CandidatsTracker({ candidats }: CandidatsTrackerProps) {
     });
   }, [rows, filterSource, query]);
 
-  async function handleRdvAction(
-    item: CandidatSuiviItem,
-    action: "confirmer" | "annuler"
-  ) {
+  async function handleRdvAction(item: CandidatSuiviItem, action: "confirmer" | "annuler") {
     const numericId = extractRdvNumericId(item.id);
     if (!numericId) {
-      setFeedback("Identifiant de rendez-vous invalide.");
+      setFeedback({ type: "erreur", texte: "Identifiant de rendez-vous invalide." });
       return;
     }
     setBusyId(item.id);
@@ -66,11 +73,9 @@ export function CandidatsTracker({ candidats }: CandidatsTrackerProps) {
       }
       const nextEtat = action === "confirmer" ? "confirme" : "annule";
       setOverrides((prev) => ({ ...prev, [item.id]: nextEtat }));
-      setFeedback(
-        `Rendez-vous ${action === "confirmer" ? "confirmé" : "annulé"}.`
-      );
+      setFeedback({ type: "ok", texte: `Rendez-vous ${action === "confirmer" ? "confirmé" : "annulé"}.` });
     } catch (err) {
-      setFeedback(err instanceof Error ? err.message : "Action impossible.");
+      setFeedback({ type: "erreur", texte: messageErreur(err) });
     } finally {
       setBusyId(null);
     }
@@ -89,10 +94,7 @@ export function CandidatsTracker({ candidats }: CandidatsTrackerProps) {
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Filtrer par candidat, formation ou état…"
         />
-        <select
-          value={filterSource}
-          onChange={(e) => setFilterSource(e.target.value)}
-        >
+        <select value={filterSource} onChange={(e) => setFilterSource(e.target.value)}>
           <option value="all">Tous les types</option>
           <option value="rendez-vous">Rendez-vous</option>
           <option value="equivalence">Équivalences</option>
@@ -100,7 +102,11 @@ export function CandidatsTracker({ candidats }: CandidatsTrackerProps) {
         </select>
       </div>
 
-      {feedback && <p className="bo-note">{feedback}</p>}
+      {feedback && (
+        <p className={feedback.type === "ok" ? "bo-note" : "bo-error"} role={feedback.type === "ok" ? "status" : "alert"}>
+          {feedback.texte}
+        </p>
+      )}
 
       {filtered.length === 0 ? (
         <p className="bo-muted">Aucun dossier à afficher pour le moment.</p>
@@ -120,9 +126,7 @@ export function CandidatsTracker({ candidats }: CandidatsTrackerProps) {
               {filtered.map((item) => {
                 const isRdv = item.source === "rendez-vous";
                 const isFinal =
-                  item.etat === "confirme" ||
-                  item.etat === "annule" ||
-                  item.etat === "realise";
+                  item.etat === "confirme" || item.etat === "annule" || item.etat === "realise";
                 const isBusy = busyId === item.id;
                 return (
                   <tr key={item.id}>
