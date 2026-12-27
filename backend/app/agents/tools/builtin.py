@@ -13,10 +13,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
+import re
 from typing import Any, Literal
 
 from pydantic import Field, model_validator
-
 
 from app.agents.tools.base import (
     NiveauAction,
@@ -37,7 +37,7 @@ from app.services.tarif_service import get_tarifs_officiels
 
 # --- Rôles et workflows (valeurs alignées sur WorkflowId de l'architecture) -----------
 
-ROLE_VISITEUR = "visiteur"  # session anonyme : pas de compte, donc absent de core.roles.Role
+ROLE_VISITEUR = "visiteur"
 ROLES_CHAT = frozenset({ROLE_VISITEUR, Role.CANDIDAT})
 
 WF_PROFIL = "profil"
@@ -48,10 +48,9 @@ WF_SUIVI = "suivi"
 
 TIMEOUT_LECTURE_S = 5.0
 LONGUEUR_TEXTE_MAX = 800
-# Conditions d'admission : texte officiel à citer en entier (listes de licences admises).
 LONGUEUR_CONDITION_MAX = 1500
 MAX_CANDIDATS_AMBIGUS = 5
-MAX_SPECIALITES = 6        # par formation dans une liste
+MAX_SPECIALITES = 6
 
 # --- Arguments -----------------------------------------------------------------------
 
@@ -65,12 +64,14 @@ class ArgsListeFormations(OutilEntree):
         default=None, description="Cycle d'études : licence, prepa, ingenieur ou autre"
     )
     etablissement: str | None = Field(
-        
-        default=None, max_length=20,
-        description="Code de l'établissement (par exemple IIT, ISB ou ISA)",
+        default=None,
+        max_length=40,
+        description="Code(s) d'établissement (ex. IIT, ISB, ISA ou 'ISB,ISA')",
     )
     recherche: str | None = Field(
-        default=None, min_length=2, max_length=100,
+        default=None,
+        min_length=2,
+        max_length=100,
         description="Domaine cité par le candidat (ex. informatique, gestion, génie civil), sinon vide",
     )
 
@@ -80,7 +81,9 @@ class ArgsFormation(OutilEntree):
         default=None, gt=0, description="Identifiant de la formation, s'il est connu"
     )
     formation: str | None = Field(
-        default=None, min_length=2, max_length=120,
+        default=None,
+        min_length=2,
+        max_length=120,
         description="Nom ou code de la formation, tel que cité par le candidat",
     )
 
@@ -101,6 +104,17 @@ class _Resolution:
     candidats: tuple[tuple[Formation, Etablissement], ...] = ()
 
 
+def _normaliser_alias_formation(texte: str) -> str | None:
+    t = re.sub(r"\s+", " ", texte.strip().lower())
+    if any(k in t for k in ("ingenieur", "ingénieur", "ing ", "cycle ing")):
+        return "ingenieur"
+    if any(k in t for k in ("prepa", "prépa", "preparatoire", "préparatoire")):
+        return "prepa"
+    if "licence" in t or "license" in t:
+        return "licence"
+    return None
+
+
 def _resoudre_formation(db: Any, args: ArgsFormation) -> _Resolution:
     """Retrouve UNE formation publiée à partir d'un identifiant ou d'un nom."""
     if args.formation_id is not None:
@@ -110,12 +124,23 @@ def _resoudre_formation(db: Any, args: ArgsFormation) -> _Resolution:
     texte = (args.formation or "").strip()
     if not texte:
         return _Resolution(None, None)
+
     trouvees = catalogue_service.rechercher_formations_par_nom(db, texte, MAX_CANDIDATS_AMBIGUS)
     exactes = [t for t in trouvees if texte.lower() in (t[0].nom.lower(), t[0].code.lower())]
     if len(exactes) == 1:
         trouvees = exactes
     if len(trouvees) == 1:
         return _Resolution(trouvees[0][0], trouvees[0][1])
+
+    if not trouvees:
+        cycle_alias = _normaliser_alias_formation(texte)
+        if cycle_alias:
+            par_cycle = catalogue_service.lister_formations_publiees(db, cycle=cycle_alias)
+            if len(par_cycle) == 1:
+                return _Resolution(par_cycle[0][0], par_cycle[0][1])
+            if par_cycle:
+                return _Resolution(None, None, tuple(par_cycle[:MAX_CANDIDATS_AMBIGUS]))
+
     return _Resolution(None, None, tuple(trouvees))
 
 
@@ -155,7 +180,6 @@ def _court(texte: str | None, limite: int = LONGUEUR_TEXTE_MAX) -> str | None:
 
 
 def _nombre(valeur: Decimal | None) -> int | float | None:
-    """Décimal SQL vers nombre JSON : 5200.00 devient 5200, 12.50 reste 12.5."""
     if valeur is None:
         return None
     return int(valeur) if valeur == valeur.to_integral_value() else float(valeur)
@@ -176,14 +200,15 @@ NOM_ETAT = "lire_etat_dossier"
 NOM_RECOMMANDER = "recommander_formations"
 
 
-def _fiches_liste(db: Any, lignes: list[tuple[Formation, Etablissement]],
-                  lien: str | None = None) -> list[dict[str, Any]]:
+def _fiches_liste(
+    db: Any, lignes: list[tuple[Formation, Etablissement]], lien: str | None = None
+) -> list[dict[str, Any]]:
     """Résumé de chaque formation + ses spécialités (sans tarif ni condition : SA-65)."""
     specialites = catalogue_service.get_specialites_par_formation(db, [f.id for f, _ in lignes])
     fiches = []
     for f, e in lignes:
         fiche = _resume_formation(f, e)
-        if specialites.get(f.id):                # pas de liste vide : le LLM écrirait « non spécifiées »
+        if specialites.get(f.id):
             fiche["specialites"] = specialites[f.id][:MAX_SPECIALITES]
         if lien:
             fiche["lien_avec_le_domaine"] = lien
@@ -192,25 +217,59 @@ def _fiches_liste(db: Any, lignes: list[tuple[Formation, Etablissement]],
 
 
 def _lister_formations(ctx: ToolContext, args: ArgsListeFormations) -> ToolResult:
-    if args.recherche:
-        principales, liees = catalogue_service.lister_formations_par_domaine(
-            ctx.db, args.recherche, cycle=args.cycle, etablissement_code=args.etablissement
-        )
+    codes = [
+        c.strip().upper()
+        for c in re.split(r"[,;/|\s]+", args.etablissement or "")
+        if c.strip()
+    ]
+
+    if len(codes) > 1:
+        principales: list[tuple[Formation, Etablissement]] = []
+        liees: list[tuple[Formation, Etablissement]] = []
+        vus: set[int] = set()
+        for code in codes:
+            if args.recherche:
+                p, l = catalogue_service.lister_formations_par_domaine(
+                    ctx.db, args.recherche, cycle=args.cycle, etablissement_code=code
+                )
+            else:
+                p = catalogue_service.lister_formations_publiees(
+                    ctx.db, cycle=args.cycle, etablissement_code=code
+                )
+                l = []
+            for f, e in p:
+                if f.id not in vus:
+                    vus.add(f.id)
+                    principales.append((f, e))
+            for f, e in l:
+                if f.id not in vus:
+                    vus.add(f.id)
+                    liees.append((f, e))
     else:
-        principales = catalogue_service.lister_formations_publiees(
-            ctx.db, cycle=args.cycle, etablissement_code=args.etablissement
-        )
-        liees = []
+        etab_code = codes[0] if codes else args.etablissement
+        if args.recherche:
+            principales, liees = catalogue_service.lister_formations_par_domaine(
+                ctx.db, args.recherche, cycle=args.cycle, etablissement_code=etab_code
+            )
+        else:
+            principales = catalogue_service.lister_formations_publiees(
+                ctx.db, cycle=args.cycle, etablissement_code=etab_code
+            )
+            liees = []
+
     if not principales and not liees:
         domaine = f" dans le domaine « {args.recherche} »" if args.recherche else ""
-        return ToolResult.vide(NOM_LISTER, f"Aucune formation publiée ne correspond à ces critères{domaine}.")
-    # Une seule liste : un petit modèle recopie une liste complète, mais ignore souvent
-    # un second groupe. Chaque fiche dit si le domaine est dans le nom ou seulement lié.
+        return ToolResult.vide(
+            NOM_LISTER, f"Aucune formation publiée ne correspond à ces critères{domaine}."
+        )
+
     if args.recherche:
-        formations = (_fiches_liste(ctx.db, principales, "dans le nom de la formation")
-                      + _fiches_liste(ctx.db, liees, "formation liée (le domaine est dans sa description)"))
+        formations = _fiches_liste(ctx.db, principales, "dans le nom de la formation") + _fiches_liste(
+            ctx.db, liees, "formation liée (le domaine est dans sa description)"
+        )
     else:
         formations = _fiches_liste(ctx.db, principales)
+
     donnees: dict[str, Any] = {"formations": formations, "nombre": len(formations)}
     if liees:
         donnees["note"] = (
@@ -219,6 +278,8 @@ def _lister_formations(ctx: ToolContext, args: ArgsListeFormations) -> ToolResul
         )
     toutes = principales + liees
     return ToolResult.ok(NOM_LISTER, donnees, [_source_formation(f) for f, _ in toutes])
+
+
 def _consulter_formation(ctx: ToolContext, args: ArgsFormation) -> ToolResult:
     res = _resoudre_formation(ctx.db, args)
     if (echec := _non_resolue(NOM_FORMATION, res)) is not None:
@@ -313,7 +374,6 @@ def _consulter_passerelles(ctx: ToolContext, args: ArgsFormation) -> ToolResult:
 
 
 def _conversation_appartient(conversation: Any, ctx: ToolContext) -> bool:
-    """Contrôle d'accès refait dans l'outil, même si l'endpoint l'a déjà fait."""
     par_session = ctx.session_id is not None and conversation.session_id == ctx.session_id
     par_compte = ctx.utilisateur_id is not None and conversation.utilisateur_id == ctx.utilisateur_id
     return par_session or par_compte
@@ -323,7 +383,7 @@ def _lire_etat_dossier(ctx: ToolContext, args: ArgsAucun) -> ToolResult:
     conversation = ctx.db.get(Conversation, ctx.conversation_id) if ctx.conversation_id else None
     if conversation is None or not _conversation_appartient(conversation, ctx):
         return ToolResult.echec(NOM_ETAT, StatutOutil.REFUSE, "Conversation introuvable ou non autorisée.")
-    manquantes = orientation_service.champs_manquants(memoire_service.get_memoire(conversation))   # SA-66
+    manquantes = orientation_service.champs_manquants(memoire_service.get_memoire(conversation))
     return ToolResult.ok(
         NOM_ETAT,
         {
@@ -333,12 +393,8 @@ def _lire_etat_dossier(ctx: ToolContext, args: ArgsAucun) -> ToolResult:
         },
     )
 
-def _profil_candidat(ctx: ToolContext, conversation: Any) -> dict:
-    """Profil utilisé pour l'orientation : UNIQUEMENT ce qui a été dit dans cette conversation.
 
-    Le profil enregistré sur le compte n'est jamais chargé : si quelqu'un discute depuis le
-    compte d'un autre étudiant, la conversation ne doit pas révéler ni utiliser ses informations.
-    """
+def _profil_candidat(ctx: ToolContext, conversation: Any) -> dict:
     return memoire_service.get_memoire(conversation)
 
 
@@ -360,7 +416,7 @@ def _recommander_formations(ctx: ToolContext, args: ArgsAucun) -> ToolResult:
     profil = _profil_candidat(ctx, conversation)
     resultat = orientation_service.recommander(ctx.db, profil)
 
-    if not resultat.complet:                      # SA-66 : profil incomplet → une question
+    if not resultat.complet:
         return ToolResult(
             outil=NOM_RECOMMANDER,
             statut=StatutOutil.CLARIFICATION_REQUISE,
@@ -391,6 +447,7 @@ def _recommander_formations(ctx: ToolContext, args: ArgsAucun) -> ToolResult:
     sources = [_source_formation(ev.formation) for ev in resultat.recommandations]
     return ToolResult.ok(NOM_RECOMMANDER, donnees, sources)
 
+
 # --- Déclarations --------------------------------------------------------------------
 
 
@@ -413,8 +470,11 @@ OUTILS_LECTURE: tuple[ToolSpec, ...] = (
         NOM_LISTER,
         "Liste les formations publiées d'un établissement, d'un cycle ou d'un domaine (ex. informatique). "
         "À utiliser quand le candidat demande ce qui existe, sans viser une formation précise.",
-        ("Quelles formations proposez-vous à l'ISB ?", "chnowa el formations elli 3andkom ?",
-         "Quelles formations en informatique ?"),
+        (
+            "Quelles formations proposez-vous à l'ISB ?",
+            "chnowa el formations elli 3andkom ?",
+            "Quelles formations en informatique ?",
+        ),
         ArgsListeFormations,
         (WF_RAG, WF_ORIENTATION),
         _lister_formations,
@@ -464,7 +524,7 @@ OUTILS_LECTURE: tuple[ToolSpec, ...] = (
         (WF_PROFIL, WF_ORIENTATION, WF_ADMISSION, WF_SUIVI),
         _lire_etat_dossier,
     ),
-        _spec(
+    _spec(
         NOM_RECOMMANDER,
         "Recommande 2 à 3 formations publiées selon le profil du candidat (diplôme, niveau, domaine, "
         "objectif), avec les raisons et les prérequis. Demande l'information manquante si le profil "
@@ -478,12 +538,8 @@ OUTILS_LECTURE: tuple[ToolSpec, ...] = (
 
 
 def construire_registre(outils_autorises: frozenset[str] | set[str] | None = None) -> ToolRegistry:
-    """Registre contenant les outils de lecture. Les outils d'écriture viendront avec SA-63.
-
-    outils_autorises (SA-67) : seuls ces outils sont enregistrés ; un outil désactivé n'est
-    donc ni proposé au LLM ni exécutable. None = tous les outils.
-    """
-    from app.agents.tools.demarches import OUTILS_DEMARCHES   # SA-76 (import tardif : évite un cycle)
+    """Registre contenant les outils de lecture. Les outils d'écriture viendront avec SA-63."""
+    from app.agents.tools.demarches import OUTILS_DEMARCHES
 
     registre = ToolRegistry()
     for spec in (*OUTILS_LECTURE, *OUTILS_DEMARCHES):

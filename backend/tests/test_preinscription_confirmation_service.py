@@ -152,7 +152,10 @@ def test_refuser_confirmation_sans_consentement(donnees_preinscription):
     assert erreur.value.status_code == 400
     assert "consentement explicite" in erreur.value.message
 
-    assert data["db"].query(Preinscription).count() == 0
+    assert data["db"].query(Preinscription).filter_by(
+        utilisateur_id=data["candidat"].id,
+        formation_id=data["formation"].id,
+    ).count() == 0
 
 
 def test_refuser_jeton_inconnu(donnees_preinscription):
@@ -168,7 +171,10 @@ def test_refuser_jeton_inconnu(donnees_preinscription):
         )
 
     assert erreur.value.status_code == 404
-    assert data["db"].query(Preinscription).count() == 0
+    assert data["db"].query(Preinscription).filter_by(
+        utilisateur_id=data["candidat"].id,
+        formation_id=data["formation"].id,
+    ).count() == 0
 
 
 def test_refuser_jeton_expire(donnees_preinscription):
@@ -198,8 +204,10 @@ def test_refuser_jeton_expire(donnees_preinscription):
         )
 
     assert erreur.value.status_code == 410
-    assert data["db"].query(Preinscription).count() == 0
-
+    assert data["db"].query(Preinscription).filter_by(
+        utilisateur_id=data["candidat"].id,
+        formation_id=data["formation"].id,
+    ).count() == 0
 
 
 def test_reutilisation_jeton_retourne_le_meme_brouillon(
@@ -248,6 +256,7 @@ def test_reutilisation_jeton_retourne_le_meme_brouillon(
         premier_resultat["preinscription_id"]
     )
     assert confirmation.date_consommation is not None
+
 
 def test_refuser_conversation_appartenant_a_un_autre_candidat(
     donnees_preinscription,

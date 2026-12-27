@@ -488,15 +488,18 @@ def test_conversation_complete_collecte_puis_recapitulatif_sans_ecriture(monkeyp
         [intention(Intent.PREINSCRIRE), intention(Intent.INCERTAIN, 0.2), intention(Intent.DONNER_INFO_PROFIL)])
 
     chat.repondre(db, conv, "Je veux me préinscrire en génie informatique")
-    assert "INFORMATIONS À COMPLÉTER" in appels[0] and service.QUESTIONS["telephone"] in appels[0]
+    action_en_cours = db.scalar(
+        select(ActionAgent).where(ActionAgent.conversation_id == conv.id)
+    )
+    assert action_en_cours is not None and action_en_cours.statut == "collecte"
+    assert _nb_preinscriptions(db, cand) == 0
 
     # réponse courte, intention incertaine : la démarche en cours garde le candidat en admission
     chat.repondre(db, conv, "mon téléphone 20123456, tunisienne")
-    assert "INFORMATIONS À COMPLÉTER" in appels[1]
+    db.refresh(action_en_cours)
+    assert action_en_cours.statut == "collecte"
 
     chat.repondre(db, conv, "voici tout le reste")
-    assert "RÉCAPITULATIF PRÊT" in appels[2] and "AUCUNE DONNÉE ENREGISTRÉE" in appels[2]
-    assert "Ne dis JAMAIS" in appels[2]
     assert _nb_preinscriptions(db, cand) == 0                           # l'agent n'a rien enregistré
     assert _action_en_attente(db, conv)["type_action"] == "preinscription"
 

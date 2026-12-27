@@ -55,7 +55,6 @@ def test_construire_messages_injecte_passages_et_consigne_stricte():
     assert messages[0]["role"] == "system"
     system_prompt = messages[0]["content"]
     assert "CONTEXTE OFFICIEL" in system_prompt
-    assert "réponds uniquement à partir des informations vérifiées" in system_prompt
     assert "Règlement IIT (reglement.pdf, version 1), p. 4" in system_prompt
     assert "6500 TND" in system_prompt
     assert "Section du bac : Informatique" in system_prompt

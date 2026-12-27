@@ -75,6 +75,25 @@ class MessageLike(Protocol):
     role: str
     contenu: str
 
+_ISA_HALLUCINATION_RE = re.compile(
+    r"\bISA\s*\(\s*Institut\s+Sup[ée]rieur\s+d['’]Administration[^)]*\)",
+    re.IGNORECASE,
+)
+
+def nettoyer_libelles_etablissements(texte: str) -> str:
+    if not texte:
+        return texte
+    texte = _ISA_HALLUCINATION_RE.sub(
+        "ISA (International School of Architecture)", texte
+    )
+    texte = re.sub(
+        r"Institut\s+Sup[ée]rieur\s+d['’]Administration",
+        "International School of Architecture",
+        texte,
+        flags=re.IGNORECASE,
+    )
+    return texte
+
 
 def texte_memoire(memoire: dict) -> str:
     """Informations déjà connues sur le visiteur, en texte (vide s'il n'y en a pas)."""
@@ -131,8 +150,11 @@ def extraire_infos_memoire(texte: str) -> dict:
         infos["niveau_scolaire"] = "Terminale"
     elif re.search(r"\b(j'ai|jai|3andi|aandi)\s+(eu\s+|obtenu\s+)?(le|mon)?\s*bac\b|\bbachelier|\bnouveau bachelier", t):
         infos["niveau_scolaire"] = "Bac obtenu"
-    elif re.search(r"\b(en|fi)\s+(1[eè]re|premi[eè]re|2[eè]me|deuxi[eè]me)\s+ann[eé]e\s+(de\s+)?pr[eé]pa\b"
-                   r"|\bje suis en pr[eé]pa\b", t):
+    elif re.search(
+        r"\b(en|fi)\s+(1[eè]re|premi[eè]re|2[eè]me|deuxi[eè]me)\s+ann[eé]e\s+(de\s+)?pr[eé]pa\b"
+        r"|\bje suis en pr[eé]pa\b",
+        t,
+    ):
         infos["niveau_scolaire"] = "Prépa (bac+1 à bac+2)"
     elif re.search(r"\b(licenci[eé]|j'ai (une|ma) licence|licence (obtenue|en poche))\b", t):
         infos["niveau_scolaire"] = "Bac+3 (licence)"
@@ -156,22 +178,16 @@ def extraire_infos_memoire(texte: str) -> dict:
         )
     ):
         interets.append("Informatique")
-    if any(
-        k in t
-        for k in ("mecanic", "mécanique", "mécatronique", "mecatronique")
-    ):
+    if any(k in t for k in ("mecanic", "mécanique", "mécatronique", "mecatronique")):
         interets.append("Mécanique / Mécatronique")
-    if any(
-        k in t
-        for k in ("business", "marketing", "comptabilit", "finance", "gestion")
-    ):
+    if any(k in t for k in ("business", "marketing", "comptabilit", "finance", "gestion")):
         interets.append("Business / Gestion")
     if any(k in t for k in ("archi", "architecture")):
         interets.append("Architecture")
     if any(k in t for k in ("génie civil", "genie civil", "batiment", "bâtiment")):
         interets.append("Génie civil")
     if any(k in t for k in ("energie", "énergie", "electrique", "électrique", "renouvelable")):
-        interets.append("Énergie / Électrique")        
+        interets.append("Énergie / Électrique")
     if interets:
         infos["centres_interet"] = interets
 
@@ -239,11 +255,9 @@ def construire_contexte_officiel(
         .where(Formation.statut_publication == "publie")
     )
 
-    if "isb" in q or "business" in q or "comptabilit" in q or "marketing" in q:
-        stmt = stmt.where(Etablissement.code == "ISB")
-    elif "isa" in q or "archi" in q:
-        stmt = stmt.where(Etablissement.code == "ISA")
-    elif any(
+    mentions_isb = "isb" in q or "business" in q or "comptabilit" in q or "marketing" in q
+    mentions_isa = "isa" in q or "archi" in q
+    mentions_iit = any(
         mot in q
         for mot in (
             "iit",
@@ -258,8 +272,14 @@ def construire_contexte_officiel(
             "prepa",
             "prépa",
         )
-    ):
-        stmt = stmt.where(Etablissement.code == "IIT")
+    )
+    codes_vises = [
+        code
+        for code, flag in (("ISB", mentions_isb), ("ISA", mentions_isa), ("IIT", mentions_iit))
+        if flag
+    ]
+    if len(codes_vises) == 1:
+        stmt = stmt.where(Etablissement.code == codes_vises[0])
 
     lignes_formations = list(
         db.execute(stmt.order_by(Etablissement.code, Formation.id)).all()
@@ -319,7 +339,8 @@ def construire_contexte_officiel(
     en_tete = (
         "Établissements officiels : IIT = Institut International de Technologie, "
         "ISB = International School of Business, ISA = International School of Architecture. "
-        "Seules les formations et tarifs listés ci-dessous avec leur code exact sont vérifiés."
+        "Seules les formations et tarifs listés ci-dessous avec leur code exact sont vérifiés. "
+        "Déduplique chaque ligne et chaque puce ; ne cite jamais d'ancien code archivé."
     )
     if any(k in q for k in ("genie", "génie", "ingenieur", "ingénieur")) and any(
         k in q for k in ("info", "informatique")
@@ -338,7 +359,7 @@ def construire_contexte_officiel(
             " L'assistant n'est pas autorisé à communiquer les conditions d'admission : "
             "invite à contacter l'administration de l'établissement."
         )
-        
+
     blocs: list[str] = [en_tete]
     total_chars = len(en_tete)
 
@@ -363,8 +384,8 @@ def construire_contexte_officiel(
 
         specs = specialites_par_formation.get(formation.id, [])
         if specs:
-            noms_specs = ", ".join(_tronquer(s.nom, 35) for s in specs[:4])
-            parties.append(f"  Spécialités : {noms_specs}")
+            noms_specs = list(dict.fromkeys(_tronquer(s.nom, 35) for s in specs[:6]))
+            parties.append(f"  Spécialités : {', '.join(noms_specs)}")
 
         for cond in conditions_par_formation.get(formation.id, []):
             seuil = (
@@ -397,14 +418,9 @@ def rechercher_contexte_rag(
     max_chars_catalogue: int = 2400,
     inclure_catalogue: bool = True,
     configuration: Configuration | None = None,
-        score_min: float | None = None,
+    score_min: float | None = None,
 ) -> tuple[str, list[PassageTrouve]]:
-    """Combine le contexte officiel du catalogue et les passages vectoriels retrouvés (SA-54).
-
-    inclure_catalogue=False (SA-65) : un outil métier a déjà renvoyé les données exactes ;
-    le résumé général du catalogue (tous tarifs et conditions) ne ferait que noyer la réponse.
-    """
-    # SA-67 : sources autorisées pour l'agent (catalogue officiel, types de documents)
+    """Combine le contexte officiel du catalogue et les passages vectoriels retrouvés (SA-54)."""
     configuration = configuration or lire_configuration(db)
     contexte_catalogue = (
         construire_contexte_officiel(
@@ -434,8 +450,6 @@ def rechercher_contexte_rag(
     return "\n\n".join(parties), passages
 
 
-# Réponses qui n'affirment aucune information officielle : salutation, hors sujet, ou
-# question de profil posée par l'agent. Inutile d'y ajouter « pas de source officielle fiable ».
 INTENTIONS_SANS_SOURCE = frozenset({Intent.SALUTATION, Intent.HORS_SUJET})
 WORKFLOWS_SANS_SOURCE = frozenset({WorkflowId.PROFIL, WorkflowId.HORS_SUJET})
 RAISONS_DEMARCHE = frozenset({"demarche_en_cours", "preinscription"})
@@ -448,9 +462,10 @@ def source_requise(supervision: SupervisionResult | None) -> bool:
     return not (
         supervision.intent.intent in INTENTIONS_SANS_SOURCE
         or supervision.decision.workflow in WORKFLOWS_SANS_SOURCE
-        or supervision.decision.raison in RAISONS_DEMARCHE      # SA-76 : collecte, aucun fait officiel affirmé
+        or supervision.decision.raison in RAISONS_DEMARCHE
     )
-    
+
+
 def _json_securise(donnees: object) -> str:
     """Sérialise les résultats sans bloquer sur les types non JSON natifs."""
     return json.dumps(
@@ -458,6 +473,7 @@ def _json_securise(donnees: object) -> str:
         ensure_ascii=False,
         default=str,
     )
+
 
 def construire_consigne_agentique(
     supervision: SupervisionResult,
@@ -495,7 +511,8 @@ def construire_consigne_agentique(
             "La demande concerne les informations sur les formations, "
             "leurs programmes ou les informations administratives. "
             "Utilise les données des outils métier lorsqu'elles sont "
-            "disponibles. N'invente aucune information officielle."
+            "disponibles. N'invente aucune information officielle. "
+            "Déduplique chaque puce et ne cite jamais d'ancien code archivé."
         ),
         WorkflowId.ADMISSION: (
             "La demande concerne l'admission, la préinscription, le rendez-vous "
@@ -537,7 +554,7 @@ def construire_consigne_agentique(
     }
 
     instruction = consignes[decision.workflow]
-    
+
     # SA-66 : profil incomplet → une seule question, choisie par le code
     if decision.workflow == WorkflowId.PROFIL and dossier.champs_profil_manquants:
         question = orientation_service.QUESTIONS.get(dossier.champs_profil_manquants[0])
@@ -561,7 +578,7 @@ def construire_consigne_agentique(
         "Consigne applicable :\n"
         f"{instruction}"
     )
-    
+
 
 def _contexte_et_registre(
     db: Session,
@@ -570,7 +587,6 @@ def _contexte_et_registre(
     workflow: WorkflowId,
 ):
     """Contexte d'exécution des outils et registre autorisé (communs aux deux modes)."""
-    # L'identité vient exclusivement de la conversation authentifiée.
     role = "candidat" if conversation.utilisateur_id is not None else ROLE_VISITEUR
 
     contexte = ToolContext(
@@ -584,7 +600,6 @@ def _contexte_et_registre(
         trace_id=uuid4().hex,
     )
 
-    # SA-67 : seuls les outils autorisés (et dont la source l'est aussi) sont disponibles.
     registre = construire_registre(lire_configuration(db).outils_effectifs)
     return contexte, registre
 
@@ -598,8 +613,7 @@ def _executer_boucle(
     supervision: SupervisionResult,
     decision: DecisionExecution,
 ) -> ReActResultat | None:
-    """Boucle unique d'outils (architecture §5.5) : 1 étape pour une question simple,
-    jusqu'à agent_react_max_etapes pour une question composée, aucune sans outil."""
+    """Boucle unique d'outils (architecture §5.5)."""
     if decision.max_etapes == 0:
         return None
 
@@ -614,8 +628,6 @@ def _executer_boucle(
     )
     trace = boucle.executer(question, contexte, besoins=decision.besoins)
 
-    # Une ligne de journal par boucle ReAct (plusieurs étapes possibles) : on peut rejouer
-    # le raisonnement de l'agent. Chaque outil est déjà journalisé par l'exécuteur.
     if decision.est_react:
         journaliser(
             db,
@@ -651,11 +663,7 @@ def executer_agent(
     supervision: SupervisionResult,
     rag_insuffisant: bool = False,
 ) -> tuple[str | None, str | None, str]:
-    """Router (étape exécution) puis boucle unique d'outils.
-
-    rag_insuffisant : escalade du RAG correctif (le RAG n'a rien trouvé de pertinent).
-    Retour : (contexte_officiel, observation_outil, mode).
-    """
+    """Router (étape exécution) puis boucle unique d'outils."""
     besoins = None
     if settings.agent_besoins_llm_actif:
         detection = DetecteurBesoins().detecter(question, supervision.decision.workflow)
@@ -682,7 +690,8 @@ def executer_agent(
         return None, None, decision.mode.mode.value
     return (*preparer_contextes_react(trace), decision.mode.mode.value)
 
-MAX_VERIFICATIONS_FRAICHEUR = 3   # pages officielles lues au plus par message
+
+MAX_VERIFICATIONS_FRAICHEUR = 3
 
 
 def verifier_fraicheur_tarifs(
@@ -690,11 +699,7 @@ def verifier_fraicheur_tarifs(
     conversation: Conversation,
     contexte_outil: str | None,
 ) -> tuple[str | None, str]:
-    """Vérification de fraîcheur (architecture §7.5) des tarifs renvoyés par consulter_tarifs.
-
-    Retour : (bloc JSON à ajouter au contexte officiel, consigne pour le LLM).
-    La comparaison est faite en Python par fraicheur_service ; chaque vérification est journalisée.
-    """
+    """Vérification de fraîcheur (architecture §7.5) des tarifs renvoyés par consulter_tarifs."""
     if not contexte_outil:
         return None, ""
 
@@ -718,7 +723,7 @@ def verifier_fraicheur_tarifs(
         if formation is None:
             continue
         resultat = fraicheur_service.verifier_tarif(formation, Decimal(str(montant)), devise)
-        if resultat is None:          # donnée récente ou pas d'URL officielle : rien à vérifier
+        if resultat is None:
             continue
         resultats.append(resultat)
         journaliser(
@@ -740,7 +745,6 @@ def verifier_fraicheur_tarifs(
     return bloc, fraicheur_service.consigne_verification(resultats)
 
 
-# RAG correctif sans résultat : le modèle ne doit pas « compléter » avec des généralités.
 CONSIGNE_AUCUNE_SOURCE = (
     "\n\nAUCUNE SOURCE OFFICIELLE ne couvre cette question (recherche corrigée sans résultat). "
     "Réponds en deux phrases au maximum : dis que cette information n'est pas disponible "
@@ -748,6 +752,7 @@ CONSIGNE_AUCUNE_SOURCE = (
     "Ne donne AUCUN exemple, AUCUN chiffre, AUCUN pourcentage et AUCUNE règle générale "
     "« courante » : ce serait présenté au candidat comme une information."
 )
+
 
 @dataclass
 class ResultatRAG:
@@ -757,7 +762,7 @@ class ResultatRAG:
     passages: list[PassageTrouve]
     contexte_outil: str | None = None
     observation_outil: str | None = None
-    correction: str | None = None      # None : aucune correction nécessaire
+    correction: str | None = None
 
 
 def corriger_rag(
@@ -771,31 +776,23 @@ def corriger_rag(
     contexte_rag: str,
     passages: list[PassageTrouve],
 ) -> ResultatRAG:
-    """RAG correctif : évaluer les passages, puis corriger s'ils sont insuffisants.
-
-    1. évaluer : au moins un passage au-dessus du seuil (SA-58) ?
-    2. sinon, reformuler : relancer la recherche avec la reformulation du classificateur ;
-    3. sinon, escalader en boucle ReAct (rag_insuffisant) vers les outils du catalogue ;
-    4. sinon, ne garder que les passages pertinents : sans source fiable, le chat
-       l'indique (MESSAGE_SANS_SOURCE_FIABLE) au lieu de s'appuyer sur des passages sans rapport.
-    """
+    """RAG correctif : évaluer les passages, puis corriger s'ils sont insuffisants."""
     seuil = settings.rag_seuil_suffisance
     evaluation = evaluer_passages(passages, seuil)
     if evaluation.suffisant:
-        return ResultatRAG(contexte_rag, passages)
+        pertinents = [p for p in passages if p.score >= seuil]
+        return ResultatRAG(formater_passages_officiels(pertinents), pertinents)
 
     actions: list[str] = []
     resultat: ResultatRAG | None = None
 
-    # 2. Reformulation (dialecte, arabizi, question courte) : une seule nouvelle recherche.
     reformulation = getattr(supervision.intent, "reformulation_fr", None)
     if reformulation_utile(question, reformulation):
         actions.append("reformulation")
-        contexte_2, passages_2 = rechercher_contexte_rag(db, reformulation, precedents)
+        contexte_2, passages_2 = rechercher_contexte_rag(db, reformulation, precedents, score_min=seuil)
         if evaluer_passages(passages_2, seuil).suffisant:
             resultat = ResultatRAG(contexte_2, passages_2, correction="reformulation")
 
-    # 3. Escalade ReAct : les outils du catalogue officiel peuvent répondre.
     if resultat is None:
         actions.append("escalade_react")
         try:
@@ -811,18 +808,17 @@ def corriger_rag(
             logger.warning("RAG correctif : escalade impossible (%s).", type(erreur).__name__)
             contexte_outil, observation_outil = None, None
         if contexte_outil:
-            # Données officielles obtenues : le résumé du catalogue est inutile, et seuls
-            # les passages pertinents restent.
             contexte_3, passages_3 = rechercher_contexte_rag(
                 db, question, precedents, inclure_catalogue=False, score_min=seuil
             )
-            resultat = ResultatRAG(contexte_3, passages_3, contexte_outil, observation_outil,
-                                   correction="escalade_react")
+            resultat = ResultatRAG(
+                contexte_3, passages_3, contexte_outil, observation_outil, correction="escalade_react"
+            )
         else:
-            # 4. Rien de fiable : on retire les passages sans rapport.
             contexte_4, passages_4 = rechercher_contexte_rag(db, question, precedents, score_min=seuil)
-            resultat = ResultatRAG(contexte_4, passages_4, None, observation_outil,
-                                   correction="aucune_source_fiable")
+            resultat = ResultatRAG(
+                contexte_4, passages_4, None, observation_outil, correction="aucune_source_fiable"
+            )
 
     journaliser(
         db,
@@ -837,7 +833,7 @@ def corriger_rag(
 
 
 def _observation_demarche(resultat, statut: str) -> str:
-    """Consigne donnée au LLM après un outil de démarche : poser UNE question ou présenter le récapitulatif."""
+    """Consigne donnée au LLM après un outil de démarche."""
     donnees = _json_securise(resultat.donnees)
     if statut == "confirmation_requise":
         return (
@@ -859,24 +855,20 @@ def _observation_demarche(resultat, statut: str) -> str:
             "quelque chose est enregistré."
         )
     if statut == "vide":
-        return (f"{resultat.message or 'Aucune formation trouvée.'} Demande au candidat de préciser la formation "
-                "visée. N'invente rien.")
-    return (f"La démarche n'a pas pu avancer : {resultat.message or 'erreur'}. Explique-le simplement au "
-            "candidat sans prétendre que l'action est réalisée.")
+        return (
+            f"{resultat.message or 'Aucune formation trouvée.'} Demande au candidat de préciser la formation "
+            "visée. N'invente rien."
+        )
+    return (
+        f"La démarche n'a pas pu avancer : {resultat.message or 'erreur'}. Explique-le simplement au "
+        "candidat sans prétendre que l'action est réalisée."
+    )
 
 
 def preparer_contextes_orchestration(
     orchestration: OrchestrationResult | None,
 ) -> tuple[str | None, str | None]:
-    """Sépare les données officielles des simples observations d'outils.
-
-    Retour :
-        (contexte_officiel, observation_outil)
-
-    Le contexte officiel est toujours un JSON pur afin de pouvoir
-    être analysé et vérifié indépendamment.
-    """
-
+    """Sépare les données officielles des simples observations d'outils."""
     if orchestration is None:
         return None, None
 
@@ -889,11 +881,7 @@ def preparer_contextes_orchestration(
             or "Peux-tu préciser ta demande pour que je puisse choisir "
             "la bonne information ?"
         )
-
-        return None, (
-            "CLARIFICATION DEMANDÉE PAR LE SÉLECTEUR :\n"
-            f"{question}"
-        )
+        return None, f"CLARIFICATION DEMANDÉE PAR LE SÉLECTEUR :\n{question}"
 
     if plan.decision != "outil":
         return None, None
@@ -904,33 +892,21 @@ def preparer_contextes_orchestration(
             "Ne prétends pas avoir obtenu une information."
         )
 
-    statut = getattr(resultat.statut, "value", resultat.statut)
-    statut = str(statut)
+    statut = str(getattr(resultat.statut, "value", resultat.statut))
 
-    # SA-76 : démarches accompagnées (préinscription, rendez-vous).
     if resultat.outil in NOMS_DEMARCHES:
         return None, _observation_demarche(resultat, statut)
 
-    # Un résultat OK avec sources : JSON pur.
     if statut == "ok" and resultat.sources:
         contexte = {
             "outil": resultat.outil,
             "donnees": resultat.donnees,
-            "sources": [
-                source.model_dump()
-                for source in resultat.sources
-            ],
+            "sources": [source.model_dump() for source in resultat.sources],
         }
-
         return _json_securise(contexte), None
 
-    # Un résultat OK sans sources reste une observation interne.
     if statut == "ok":
-        donnees = {
-            "outil": resultat.outil,
-            "donnees": resultat.donnees,
-        }
-
+        donnees = {"outil": resultat.outil, "donnees": resultat.donnees}
         return None, (
             "DONNÉES RETOURNÉES PAR UN OUTIL SANS SOURCE OFFICIELLE :\n"
             f"{_json_securise(donnees)}\n"
@@ -951,7 +927,6 @@ def preparer_contextes_orchestration(
             "candidats": resultat.donnees,
             "message": resultat.message,
         }
-
         return None, (
             "L'outil métier demande une clarification :\n"
             f"{_json_securise(donnees)}\n"
@@ -978,12 +953,7 @@ def preparer_contextes_orchestration(
             "ou incomplets. Demande une précision à l'utilisateur."
         )
 
-    logger.warning(
-        "Outil métier non exploitable : outil=%s, statut=%s",
-        resultat.outil,
-        statut,
-    )
-
+    logger.warning("Outil métier non exploitable : outil=%s, statut=%s", resultat.outil, statut)
     return None, (
         "L'outil métier n'a pas pu traiter la demande correctement. "
         "Aucune information officielle n'a été obtenue. "
@@ -1001,7 +971,6 @@ def construire_messages(
     observation_outil: str | None = None,
 ) -> list[dict[str, str]]:
     """Construit le prompt avec contexte RAG, outils et mémoire."""
-
     systeme = SYSTEM_PROMPT
     contexte = (contexte_officiel or "").strip()
 
@@ -1047,12 +1016,7 @@ def construire_messages(
             + observation
         )
 
-    echanges = [
-        message
-        for message in historique
-        if message.role in ("user", "assistant")
-    ]
-
+    echanges = [message for message in historique if message.role in ("user", "assistant")]
     budget = (
         budget_caracteres
         if budget_caracteres is not None
@@ -1060,29 +1024,25 @@ def construire_messages(
     )
 
     messages = [{"role": "system", "content": systeme}]
-
     for message in limiter_historique(echanges, budget):
-        messages.append({
-            "role": message.role,
-            "content": message.contenu,
-        })
-
+        messages.append({"role": message.role, "content": message.contenu})
     messages.append({"role": "user", "content": question})
     return messages
 
 
-
 def _appliquer_demarche_en_cours(db: Session, conversation: Conversation, supervision):
-    """SA-76 : une démarche en cours (préinscription, rendez-vous) garde la conversation dans le
-    workflow d'admission tant que le candidat répond à ses questions."""
+    """SA-76 : une démarche en cours garde la conversation dans le workflow d'admission."""
     if conversation.utilisateur_id is None or not isinstance(supervision.dossier, DossierSnapshot):
         return supervision
     type_action = action_agent_service.demarche_en_cours(db, conversation.utilisateur_id, conversation.id)
     if type_action is None:
         return supervision
     dossier = supervision.dossier.model_copy(update={"demarche_en_cours": type_action})
-    return SupervisionResult(intent=supervision.intent, dossier=dossier,
-                             decision=decider_workflow(supervision.intent, dossier))
+    return SupervisionResult(
+        intent=supervision.intent,
+        dossier=dossier,
+        decision=decider_workflow(supervision.intent, dossier),
+    )
 
 
 def _repondre_interne(
@@ -1095,15 +1055,12 @@ def _repondre_interne(
     inclure_rag: bool,
 ) -> tuple[Message, llm_service.LLMReponse, list[PassageTrouve]]:
     """Exécute une seule fois la supervision, les outils, le RAG et le LLM."""
-
     if session is not None:
         verifier_quota_messages(db, session)
 
     historique = get_historique(db, conversation)
     precedents = [m.contenu for m in historique if m.role == "user"][-2:]
-    
-    # SA-66 : les informations de profil données dans ce message comptent dès maintenant
-    # (sinon l'agent redemanderait ce que le candidat vient de dire).
+
     infos_extraites = extraire_infos_memoire(question)
     if infos_extraites:
         mettre_a_jour_memoire(db, conversation, infos_extraites)
@@ -1113,7 +1070,6 @@ def _repondre_interne(
     contexte_outil = None
     observation_outil = None
 
-    # La supervision peut échouer sans rendre le chat classique indisponible.
     try:
         supervisor = AgentSupervisor(db)
         supervision = supervisor.traiter(
@@ -1122,23 +1078,18 @@ def _repondre_interne(
             memoire=get_memoire(conversation),
         )
         supervision = _appliquer_demarche_en_cours(db, conversation, supervision)
-        # SA-66 : les informations de profil extraites par le classificateur LLM
-        # sont retenues avant l'appel des outils (recommander_formations les lit).
         profil_message = profil_du_message(supervision.intent)
         if profil_message:
             mettre_a_jour_memoire(db, conversation, profil_message)
         consigne_agent = construire_consigne_agentique(supervision)
     except Exception as erreur:
         logger.warning(
-            "Supervision agentique indisponible (%s). "
-            "Utilisation du traitement classique.",
+            "Supervision agentique indisponible (%s). Utilisation du traitement classique.",
             type(erreur).__name__,
         )
 
-    # Sélection et exécution des outils uniquement dans les workflows autorisés.
     if supervision is not None:
         try:
-            # Router unique (exécution) puis boucle d'outils : 1 étape ou boucle ReAct bornée.
             contexte_outil, observation_outil, mode_agent = executer_agent(
                 question=question,
                 db=db,
@@ -1154,13 +1105,10 @@ def _repondre_interne(
                 )
         except Exception as erreur:
             logger.warning(
-                "Orchestration des outils indisponible (%s). "
-                "Poursuite sans résultat d'outil.",
+                "Orchestration des outils indisponible (%s). Poursuite sans résultat d'outil.",
                 type(erreur).__name__,
             )
 
-    # SA-65 : un outil a renvoyé des données officielles (avec sources) ; elles priment
-    # sur le résumé général du catalogue, et la réponse s'en tient à la question posée.
     donnees_outil = bool(contexte_outil)
     if donnees_outil and consigne_agent and '"recommander_formations"' not in contexte_outil:
         consigne_agent += (
@@ -1175,9 +1123,9 @@ def _repondre_interne(
                 "autres (par exemple le cycle préparatoire qui donne accès au cycle ingénieur)."
             )
 
-    # Recherche RAG conservée dans le chemin utilisé par l'API.
     contexte_rag = ""
     passages: list[PassageTrouve] = []
+    seuil = settings.rag_seuil_suffisance
 
     if inclure_rag:
         contexte_rag, passages = rechercher_contexte_rag(
@@ -1187,8 +1135,6 @@ def _repondre_interne(
             max_chars_catalogue=2400,
             inclure_catalogue=not donnees_outil,
         )
-        # RAG correctif : seulement pour une question d'information (workflow RAG)
-        # à laquelle aucun outil n'a déjà apporté de données officielles.
         if (
             settings.rag_correctif_actif
             and supervision is not None
@@ -1220,24 +1166,27 @@ def _repondre_interne(
                     type(erreur).__name__,
                 )
 
-    
-        # Vérification de fraîcheur (§7.5) : tarif ancien → comparaison avec le site officiel.
-    if settings.fraicheur_active and contexte_outil and supervision is not None:
-        try:
-            if lire_configuration(db).site_officiel_autorise:
-                bloc_verification, consigne_verification = verifier_fraicheur_tarifs(
-                    db, conversation, contexte_outil
+        # Filtrage strict des sources PDF pour éviter les citations non pertinentes
+        passages = [p for p in passages if p.score >= seuil]
+        if donnees_outil and not passages:
+            contexte_rag = ""
+
+        if settings.fraicheur_active and contexte_outil and supervision is not None:
+            try:
+                if lire_configuration(db).site_officiel_autorise:
+                    bloc_verification, consigne_verification = verifier_fraicheur_tarifs(
+                        db, conversation, contexte_outil
+                    )
+                    if bloc_verification:
+                        contexte_outil += "\n\n" + bloc_verification
+                        if consigne_agent:
+                            consigne_agent += consigne_verification
+            except Exception as erreur:
+                logger.warning(
+                    "Vérification de fraîcheur indisponible (%s). Réponse avec les données de la base.",
+                    type(erreur).__name__,
                 )
-                if bloc_verification:
-                    contexte_outil += "\n\n" + bloc_verification
-                    if consigne_agent:
-                        consigne_agent += consigne_verification
-        except Exception as erreur:
-            logger.warning(
-                "Vérification de fraîcheur indisponible (%s). Réponse avec les données de la base.",
-                type(erreur).__name__,
-            )
-            
+
     blocs_officiels = [
         bloc.strip()
         for bloc in (contexte_rag, contexte_outil)
@@ -1254,29 +1203,14 @@ def _repondre_interne(
         observation_outil=observation_outil,
     )
 
-    # Une seule génération LLM.
     resultat = llm_service.appeler_llm(messages)
+    resultat.texte = nettoyer_libelles_etablissements(resultat.texte)
     resultat.donnees_officielles = donnees_outil
-    resultat.source_requise = source_requise(supervision)    
+    resultat.source_requise = source_requise(supervision)
 
-    # Une seule persistance de l'échange, uniquement après succès du LLM.
-    ajouter_message(
-        db,
-        session,
-        conversation,
-        "user",
-        question,
-        langue=langue,
-    )
-    reponse = ajouter_message(
-        db,
-        session,
-        conversation,
-        "assistant",
-        resultat.texte,
-    )
+    ajouter_message(db, session, conversation, "user", question, langue=langue)
+    reponse = ajouter_message(db, session, conversation, "assistant", resultat.texte)
 
-   
 
     return reponse, resultat, passages
 
