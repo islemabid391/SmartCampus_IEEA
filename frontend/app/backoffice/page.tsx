@@ -1,4 +1,3 @@
-// frontend/app/backoffice/page.tsx
 "use client";
 
 import { useEffect, useState } from "react";
@@ -14,10 +13,15 @@ import {
   type FormationItem,
   type TarifItem,
 } from "@/src/lib/backoffice";
-import { BackofficeShell, type BackofficeTab } from "@/src/components/backoffice/BackofficeShell";
+import {
+  BackofficeShell,
+  type BackofficeTab,
+} from "@/src/components/backoffice/BackofficeShell";
 import { FormationsManager } from "@/src/components/backoffice/FormationsManager";
 import { TarifsManager } from "@/src/components/backoffice/TarifsManager";
 import { CandidatsTracker } from "@/src/components/backoffice/CandidatsTracker";
+import { CreneauxManager } from "@/src/components/backoffice/CreneauxManager";
+import { DocumentsRagManager } from "@/src/components/backoffice/DocumentsRagManager";
 
 export default function BackofficePage() {
   const [tab, setTab] = useState<BackofficeTab>("formations");
@@ -100,11 +104,19 @@ export default function BackofficePage() {
     return (
       <div className="sc-shell">
         <div className="sc-card">
-          {error ? <p className="sc-form-error" role="alert">{error}</p> : "Vérification des accès…"}
+          {error ? (
+            <p className="sc-form-error" role="alert">
+              {error}
+            </p>
+          ) : (
+            "Vérification des accès…"
+          )}
         </div>
       </div>
     );
   }
+
+  const candidatsKey = candidats.map((c) => c.id).join("|");
 
   return (
     <BackofficeShell
@@ -126,8 +138,12 @@ export default function BackofficePage() {
           onSaved={handleTarifSaved}
           onDeleted={handleTarifDeleted}
         />
+      ) : tab === "candidats" ? (
+        <CandidatsTracker key={candidatsKey} candidats={candidats} />
+      ) : tab === "creneaux" ? (
+        <CreneauxManager />
       ) : (
-        <CandidatsTracker candidats={candidats} />
+        <DocumentsRagManager />
       )}
     </BackofficeShell>
   );
