@@ -1,4 +1,5 @@
 import { ApiError } from "./api";
+import { estConnecteAvecCompte } from "./conversation";
 
 export type ActionErreur = "reessayer" | "nouvelle" | "aucune";
 
@@ -10,12 +11,15 @@ export type ErreurAffichee = {
   technique?: string;
 };
 
-/** Traduit une erreur technique en message compréhensible pour un candidat. */
+/** Traduit une erreur technique en message compréhensible pour un utilisateur. */
 export function expliquerErreur(error: unknown): ErreurAffichee {
   const affichee = traduire(error);
   if (error instanceof ApiError) {
     const requete = error.requete ? `${error.requete} : ` : "";
-    return { ...affichee, technique: `${requete}HTTP ${error.status}${error.message ? ` - ${error.message}` : ""}` };
+    return {
+      ...affichee,
+      technique: `${requete}HTTP ${error.status}${error.message ? ` - ${error.message}` : ""}`,
+    };
   }
   return affichee;
 }
@@ -37,6 +41,14 @@ function traduire(error: unknown): ErreurAffichee {
         action: "reessayer",
       };
     case 401:
+      if (estConnecteAvecCompte()) {
+        return {
+          titre: "Session expirée",
+          detail:
+            "Votre session de compte a expiré ou n'est plus valide. Déconnectez-vous puis reconnectez-vous.",
+          action: "aucune",
+        };
+      }
       return {
         titre: "Session expirée",
         detail:
