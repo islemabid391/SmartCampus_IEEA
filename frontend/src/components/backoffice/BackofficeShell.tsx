@@ -6,7 +6,12 @@ import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { useAuth } from "@/src/components/auth/AuthProvider";
 
-export type BackofficeTab = "formations" | "tarifs" | "candidats";
+export type BackofficeTab =
+  | "formations"
+  | "tarifs"
+  | "candidats"
+  | "creneaux"
+  | "documents";
 
 interface BackofficeShellProps {
   activeTab: BackofficeTab;
@@ -20,6 +25,8 @@ const TABS: { id: BackofficeTab; label: string }[] = [
   { id: "formations", label: "Formations & conditions" },
   { id: "tarifs", label: "Tarifs & validité" },
   { id: "candidats", label: "Suivi candidats" },
+  { id: "creneaux", label: "Créneaux RDV" },
+  { id: "documents", label: "Documents & RAG" },
 ];
 
 export function BackofficeShell({

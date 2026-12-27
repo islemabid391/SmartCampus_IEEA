@@ -22,7 +22,6 @@ def conversation_id(client, entetes):
     return client.post("/api/v1/conversations", headers=entetes).json()["id"]
 
 
-
 @pytest.fixture
 def llm_simule(monkeypatch):
     """Simule uniquement la génération finale du chat."""
@@ -66,8 +65,8 @@ def llm_simule(monkeypatch):
 
     monkeypatch.setattr(
         chat_service,
-        "AgentSupervisor",
-        FauxSupervisor,
+        "rechercher_contexte_rag",
+        lambda *args, **kwargs: ("", []),
     )
 
     def faux(messages, http_client=None):
@@ -105,20 +104,6 @@ def test_conversation_inconnue_ou_d_une_autre_session_404(client, entetes, conve
     assert llm_simule == []  # le LLM n'est jamais appelé
 
 
-# def test_question_reponse_enregistrees(client, entetes, conversation_id, llm_simule):
-#     r = client.post(url(conversation_id), json={"contenu": "Quels sont les frais ?"}, headers=entetes)
-
-#     assert r.status_code == 200
-#     corps = r.json()
-#     assert corps["reponse"]["role"] == "assistant"
-#     assert corps["reponse"]["contenu"] == "Voici la réponse."
-#     assert (corps["modele"], corps["duree_ms"], corps["tronquee"]) == ("modele-test", 42, False)
-
-#     historique = client.get(f"/api/v1/conversations/{conversation_id}/messages", headers=entetes).json()
-#     assert [(m["role"], m["contenu"]) for m in historique] == [
-#         ("user", "Quels sont les frais ?"),
-#         ("assistant", "Voici la réponse."),
-#     ]
 def test_question_reponse_enregistrees(client, entetes, conversation_id, llm_simule):
     r = client.post(
         url(conversation_id),
@@ -136,8 +121,10 @@ def test_question_reponse_enregistrees(client, entetes, conversation_id, llm_sim
     # La réponse du LLM doit être conservée.
     assert contenu.startswith("Voici la réponse.")
 
-    # En l'absence de source officielle, un avertissement est obligatoire.
-    assert "Je n'ai pas trouvé de source officielle fiable" in contenu
+    # En l'absence de source officielle, un avertissement est obligatoire, sans duplication.
+    mention = "Je n'ai pas trouvé de source officielle fiable"
+    assert mention in contenu
+    assert contenu.count(mention) == 1
 
     assert (
         corps["modele"],
@@ -154,6 +141,7 @@ def test_question_reponse_enregistrees(client, entetes, conversation_id, llm_sim
         ("user", "Quels sont les frais ?"),
         ("assistant", contenu),
     ]
+
 
 def test_dialogue_multi_tours_le_modele_recoit_l_historique(client, entetes, conversation_id, llm_simule):
     client.post(url(conversation_id), json={"contenu": "Je suis en Bac Maths"}, headers=entetes)
@@ -190,7 +178,8 @@ def test_quota_de_messages_atteint_429_sans_appel_au_llm(client, entetes, conver
 def test_message_vide_refuse(client, entetes, conversation_id, llm_simule):
     assert client.post(url(conversation_id), json={"contenu": "   "}, headers=entetes).status_code == 422
     assert llm_simule == []
-    
+
+
 def test_la_fenetre_de_contexte_limite_l_historique(
     client, entetes, conversation_id, llm_simule, monkeypatch
 ):
@@ -275,6 +264,7 @@ def test_candidat_continue_sa_conversation_rattachee(client, llm_simule):
     assert [m["role"] for m in llm_simule[0]] == ["system", "user", "user"]  # "Bonjour" + question
     messages = client.get(f"/api/v1/me/conversations/{cid}/messages", headers=compte).json()
     assert [m["role"] for m in messages] == ["user", "user", "assistant"]
+
 
 def test_candidat_ne_peut_pas_ecrire_dans_la_conversation_d_un_autre(client, llm_simule):
     _, _, cid = _candidat_avec_conversation_rattachee(client, "chat.candidat2@example.com")

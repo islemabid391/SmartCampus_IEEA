@@ -22,3 +22,5 @@ backend/storage/
 backups/
 *.dump
 *.patch
+
+audit_db.py

@@ -98,7 +98,9 @@ def corriger(question, passages, reformulation=None):
 
 def test_rag_suffisant_aucune_correction(chat):
     resultat = corriger("Le règlement des absences ?", [passage(0.7)])
-    assert resultat.correction is None and resultat.contexte_rag == "CONTEXTE_INITIAL"
+    assert resultat.correction is None
+    assert "Extraits des documents officiels publiés" in resultat.contexte_rag
+    assert "[Source 1 : Document officiel | pertinence : 0.70]" in resultat.contexte_rag
     assert chat["recherches"] == [] and chat["agent"] == [] and chat["journal"] == []
 
 
@@ -139,7 +141,8 @@ def test_panne_de_l_agent_pendant_l_escalade(chat, monkeypatch):
                         lambda **kw: (_ for _ in ()).throw(RuntimeError("LLM arrêté")))
     resultat = corriger("Le règlement des absences ?", [passage(0.2)])
     assert resultat.correction == "aucune_source_fiable"
-    
+
+
 # ----------------------------------------------------------------------------- consigne finale
 
 def test_aucune_source_fiable_interdit_les_generalites(monkeypatch):
@@ -173,4 +176,4 @@ def test_aucune_source_fiable_interdit_les_generalites(monkeypatch):
                                    question="Quel est le règlement des absences ?", session=None)
 
     systeme = prompts[-1][0]["content"]
-    assert "AUCUNE SOURCE OFFICIELLE" in systeme and "AUCUN exemple" in systeme   
+    assert "AUCUNE SOURCE OFFICIELLE" in systeme and "AUCUN exemple" in systeme

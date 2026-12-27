@@ -1,4 +1,3 @@
-// frontend/app/backoffice/page.tsx
 "use client";
 
 import { useEffect, useState } from "react";
@@ -21,6 +20,8 @@ import { BackofficeShell, type BackofficeTab } from "@/src/components/backoffice
 import { FormationsManager } from "@/src/components/backoffice/FormationsManager";
 import { TarifsManager } from "@/src/components/backoffice/TarifsManager";
 import { CandidatsTracker } from "@/src/components/backoffice/CandidatsTracker";
+import { CreneauxManager } from "@/src/components/backoffice/CreneauxManager";
+import { DocumentsRagManager } from "@/src/components/backoffice/DocumentsRagManager";
 
 /** Accès : même contrôle que l'espace responsable (connexion, puis rôle), avec un message clair. */
 export default function BackofficePage() {
@@ -89,6 +90,8 @@ function Backoffice({ user }: { user: UtilisateurProfil }) {
     setDonnees((d) => d && { ...d, tarifs: d.tarifs.filter((t) => t.id !== id) });
   }
 
+  const candidatsKey = donnees ? donnees.candidats.map((c) => c.id).join("|") : "";
+
   return (
     <BackofficeShell activeTab={tab} onTabChange={setTab} online={online} userLabel={`${user.prenom} ${user.nom}`}>
       {!donnees ? (
@@ -116,8 +119,16 @@ function Backoffice({ user }: { user: UtilisateurProfil }) {
               onSaved={handleTarifSaved}
               onDeleted={handleTarifDeleted}
             />
+          ) : tab === "candidats" ? (
+            <CandidatsTracker
+              key={candidatsKey}
+              candidats={donnees.candidats}
+              formations={donnees.formations}
+            />
+          ) : tab === "creneaux" ? (
+            <CreneauxManager />
           ) : (
-            <CandidatsTracker candidats={donnees.candidats} formations={donnees.formations} />
+            <DocumentsRagManager />
           )}
         </>
       )}

@@ -11,6 +11,30 @@ type SourcePanelProps = {
   onClose: () => void;
 };
 
+type SourceWithExcerpt = SourceItem & {
+  extrait?: string | null;
+  texte?: string | null;
+  snippet?: string | null;
+};
+
+function nettoyerSection(section?: string | null): string | null {
+  const propre = section?.replace(/\s+/g, " ").trim();
+  if (!propre) return null;
+  // Écarte les chemins OCR bruités (ex. "e > | 3 TE + > III — La discipline :")
+  if (/[|]/.test(propre) || /\bTE\s*\+/i.test(propre) || (propre.match(/>/g)?.length ?? 0) >= 2) {
+    return null;
+  }
+  return propre;
+}
+
+function extrairePassage(source: SourceWithExcerpt): string | null {
+  const brut = source.extrait ?? source.texte ?? source.snippet;
+  if (typeof brut === "string" && brut.trim()) {
+    return brut.replace(/\n{3,}/g, "\n\n").trim();
+  }
+  return source.citation?.trim() ? citationLisible(source.citation) : null;
+}
+
 export function SourcePanel({ source, onClose }: SourcePanelProps) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -20,12 +44,16 @@ export function SourcePanel({ source, onClose }: SourcePanelProps) {
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
+  const sourceEtendue = source as SourceWithExcerpt;
   const type = sourceType(source);
   const pages = sourcePages(source);
+  const section = nettoyerSection(source.section);
   const url = sourceUrl(source);
-  const emplacement = [pages, source.section?.trim()].filter(Boolean).join(", ");
-  const passage = source.citation?.trim() ? citationLisible(source.citation) : null;
-  const aDesDetails = source.numero_version != null || Boolean(source.nom_fichier);
+  const emplacement = [pages, section].filter(Boolean).join(", ");
+  const passage = extrairePassage(sourceEtendue);
+  const citationBrute = source.citation?.trim() ? citationLisible(source.citation) : null;
+  const aDesDetails =
+    source.numero_version != null || Boolean(source.nom_fichier) || Boolean(citationBrute);
 
   return (
     <aside className="sc-panel" aria-label="Détail de la source">
@@ -85,6 +113,12 @@ export function SourcePanel({ source, onClose }: SourcePanelProps) {
               <>
                 <dt>Fichier</dt>
                 <dd>{source.nom_fichier}</dd>
+              </>
+            )}
+            {citationBrute && (
+              <>
+                <dt>Référence</dt>
+                <dd>{citationBrute}</dd>
               </>
             )}
           </dl>

@@ -17,6 +17,18 @@ const PUCES_RAPIDES = [
   { label: "Demande d'équivalence", question: "Comment faire une demande d'équivalence ?" },
 ];
 
+function nettoyerLibellesIsa(texte: string): string {
+  return texte
+    .replace(
+      /\bISA\s*\(\s*Institut\s+Sup[ée]rieur\s+d['’]Administration[^)]*\)/gi,
+      "ISA (International School of Architecture)"
+    )
+    .replace(
+      /Institut\s+Sup[ée]rieur\s+d['’]Administration/gi,
+      "International School of Architecture"
+    );
+}
+
 type TranscriptProps = {
   turns: Turn[];
   booting: boolean;
@@ -162,13 +174,15 @@ export function Transcript({
               ? "unsourced"
               : "plain";
 
+        const texteAffichage = nettoyerLibellesIsa(nettoyerTexteReponse(turn.text));
+
         return (
           <article className="sc-msg" data-role="assistant" data-state={state} key={turn.id}>
             <BotAvatar />
             <div className="sc-bubble">
               <span className="sc-sr-only">Assistant : </span>
               <RichText
-                text={nettoyerTexteReponse(turn.text)}
+                text={texteAffichage}
                 citations={
                   sources.length > 0
                     ? { count: sources.length, onOpen: (index) => onOpenSource(turn.id, index) }

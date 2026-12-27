@@ -1,4 +1,5 @@
 import { ApiError } from "./api";
+import { estConnecteAvecCompte } from "./conversation";
 
 /**
  * Traduction unique des erreurs de l'application.
@@ -37,7 +38,8 @@ export const TEXTES = {
 } as const;
 
 /** Messages techniques renvoyés par FastAPI ou par le navigateur, jamais montrés tels quels. */
-const MESSAGES_TECHNIQUES = /^(erreur http \d+|internal server error|not found|forbidden|unauthorized|failed to fetch|networkerror|load failed)/i;
+const MESSAGES_TECHNIQUES =
+  /^(erreur http \d+|internal server error|not found|forbidden|unauthorized|failed to fetch|networkerror|load failed)/i;
 
 function messageServeur(error: ApiError): string | null {
   const m = error.message?.trim();
@@ -49,7 +51,10 @@ export function expliquerErreur(error: unknown, contexte: ContexteErreur = "chat
   const affichee = traduire(error, contexte);
   if (error instanceof ApiError) {
     const requete = error.requete ? `${error.requete} : ` : "";
-    return { ...affichee, technique: `${requete}HTTP ${error.status}${error.message ? ` - ${error.message}` : ""}` };
+    return {
+      ...affichee,
+      technique: `${requete}HTTP ${error.status}${error.message ? ` - ${error.message}` : ""}`,
+    };
   }
   return affichee;
 }
@@ -62,10 +67,17 @@ export function messageErreur(error: unknown, contexte: ContexteErreur = "compte
 function traduire(error: unknown, contexte: ContexteErreur): ErreurAffichee {
   if (!(error instanceof ApiError)) {
     // Erreur levée par l'interface elle-même (contrôle de formulaire) : son texte est déjà lisible.
-    const texte = error instanceof Error && error.message && !MESSAGES_TECHNIQUES.test(error.message) ? error.message : null;
+    const texte =
+      error instanceof Error && error.message && !MESSAGES_TECHNIQUES.test(error.message)
+        ? error.message
+        : null;
     return {
       titre: "Une erreur est survenue",
-      detail: texte ?? (contexte === "chat" ? "La réponse n'a pas pu être obtenue. Réessayez dans un instant." : TEXTES.inconnue),
+      detail:
+        texte ??
+        (contexte === "chat"
+          ? "La réponse n'a pas pu être obtenue. Réessayez dans un instant."
+          : TEXTES.inconnue),
       action: "reessayer",
     };
   }
@@ -84,6 +96,14 @@ function traduire(error: unknown, contexte: ContexteErreur): ErreurAffichee {
           action: "nouvelle",
         };
       }
+      if (estConnecteAvecCompte()) {
+        return {
+          titre: "Session expirée",
+          detail:
+            "Votre session de compte a expiré ou n'est plus valide. Déconnectez-vous puis reconnectez-vous.",
+          action: "aucune",
+        };
+      }
       return {
         titre: error.message === "Connexion requise." ? "Connexion requise" : "Session expirée",
         detail: error.message === "Connexion requise." ? TEXTES.connexionRequise : TEXTES.sessionExpiree,
@@ -95,7 +115,11 @@ function traduire(error: unknown, contexte: ContexteErreur): ErreurAffichee {
 
     case 404:
       if (contexte === "chat") {
-        return { titre: "Conversation introuvable", detail: "Cette conversation n'existe plus ou a expiré.", action: "nouvelle" };
+        return {
+          titre: "Conversation introuvable",
+          detail: "Cette conversation n'existe plus ou a expiré.",
+          action: "nouvelle",
+        };
       }
       return { titre: "Introuvable", detail: serveur ?? "L'élément demandé n'existe plus.", action: "reessayer" };
 
@@ -130,7 +154,6 @@ function traduire(error: unknown, contexte: ContexteErreur): ErreurAffichee {
     default:
       return {
         titre: "La demande a échoué",
-        // Un détail volontaire du serveur est gardé ; une trace technique (« Internal Server Error ») est remplacée.
         detail: serveur ?? (error.status >= 500 ? TEXTES.serveurEnErreur : "Réessayez dans un instant."),
         action: "reessayer",
       };

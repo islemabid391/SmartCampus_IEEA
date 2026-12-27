@@ -64,11 +64,35 @@ export interface TarifPayload {
   date_fin?: string | null;
 }
 
+export interface CreneauItem {
+  id: number;
+  debut: string;
+  fin: string;
+  lieu_ou_lien?: string | null;
+  reserve: boolean;
+}
+
+export interface CreneauPayload {
+  debut: string;
+  fin: string;
+  lieu_ou_lien?: string | null;
+}
+
 function asArray<T>(data: unknown): T[] {
   if (Array.isArray(data)) return data as T[];
   if (data && typeof data === "object") {
     const obj = data as Record<string, unknown>;
-    for (const key of ["items", "results", "data", "formations", "tarifs", "rendez_vous", "equivalences", "entretiens"]) {
+    for (const key of [
+      "items",
+      "results",
+      "data",
+      "formations",
+      "tarifs",
+      "creneaux",
+      "rendez_vous",
+      "equivalences",
+      "entretiens",
+    ]) {
       if (Array.isArray(obj[key])) return obj[key] as T[];
     }
   }
@@ -185,7 +209,9 @@ export async function listConditionsAdmission(): Promise<ConditionAdmissionItem[
     const precision = [
       c.niveau_requis ? String(c.niveau_requis) : "",
       c.valeur_min !== null && c.valeur_min !== undefined ? `minimum ${Number(c.valeur_min)}` : "",
-    ].filter(Boolean).join(", ");
+    ]
+      .filter(Boolean)
+      .join(", ");
     return {
       id: Number(c.id ?? idx + 1),
       formation_id: Number(c.formation_id ?? 0),
@@ -215,14 +241,22 @@ export async function listCandidatsSuivi(): Promise<CandidatSuiviItem[]> {
 
   if (rdvRes.status === "fulfilled") {
     for (const r of asArray<Record<string, unknown>>(rdvRes.value)) {
+      const idNum = r.id != null ? String(r.id) : "";
       items.push({
-        id: `rdv-${String(r.id ?? items.length + 1)}`,
+        id: idNum ? `rdv-${idNum}` : `rdv-row-${items.length + 1}`,
         source: "rendez-vous",
-        candidat: String(r.candidat_nom ?? r.candidat_email ?? `Candidat #${r.utilisateur_id ?? ""}`),
-        formation: String(r.formation_nom ?? r.formation_titre ?? "Rendez-vous d'admission"),
-        etat: String(r.statut ?? "propose"),
-        date_reference: (r.date_heure ?? null) as string | null,
-        notes: (r.lieu_ou_lien ?? null) as string | null,
+        candidat: String(
+          r.candidat_nom ??
+            r.candidat_email ??
+            r.utilisateur_nom ??
+            `Candidat #${r.utilisateur_id ?? ""}`
+        ),
+        formation: String(
+          r.formation_nom ?? r.formation_titre ?? r.formation_code ?? "Rendez-vous d'admission"
+        ),
+        etat: String(r.statut ?? r.etat ?? "propose"),
+        date_reference: (r.date_heure ?? r.date_debut ?? r.created_at ?? null) as string | null,
+        notes: (r.lieu_ou_lien ?? r.motif ?? r.notes ?? null) as string | null,
       });
     }
   }
@@ -230,14 +264,23 @@ export async function listCandidatsSuivi(): Promise<CandidatSuiviItem[]> {
   if (eqRes.status === "fulfilled") {
     for (const e of asArray<Record<string, unknown>>(eqRes.value)) {
       const taux = e.taux_indicatif !== undefined && e.taux_indicatif !== null ? Number(e.taux_indicatif) : null;
+      const note =
+        taux !== null
+          ? `Taux indicatif : ${taux} %`
+          : ((e.commentaire as string | null | undefined) ?? null);
       items.push({
-        id: `eq-${String(e.id ?? items.length + 1)}`,
+        id: `eq-${String(e.id ?? e.demande_id ?? items.length + 1)}`,
         source: "equivalence",
-        candidat: String(e.candidat_nom ?? `Demande #${e.demande_id ?? e.id ?? ""}`),
-        formation: String(e.formation_nom ?? `Formation #${e.formation_cible_id ?? ""}`),
-        etat: String(e.statut ?? "en_attente"),
-        date_reference: (e.date_generation ?? null) as string | null,
-        notes: taux !== null ? `Taux indicatif : ${taux} %` : null,
+        candidat: String(e.candidat_nom ?? e.candidat_email ?? `Demande #${e.demande_id ?? e.id ?? ""}`),
+        formation: String(
+          e.formation_nom ??
+            e.formation_visee ??
+            e.formation_titre ??
+            `Formation #${e.formation_cible_id ?? ""}`
+        ),
+        etat: String(e.statut ?? e.decision ?? "en_attente"),
+        date_reference: (e.date_generation ?? e.date_soumission ?? e.created_at ?? null) as string | null,
+        notes: note,
       });
     }
   }
@@ -245,12 +288,12 @@ export async function listCandidatsSuivi(): Promise<CandidatSuiviItem[]> {
   if (entRes.status === "fulfilled") {
     for (const s of asArray<Record<string, unknown>>(entRes.value)) {
       items.push({
-        id: `ent-${String(s.id ?? items.length + 1)}`,
+        id: `ent-${String(s.id ?? s.session_id ?? items.length + 1)}`,
         source: "entretien",
-        candidat: String(s.candidat_nom ?? `Session #${s.id ?? ""}`),
-        formation: String(s.formation ?? s.formation_nom ?? "Entretien interactif"),
+        candidat: String(s.candidat_nom ?? s.candidat_email ?? `Session #${s.session_id ?? s.id ?? ""}`),
+        formation: String(s.formation ?? s.formation_nom ?? s.formation_titre ?? "Entretien interactif"),
         etat: String(s.statut ?? "en_cours"),
-        date_reference: (s.date_debut ?? null) as string | null,
+        date_reference: (s.date_debut ?? s.created_at ?? null) as string | null,
         notes: typeof s.progression === "number" ? `Progression : ${s.progression} %` : null,
       });
     }
@@ -265,4 +308,38 @@ export async function confirmerRendezVous(id: number): Promise<void> {
 
 export async function annulerRendezVous(id: number): Promise<void> {
   await authFetch(`/responsable/rendez-vous/${id}/annuler`, { method: "POST" });
+}
+
+export async function listCreneauxResponsable(aVenir = true): Promise<CreneauItem[]> {
+  const raw = await authFetch<unknown>(`/responsable/creneaux?a_venir=${aVenir ? "true" : "false"}`);
+  return asArray<Record<string, unknown>>(raw).map((c, idx) => ({
+    id: Number(c.id ?? idx + 1),
+    debut: String(c.debut ?? ""),
+    fin: String(c.fin ?? ""),
+    lieu_ou_lien: (c.lieu_ou_lien as string | null | undefined) ?? null,
+    reserve: Boolean(c.reserve ?? false),
+  }));
+}
+
+export async function createCreneauResponsable(payload: CreneauPayload): Promise<CreneauItem> {
+  const body = {
+    debut: payload.debut,
+    fin: payload.fin,
+    lieu_ou_lien: payload.lieu_ou_lien?.trim() ? payload.lieu_ou_lien.trim() : null,
+  };
+  const res = await authFetch<Record<string, unknown>>("/responsable/creneaux", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+  return {
+    id: Number(res.id ?? Date.now()),
+    debut: String(res.debut ?? body.debut),
+    fin: String(res.fin ?? body.fin),
+    lieu_ou_lien: (res.lieu_ou_lien as string | null | undefined) ?? body.lieu_ou_lien,
+    reserve: Boolean(res.reserve ?? false),
+  };
+}
+
+export async function deleteCreneauResponsable(id: number): Promise<void> {
+  await authFetch<void>(`/responsable/creneaux/${id}`, { method: "DELETE" });
 }

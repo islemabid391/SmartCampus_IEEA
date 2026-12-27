@@ -16,6 +16,13 @@ interface CandidatsTrackerProps {
   formations?: FormationItem[];
 }
 
+function extractRdvNumericId(id: string): number | null {
+  const match = /^rdv-(\d+)$/.exec(id);
+  if (!match) return null;
+  const num = Number(match[1]);
+  return Number.isSafeInteger(num) && num > 0 ? num : null;
+}
+
 function nommerFormation(item: CandidatSuiviItem, formations: FormationItem[]): CandidatSuiviItem {
   const id = /^Formation #(\d+)$/.exec(item.formation)?.[1];
   const nom = id ? formations.find((f) => f.id === Number(id))?.titre : undefined;
@@ -23,10 +30,19 @@ function nommerFormation(item: CandidatSuiviItem, formations: FormationItem[]): 
 }
 
 export function CandidatsTracker({ candidats, formations = [] }: CandidatsTrackerProps) {
-  const [rows, setRows] = useState<CandidatSuiviItem[]>(() => candidats.map((c) => nommerFormation(c, formations)));
+  const [overrides, setOverrides] = useState<Record<string, string>>({});
   const [filterSource, setFilterSource] = useState<string>("all");
   const [query, setQuery] = useState("");
+  const [busyId, setBusyId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: "ok" | "erreur"; texte: string } | null>(null);
+
+  const rows = useMemo(
+    () =>
+      candidats
+        .map((item) => nommerFormation(item, formations))
+        .map((item) => (overrides[item.id] ? { ...item, etat: overrides[item.id] } : item)),
+    [candidats, formations, overrides]
+  );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -42,8 +58,12 @@ export function CandidatsTracker({ candidats, formations = [] }: CandidatsTracke
   }, [rows, filterSource, query]);
 
   async function handleRdvAction(item: CandidatSuiviItem, action: "confirmer" | "annuler") {
-    const numericId = Number(item.id.replace("rdv-", ""));
-    if (!numericId) return;
+    const numericId = extractRdvNumericId(item.id);
+    if (!numericId) {
+      setFeedback({ type: "erreur", texte: "Identifiant de rendez-vous invalide." });
+      return;
+    }
+    setBusyId(item.id);
     setFeedback(null);
     try {
       if (action === "confirmer") {
@@ -51,16 +71,13 @@ export function CandidatsTracker({ candidats, formations = [] }: CandidatsTracke
       } else {
         await annulerRendezVous(numericId);
       }
-      setRows((prev) =>
-        prev.map((r) =>
-          r.id === item.id
-            ? { ...r, etat: action === "confirmer" ? "confirme" : "annule" }
-            : r
-        )
-      );
+      const nextEtat = action === "confirmer" ? "confirme" : "annule";
+      setOverrides((prev) => ({ ...prev, [item.id]: nextEtat }));
       setFeedback({ type: "ok", texte: `Rendez-vous ${action === "confirmer" ? "confirmé" : "annulé"}.` });
     } catch (err) {
       setFeedback({ type: "erreur", texte: messageErreur(err) });
+    } finally {
+      setBusyId(null);
     }
   }
 
@@ -106,34 +123,42 @@ export function CandidatsTracker({ candidats, formations = [] }: CandidatsTracke
               </tr>
             </thead>
             <tbody>
-              {filtered.map((item) => (
-                <tr key={item.id}>
-                  <td>{item.candidat}</td>
-                  <td>{item.source}</td>
-                  <td>{item.formation}</td>
-                  <td>{item.etat}</td>
-                  <td className="bo-actions">
-                    {item.source === "rendez-vous" && (
-                      <>
-                        <button
-                          type="button"
-                          className="bo-btn-sm"
-                          onClick={() => handleRdvAction(item, "confirmer")}
-                        >
-                          Confirmer
-                        </button>
-                        <button
-                          type="button"
-                          className="bo-btn-sm bo-btn-danger"
-                          onClick={() => handleRdvAction(item, "annuler")}
-                        >
-                          Annuler
-                        </button>
-                      </>
-                    )}
-                  </td>
-                </tr>
-              ))}
+              {filtered.map((item) => {
+                const isRdv = item.source === "rendez-vous";
+                const isFinal =
+                  item.etat === "confirme" || item.etat === "annule" || item.etat === "realise";
+                const isBusy = busyId === item.id;
+                return (
+                  <tr key={item.id}>
+                    <td>{item.candidat}</td>
+                    <td>{item.source}</td>
+                    <td>{item.formation}</td>
+                    <td>{item.etat}</td>
+                    <td className="bo-actions">
+                      {isRdv && (
+                        <>
+                          <button
+                            type="button"
+                            className="bo-btn-sm"
+                            disabled={isBusy || isFinal}
+                            onClick={() => handleRdvAction(item, "confirmer")}
+                          >
+                            Confirmer
+                          </button>
+                          <button
+                            type="button"
+                            className="bo-btn-sm bo-btn-danger"
+                            disabled={isBusy || isFinal}
+                            onClick={() => handleRdvAction(item, "annuler")}
+                          >
+                            Annuler
+                          </button>
+                        </>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

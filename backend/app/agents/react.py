@@ -44,6 +44,7 @@ BESOIN_DE_L_OUTIL: dict[str, str] = {
     "consulter_passerelles": BESOIN_PASSERELLES,
     "lister_formations": BESOIN_CATALOGUE,
     "consulter_formation": BESOIN_DETAILS,
+    "consulter_programme": BESOIN_DETAILS,
 }
 
 # Raisons d'arrêt (journalisées).
@@ -88,12 +89,16 @@ class ReActResultat:
 
     def orchestrations(self) -> list[OrchestrationResult]:
         """Les étapes au format du mode direct (pour réutiliser la préparation des contextes)."""
-        resultats = [OrchestrationResult(plan=e.plan, resultat=e.resultat)
-                     for e in self.etapes if e.plan.decision == "outil"]
+        resultats = [
+            OrchestrationResult(plan=e.plan, resultat=e.resultat)
+            for e in self.etapes
+            if e.plan.decision == "outil" and (e.resultat is None or e.resultat.utilisable)
+        ]
         if self.clarification is not None and not any(
                 e.resultat is not None and e.resultat.utilisable for e in self.etapes):
             resultats.append(OrchestrationResult(plan=self.clarification))
         return resultats
+
 
     def journal(self) -> dict:
         return {

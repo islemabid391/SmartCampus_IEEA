@@ -118,6 +118,11 @@ export function setLocalTitle(id: number, titre: string): void {
 
 /* ------------------------------------------------------------------ appels API */
 
+/** Vrai si un jeton de compte est présent (candidat ou responsable). */
+export function estConnecteAvecCompte(): boolean {
+  return Boolean(getAccessToken());
+}
+
 /**
  * Les routes /me/conversations/... du Backend sont réservées au rôle candidat. Un responsable connecté
  * discute donc comme un visiteur (session visiteur), même s'il possède un jeton de compte.
@@ -125,7 +130,6 @@ export function setLocalTitle(id: number, titre: string): void {
 export function utiliseRoutesCompte(): boolean {
   return Boolean(getAccessToken()) && readStorage(STORAGE_KEYS.role) !== "responsable";
 }
-
 
 /** Conversations du compte connecté, ou celles de la session visiteur (mémorisées dans le navigateur). */
 export async function listConversations(): Promise<ConversationItem[]> {

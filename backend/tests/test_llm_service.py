@@ -58,12 +58,13 @@ def test_succes_et_contenu_de_la_requete():
     assert str(requete.url) == "https://llm.exemple.test/v1/chat/completions"
     assert requete.headers["authorization"] == f"Bearer {CLE}"
     corps = requete.read().decode()
-    assert '"model":"modele-test"' in corps.replace(" ", "") and '"max_tokens":1500' in corps.replace(" ", "")
+    assert '"model":"modele-test"' in corps.replace(" ", "") and '"max_tokens":600' in corps.replace(" ", "")
 
 
 def test_reponse_tronquee_signalee():
     resultat = appeler_llm(MESSAGES, http_client=client_simule(lambda r: reponse_ok("coupée", "length")))
     assert resultat.tronquee is True
+
 
 def test_sans_cle_le_service_n_est_pas_configure(monkeypatch):
     monkeypatch.setattr(settings, "llm_api_key", None)
@@ -115,6 +116,7 @@ def test_cle_refusee_sans_nouvelle_tentative():
         appeler_llm(MESSAGES, http_client=client_simule(handler))
     assert len(appels) == 1
     assert CLE not in erreur.value.message and "invalid" not in erreur.value.message
+
 
 def test_quota_epuise_echoue_vite():
     appels = []

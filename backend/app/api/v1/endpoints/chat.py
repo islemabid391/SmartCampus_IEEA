@@ -74,19 +74,41 @@ def _formater_sources(passages: list[PassageTrouve]) -> list[SourceReponse]:
     return sources
 
 
-def _normaliser_reponse_sans_source(
-    db: Session, reponse, passages: list[PassageTrouve], donnees_officielles: bool = False,
-    source_requise: bool = True,
-) -> None:
-    """Garantit une mention explicite d'absence de source vérifiée quand aucun passage n'est trouvé.
+def _nettoyer_reponse_si_possible(texte: str) -> str:
+    """Applique le garde-fou libellés ISA si disponible dans chat_service."""
+    try:
+        from app.services import chat_service as _chat_service
 
-    SA-65 : rien à ajouter si la réponse s'appuie sur les données officielles d'un outil
-    (formations, conditions, tarifs publiés).
-    """
-    if passages or donnees_officielles or not source_requise:
+        fn = getattr(_chat_service, "nettoyer_libelles_etablissements", None)
+        if callable(fn):
+            return fn(texte)
+    except Exception:
+        pass
+    return texte
+
+
+def _normaliser_reponse_sans_source(
+    db: Session,
+    reponse,
+    passages: list[PassageTrouve],
+    donnees_officielles: bool = False,
+    source_requise: bool = True,
+    force_absence_source: bool = False,
+) -> None:
+    """Garantit une mention explicite d'absence de source vérifiée quand aucune source n'est usable."""
+    contenu_initial = (reponse.contenu or "").strip()
+    contenu_nettoye = _nettoyer_reponse_si_possible(contenu_initial)
+    if contenu_nettoye != contenu_initial:
+        reponse.contenu = contenu_nettoye
+        db.flush()
+
+    if not source_requise and not force_absence_source:
         return
+
     contenu = (reponse.contenu or "").strip()
+    contenu_lower = contenu.lower()
     indices_absence = (
+        "pas trouvé de source officielle fiable",
         "pas disponible",
         "non disponible",
         "pas vérifié",
@@ -94,16 +116,21 @@ def _normaliser_reponse_sans_source(
         "n'ai pas",
         "aucune information",
         "aucune source",
+        "source officielle",
         "confirmer auprès de l'administration",
+        "contacter l'administration",
+        "administration de l'iit",
+        "administration de l'isa",
+        "administration de l'isb",
     )
-    if not contenu:
-        reponse.contenu = MESSAGE_SANS_SOURCE_FIABLE
-        db.flush()
-        return
 
-    if not any(indice in contenu.lower() for indice in indices_absence):
-        reponse.contenu = f"{contenu}\n\n{MESSAGE_SANS_SOURCE_FIABLE}"
-        db.flush()
+    if force_absence_source or (not passages and not donnees_officielles):
+        if not contenu:
+            reponse.contenu = MESSAGE_SANS_SOURCE_FIABLE
+            db.flush()
+        elif not any(indice in contenu_lower for indice in indices_absence):
+            reponse.contenu = f"{contenu}\n\n{MESSAGE_SANS_SOURCE_FIABLE}"
+            db.flush()
 
 
 def _action_en_attente(db: Session, conversation: Conversation) -> dict | None:
@@ -115,8 +142,13 @@ def _action_en_attente(db: Session, conversation: Conversation) -> dict | None:
         a = action_agent_service.action_a_confirmer(db, utilisateur_id, conversation.id)
         if a is None:
             return None
-        return {"action_id": a.id, "type_action": a.type_action, "expire_le": a.date_expiration.isoformat(),
-                "confirmer": f"/api/v1/me/actions/{a.id}/confirmer", "annuler": f"/api/v1/me/actions/{a.id}/annuler"}
+        return {
+            "action_id": a.id,
+            "type_action": a.type_action,
+            "expire_le": a.date_expiration.isoformat(),
+            "confirmer": f"/api/v1/me/actions/{a.id}/confirmer",
+            "annuler": f"/api/v1/me/actions/{a.id}/annuler",
+        }
     except Exception:
         return None
 
@@ -130,17 +162,37 @@ def _repondre(db, conversation, data, session=None) -> ChatResponse:
     except llm_service.LLMError as erreur:
         raise HTTPException(erreur.status_code, erreur.message)
 
-    donnees_officielles = getattr(resultat, "donnees_officielles", False)
-    source_requise = getattr(resultat, "source_requise", True)
-    _normaliser_reponse_sans_source(db, reponse, passages, donnees_officielles, source_requise)
-    sources = _formater_sources(passages)
+    donnees_officielles = bool(getattr(resultat, "donnees_officielles", False))
+    source_requise_brute = getattr(resultat, "source_requise", True)
+    source_requise = (
+        True
+        if (not passages and source_requise_brute is False)
+        else bool(source_requise_brute)
+    )
+
+    sources = (
+        _formater_sources(passages)
+        if (passages and source_requise)
+        else []
+    )
+    source_fiable_trouvee = len(sources) > 0
+
+    _normaliser_reponse_sans_source(
+        db,
+        reponse,
+        passages,
+        donnees_officielles=donnees_officielles,
+        source_requise=source_requise,
+        force_absence_source=(source_requise and not source_fiable_trouvee),
+    )
+
     return ChatResponse(
         reponse=reponse,
         modele=resultat.modele,
         duree_ms=resultat.duree_ms,
         tronquee=resultat.tronquee,
         sources=sources,
-        source_fiable_trouvee=len(sources) > 0 or donnees_officielles,
+        source_fiable_trouvee=source_fiable_trouvee,
         action_en_attente=_action_en_attente(db, conversation),
     )
 

@@ -1,13 +1,5 @@
 #!/usr/bin/env python3
-"""SA-18 - Collecte (crawl) puis extraction des pages de formations des sites des établissements.
-
-Depuis le dossier backend/ :
-    python -m scripts.scrape.scrape crawl                 # télécharge et met en cache les pages
-    python -m scripts.scrape.scrape crawl --only IIT --refresh
-    python -m scripts.scrape.scrape extract               # produit seed/real/extracted.json
-
-Le crawl est « poli » : robots.txt respecté, délai entre requêtes, cache local (on ne retélécharge pas).
-"""
+"""SA-18 - Collecte (crawl) puis extraction des pages de formations des sites NAPU."""
 import argparse
 import hashlib
 import json
@@ -15,7 +7,7 @@ import re
 import sys
 import time
 import unicodedata
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urldefrag, urljoin, urlparse
 from urllib.robotparser import RobotFileParser
@@ -30,16 +22,21 @@ RAW = REAL / "raw"
 INDEX = RAW / "index.jsonl"
 EXTRACTED = REAL / "extracted.json"
 
-NOISE = re.compile(r"Objectively innovate|Proactively envisioned|Phosfluorescently|Collaboratively administrate|"
-                   r"Efficiently unleash|Completely synergize|Holisticly predominate|lorem ipsum", re.I)
-STOP_SECTIONS = re.compile(r"satisfactions? des étudiants|réseaux sociaux|nos clubs|collaborateurs|retours? de|"
-                           r"méthodologie|contact|newsletter", re.I)
-ORGA = re.compile(r"organisation du diplôme|programme|plan d.études|matières|modules|maquette", re.I)
+NOISE = re.compile(
+    r"Objectively innovate|Proactively envisioned|Phosfluorescently|Collaboratively administrate|"
+    r"Efficiently unleash|Completely synergize|Holisticly predominate|lorem ipsum",
+    re.I,
+)
+STOP_SECTIONS = re.compile(
+    r"satisfactions? des étudiants|réseaux sociaux|nos clubs|collaborateurs|retours? de|"
+    r"méthodologie|contact|newsletter",
+    re.I,
+)
+ORGA = re.compile(r"organisation du diplôme|programme|plan d.études|matières|modules|maquette|ue\b", re.I)
 DEBOUCHES = re.compile(r"débouchés|perspectives|carrières|opportunités professionnelles", re.I)
 ADMISSION = re.compile(r"conditions? d.admission|admission|prérequis|accès", re.I)
 
 
-# ----------------------------------------------------------------------------- utilitaires
 def slugify(text, maxlen=60):
     text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:maxlen] or "page"
@@ -69,7 +66,6 @@ def write_index(index):
     INDEX.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in index.values()), encoding="utf-8")
 
 
-# ----------------------------------------------------------------------------- crawl
 def load_robots(client, base_url, ua):
     rp = RobotFileParser()
     try:
@@ -78,7 +74,7 @@ def load_robots(client, base_url, ua):
         sys.exit(f"Impossible de lire robots.txt de {base_url} : {e!r}. Arrêt par précaution.")
     if r.status_code == 200:
         rp.parse(r.text.splitlines())
-    else:                                   # pas de robots.txt (404...) : tout est autorisé
+    else:
         rp.parse([])
     return rp
 
@@ -111,15 +107,26 @@ def crawl_site(code, cfg, g, client, index, refresh, max_pages):
                 r = client.get(url)
             except httpx.HTTPError as e:
                 print(f"  [erreur] {url} : {e!r}")
-                index[url] = {"etab": code, "url": url, "status": None, "erreur": repr(e)[:200],
-                              "date": datetime.now(timezone.utc).isoformat()}
+                index[url] = {
+                    "etab": code,
+                    "url": url,
+                    "status": None,
+                    "erreur": repr(e)[:200],
+                    "date": datetime.now(timezone.utc).isoformat(),
+                }
                 continue
             fetched += 1
             ctype = r.headers.get("content-type", "")
-            rec = {"etab": code, "url": url, "final_url": str(r.url), "status": r.status_code,
-                   "content_type": ctype, "date": datetime.now(timezone.utc).isoformat()}
+            rec = {
+                "etab": code,
+                "url": url,
+                "final_url": str(r.url),
+                "status": r.status_code,
+                "content_type": ctype,
+                "date": datetime.now(timezone.utc).isoformat(),
+            }
             if r.status_code == 200:
-                ext = ".pdf" if "pdf" in ctype else ".html" if "html" in ctype else None
+                ext = ".pdf" if "pdf" in ctype.lower() else ".html" if "html" in ctype.lower() else None
                 if ext:
                     body = r.content
                     rec["sha256"] = hashlib.sha256(body).hexdigest()
@@ -155,12 +162,11 @@ def cmd_crawl(args):
                 print(f"{code} : aucune URL de départ (à compléter dans sources.yaml).")
                 continue
             print(f"== {code} ({cfg['base_url']})")
-            crawl_site(code, cfg, g, client, index, args.refresh, args.max_pages or g.get("max_pages_per_site", 60))
+            crawl_site(code, cfg, g, client, index, args.refresh, args.max_pages or g.get("max_pages_per_site", 80))
             write_index(index)
     print(f"Index : {INDEX}")
 
 
-# ----------------------------------------------------------------------------- extraction
 def num(s):
     s = s.replace(" ", "").replace("\u202f", "")
     if re.fullmatch(r"\d{1,3}(\.\d{3})+", s):
@@ -171,13 +177,33 @@ def num(s):
 def parse_frais(text):
     tnd = re.search(r"(\d[\d\s.,]*)\s*(?:DT|TND|dinars?)", text, re.I)
     eur = re.search(r"(\d[\d\s.,]*)\s*(?:€|EUR|euros?)", text, re.I)
-    return {"brut": text, "tnd": num(tnd.group(1)) if tnd else None, "eur": num(eur.group(1)) if eur else None}
+    return {
+        "brut": text,
+        "tnd": num(tnd.group(1)) if tnd else None,
+        "eur": num(eur.group(1)) if eur else None,
+    }
+
+
+def extract_table_modules(soup):
+    groupes = []
+    for idx, table in enumerate(soup.find_all("table"), 1):
+        rows = []
+        for tr in table.find_all("tr"):
+            cells = [norm_space(c.get_text(" ")) for c in tr.find_all(["th", "td"])]
+            cells = [c for c in cells if c]
+            if cells:
+                rows.append(cells)
+        if len(rows) >= 2:
+            mods = [r[0] for r in rows[1:] if len(r[0]) >= 3]
+            if mods:
+                groupes.append({"nom": f"Tableau {idx}", "modules": mods})
+    return groupes
 
 
 def clean_soup(soup):
     for tag in soup(["head", "script", "style", "noscript", "nav", "footer", "header", "form", "iframe", "svg", "button"]):
         tag.decompose()
-    for node in soup.find_all(string=NOISE):             # blocs de témoignages génériques (texte factice)
+    for node in soup.find_all(string=NOISE):
         container = node.find_parent("section") or node.find_parent("div")
         if container is not None:
             txt = container.get_text(" ")
@@ -187,12 +213,12 @@ def clean_soup(soup):
 
 def page_lines(soup):
     for t in soup.find_all(["b", "strong", "i", "em", "span", "a", "u", "small", "mark", "font"]):
-        t.unwrap()                                        # évite de couper « Organisation <b>du diplôme</b> »
+        t.unwrap()
     soup.smooth()
     for h in soup.find_all(["h1", "h2", "h3", "h4", "h5", "h6"]):
         h.insert(0, f"\n§§{h.name}§§ ")
         h.append("\n")
-    soup.smooth()                                         # fusionne le marqueur avec le texte du titre
+    soup.smooth()
     lines = [norm_space(l) for l in soup.get_text("\n").splitlines()]
     return [l for l in lines if l]
 
@@ -214,7 +240,7 @@ def value_after(lines, label_re, n=1):
     for i, l in enumerate(lines):
         if re.match(label_re, l, re.I):
             rest = re.sub(label_re + r"\s*:?\s*", "", l, flags=re.I).strip()
-            vals = ([rest] if rest else []) + lines[i + 1:i + 1 + n]
+            vals = ([rest] if rest else []) + lines[i + 1 : i + 1 + n]
             return [v for v in vals if not v.startswith("§§")][:n] or None
     return None
 
@@ -222,8 +248,11 @@ def value_after(lines, label_re, n=1):
 def is_module(line):
     if line.startswith("§§"):
         return False
-    return bool(re.match(r"^[♦•▪●\-–*]\s*", line) or re.match(r"^[A-Z]{1,4}\s?\d+\s*[:\-]", line)
-                or (len(line) < 70 and not line.endswith(".")))
+    return bool(
+        re.match(r"^[♦•▪●\-–*]\s*", line)
+        or re.match(r"^[A-Z]{1,4}\s?\d+\s*[:\-]", line)
+        or (len(line) < 70 and not line.endswith("."))
+    )
 
 
 def clean_module(line):
@@ -234,6 +263,11 @@ def clean_module(line):
 def extract_page(rec, html):
     soup = BeautifulSoup(html, "lxml")
     alertes = []
+    pdf_links = sorted({
+        urljoin(rec.get("final_url", rec["url"]), a["href"])
+        for a in soup.find_all("a", href=True)
+        if ".pdf" in a["href"].lower()
+    })
     og = soup.find("meta", property="og:title")
     titre = norm_space(og["content"]) if og and og.get("content") else None
     if not titre:
@@ -243,6 +277,7 @@ def extract_page(rec, html):
     ext_emails = {e for e in emails if not re.search(r"@(iit|nau|isb|isa)\.tn$", e, re.I)}
     if ext_emails:
         alertes.append("adresses e-mail non institutionnelles présentes sur la page (modèle de site ?) : ignorées")
+    table_groupes = extract_table_modules(soup)
     clean_soup(soup)
     lines = page_lines(soup)
     sections = split_sections(lines)
@@ -286,17 +321,26 @@ def extract_page(rec, html):
             mods = [clean_module(l) for l in b if is_module(l)]
             if mods:
                 groupes.append({"nom": t, "modules": mods})
-    if any(re.match(r"^[♦•▪●\-–*]?\s*[A-Z]{1,4}\s?\d+\s*[:\-]", l) for t, b in sections for l in b if is_module(l)):
-        alertes.append("préfixes de type « GM 2 : » retirés des intitulés de modules (numérotation source incohérente ?)")
-    if len(groupes) > 1 and len({tuple(g["modules"]) for g in groupes}) == 1:
-        alertes.append("les listes de modules sont identiques pour tous les groupes (copier-coller probable sur le site)")
+    if not groupes and table_groupes:
+        groupes = table_groupes
 
     return {
-        "url": rec["url"], "url_finale": rec.get("final_url", rec["url"]), "etab": rec["etab"], "titre": titre,
-        "date_collecte": rec["date"][:10], "sha256": rec.get("sha256"),
+        "url": rec["url"],
+        "url_finale": rec.get("final_url", rec["url"]),
+        "etab": rec["etab"],
+        "titre": titre,
+        "date_collecte": rec["date"][:10],
+        "sha256": rec.get("sha256"),
         "type": "formation" if (duree or frais or groupes) else "autre",
-        "intro": intro, "duree_annees": duree, "frais": frais, "acces": acces, "debouches": debouches,
-        "groupes_modules": groupes, "sections": [t for t, _ in sections if t != "_intro"][:20], "alertes": alertes,
+        "intro": intro,
+        "duree_annees": duree,
+        "frais": frais,
+        "acces": acces,
+        "debouches": debouches,
+        "pdf_links": pdf_links,
+        "groupes_modules": groupes,
+        "sections": [t for t, _ in sections if t != "_intro"][:20],
+        "alertes": alertes,
     }
 
 
@@ -307,7 +351,7 @@ def cmd_extract(args):
         if rec.get("status") != 200 or not str(rec.get("file", "")).endswith(".html"):
             continue
         final = rec.get("final_url", rec["url"])
-        if final in seen_final:                       # deux URLs qui redirigent vers la même page
+        if final in seen_final:
             continue
         seen_final.add(final)
         html = (RAW / rec["file"]).read_text(encoding="utf-8", errors="replace")
@@ -316,10 +360,6 @@ def cmd_extract(args):
     EXTRACTED.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
     n_f = sum(1 for p in out if p["type"] == "formation")
     print(f"{len(out)} pages analysées, {n_f} ressemblent à des formations -> {EXTRACTED}")
-    for p in out:
-        flag = "FORMATION" if p["type"] == "formation" else "autre    "
-        print(f"  {flag} {p['titre']!r:45} durée={p['duree_annees']} frais={(p['frais'] or {}).get('tnd')} "
-              f"groupes={len(p['groupes_modules'])} alertes={len(p['alertes'])}")
 
 
 def main():
